@@ -45,6 +45,13 @@ impl AppState {
         target: Target,
         now: Instant,
     ) -> Result<(), String> {
+        if effect == EffectKind::BulletTime {
+            // nothing changes until Apply in its popup: the lengths need footage
+            let id = self.bullet_target(target)?;
+            self.selected_clip = Some(id);
+            self.show_instance(Instance::Bullet(id));
+            return Ok(());
+        }
         let clip = self.effect_clip(target)?;
         let shown = clip.map(Target::Clip).unwrap_or(Target::WholeVideo);
         match effect {
@@ -91,6 +98,7 @@ impl AppState {
             EffectKind::ChangeAspect | EffectKind::Scale | EffectKind::Move => {
                 self.apply_frame_effect(effect, clip, now)
             }
+            EffectKind::BulletTime => unreachable!("handled above"),
             EffectKind::ApplyLut => {
                 // nothing is set until a file is chosen: the popup asks for it
                 self.show_instance(Instance::Lut(
@@ -129,6 +137,9 @@ impl AppState {
             (Popup::Instance, Some(Instance::FadeStart)) => "Fade from black",
             (Popup::Instance, Some(Instance::FadeEnd)) => "Fade to black",
             (Popup::Instance, Some(Instance::Pov(..))) => "Point of view",
+            (Popup::Instance, Some(Instance::Bullet(c))) => {
+                return self.frame_title("Reverse bullet time", FrameTarget::Clip(c));
+            }
             (Popup::Instance, Some(Instance::Aspect)) => {
                 return "Change aspect — whole video".to_string();
             }

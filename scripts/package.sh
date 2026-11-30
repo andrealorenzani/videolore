@@ -2,29 +2,34 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Andrea Lorenzani
 #
-# Builds the installers of one product (the editor by default, videolore player or
-# videolore screen spy) for one target from an already built release executable (cargo build
-# --release --locked, with -p videolore-player or -p videolore-screen-spy) and the pinned
-# ffmpeg (scripts/fetch-ffmpeg.sh).
-#   scripts/package.sh linux-x86_64 [player]    -> <name>-${VERSION}-linux-x86_64.AppImage
-#                                                  <name>-${VERSION}-linux-x86_64.tar.gz
-#   scripts/package.sh windows-x86_64 [player]  -> <name>-${VERSION}-windows-x86_64-setup.exe
-#   scripts/package.sh macos-aarch64 [player]   -> <name>-${VERSION}-macos-aarch64.dmg
-#   scripts/package.sh sources                  -> videolore-${VERSION}-third-party-source.tar.xz
-#   scripts/package.sh windows-x86_64|macos-aarch64 [player] --config-only
-#                                               -> only dist/stage-*/Packager.toml
-#   scripts/package.sh linux-x86_64 [player] --stub
-#                                               -> an AppImage of stub programs in dist/stub/,
-#                                                  to check the AppDir and appimagetool (CI)
-#   scripts/package.sh tool NAME                -> downloads the pinned tool NAME of
-#                                                  packaging/tools.lock and checks its SHA-256
-#                                                  (VIDEOLORE_TOOLS_LOCK names another lock file)
-# <name> is videolore (editor), videolore-player or videolore-screen-spy. Output goes to dist/. Tools:
-# cargo-packager (Windows, macOS; version in packaging/tools.lock), appimagetool + type2
-# runtime (Linux, pinned by SHA-256), curl, git.
+# Builds the downloads of one program (the editor by default, videolore player or videolore
+# screen spy) or the one installer of the three (setup) for one target, from already built
+# release executables (cargo build --release --locked --workspace) and the pinned ffmpeg
+# (scripts/fetch-ffmpeg.sh). The programs come first: each also stages its folder in
+# dist/payload-<target>/, which `setup` then packs with the shared ffmpeg.
+#   scripts/package.sh linux-x86_64 [editor|player|screen-spy]
+#                                  -> <name>-${VERSION}-linux-x86_64.AppImage and .tar.gz
+#   scripts/package.sh windows-x86_64|macos-aarch64 [editor|player|screen-spy]
+#                                  -> <name>-${VERSION}-<target>.zip (own ffmpeg, no installer)
+#   scripts/package.sh linux-x86_64 setup    -> videolore-setup-${VERSION}-linux-x86_64.AppImage
+#   scripts/package.sh windows-x86_64 setup  -> videolore-setup-${VERSION}-windows-x86_64.exe
+#   scripts/package.sh macos-aarch64 setup   -> videolore-setup-${VERSION}-macos-aarch64.pkg
+#   scripts/package.sh sources     -> videolore-${VERSION}-third-party-source.tar.xz
+#   scripts/package.sh macos-aarch64 [editor|player|screen-spy|setup] --config-only
+#   scripts/package.sh windows-x86_64 setup --config-only
+#                                  -> only the configuration files in dist/stage-*/
+#   scripts/package.sh linux-x86_64 [product] --stub
+#                                  -> packages of stub programs in dist/stub/ (CI check)
+#   scripts/package.sh tool NAME   -> downloads the pinned tool NAME of packaging/tools.lock
+#                                     and checks its SHA-256 (VIDEOLORE_TOOLS_LOCK names
+#                                     another lock file)
+# <name> is videolore (editor), videolore-player or videolore-screen-spy. Output goes to
+# dist/. Tools: cargo-packager (macOS apps; version in packaging/tools.lock), appimagetool +
+# type2 runtime (Linux, pinned by SHA-256), NSIS (Windows installer, pinned by SHA-256),
+# pkgbuild and productbuild (macOS installer), 7z, curl, git.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-target="${1:?usage: package.sh linux-x86_64|windows-x86_64|macos-aarch64|sources|tool [editor|player|screen-spy] [--config-only]}"
+target="${1:?usage: package.sh linux-x86_64|windows-x86_64|macos-aarch64|sources|tool [editor|player|screen-spy|setup] [--config-only]}"
 shift
 toolslock="${VIDEOLORE_TOOLS_LOCK:-packaging/tools.lock}"
 product=editor
@@ -32,7 +37,7 @@ config_only=0
 stub=0
 for a in "$@"; do
     case "$a" in
-    editor | player | screen-spy) product="$a" ;;
+    editor | player | screen-spy | setup) product="$a" ;;
     --config-only) config_only=1 ;;
     --stub) stub=1 ;;
     *) if [[ "$target" == tool ]]; then product="$a"; else echo "unknown argument $a" >&2; exit 2; fi ;;
@@ -42,8 +47,16 @@ VERSION=$(scripts/version.sh get)
 dist=dist
 # stub packages are only a check of the packaging: never mixed with real output
 [[ $stub -eq 0 ]] || dist=dist/stub
-# One product, one set of names (the installers differ mainly by these).
-if [[ "$product" == player ]]; then
+# One product, one set of names (the packages differ mainly by these).
+if [[ "$product" == setup ]]; then
+    pname=videolore-setup
+    pdisplay="videolore setup"
+    pident=io.github.andrealorenzani.videolore-setup
+    pdesc="The installer of videolore, videolore player and videolore screen spy"
+    pcrates=rust-crates-setup.txt
+    pthird=third-party.txt
+    stage="$dist/stage-$target-setup"
+elif [[ "$product" == player ]]; then
     pname=videolore-player
     pdisplay="videolore player"
     pident=io.github.andrealorenzani.videolore-player
@@ -69,6 +82,7 @@ else
     stage="$dist/stage-$target"
 fi
 ffdir="$dist/ffmpeg-$target"
+payload="$dist/payload-$target"
 mkdir -p "$dist"
 
 # Value of KEY in section [SECTION] of a lock file: lockval FILE SECTION KEY
@@ -182,7 +196,7 @@ native_path() {
     if command -v cygpath >/dev/null 2>&1; then cygpath -m "$p"; else printf '%s\n' "$p"; fi
 }
 
-# Writes $stage/Packager.toml for cargo-packager (Windows NSIS, macOS app).
+# Writes $stage/Packager.toml for cargo-packager (the macOS app).
 # cargo-packager reads every relative path from the directory of the config file, so
 # every path written here is absolute. Keys and values follow cargo-packager 0.11.8
 # (packaging/tools.lock): enum values are camelCase ("editor", "currentUser"), the NSIS
@@ -190,21 +204,11 @@ native_path() {
 # set: without it cargo-packager tries to enter the config file as if it were a folder
 # to look for a Cargo.toml, and stops with "Not a directory".
 packager_config() {
-    local root res formats dll licence
+    local root res
     root=$(native_path "$PWD")
     res=$(native_path "$stage/res")
     local resources='"'"$res/notices"'", "'"$res/icons"'"'
     [[ "$product" == screen-spy ]] || resources+=', "'"$res/fonts"'"'
-    if [[ "$target" == windows-x86_64 ]]; then
-        # the DLLs of the shared ffmpeg build go next to ffmpeg.exe (the install folder)
-        for dll in "$ffdir"/*.dll; do
-            [[ -e "$dll" ]] || continue
-            resources+=', { src = "'"$(native_path "$dll")"'", target = "'"$(basename "$dll")"'" }'
-        done
-        formats='["nsis"]'
-    else
-        formats='["app"]'
-    fi
     # the editor opens projects; the player is offered for the six video types it plays
     # (REQ-248): macOS lists it under "Open With" with the Viewer role, which never makes
     # it the default by itself
@@ -227,17 +231,7 @@ packager_config() {
     { extensions = ["avi"], name = "AVI video", description = "AVI video", mime-type = "video/x-msvideo", role = "viewer" },
 ]'
     fi
-    # the player has its own installer template: the video types are "Open with" entries only
-    local nsis_template=""
-    if [[ "$product" == player && "$target" == windows-x86_64 ]]; then
-        nsis_template='template = "'"$(native_path "$PWD/packaging/windows-player.nsi")"'"'
-    fi
     mkdir -p "$stage"
-    # The licence page of the Windows installer reads the file as UTF-8 only when it starts
-    # with a byte-order mark: the notices have non-ASCII text (REQ-229). The copy in the
-    # repository stays plain (the program shows it as it is).
-    licence="$stage/third-party-licence.txt"
-    { printf '\357\273\277'; cat "packaging/notices/$pthird"; } >"$licence"
     cat >"$stage/Packager.toml" <<TOML
 name = "${pname}"
 product-name = "${pdisplay}"
@@ -246,7 +240,7 @@ version = "${VERSION}"
 description = "${pdesc}"
 authors = ["Andrea Lorenzani"]
 publisher = "Andrea Lorenzani"
-license-file = "$(native_path "$licence")"
+license-file = "${root}/packaging/notices/$pthird"
 out-dir = "$(native_path "$stage/out")"
 binaries-dir = "$(native_path "$stage/bin")"
 binaries = [
@@ -256,12 +250,8 @@ binaries = [
 ]
 icons = ["${root}/assets/icon/icon.png", "${root}/assets/icon/icon.ico", "${root}/assets/icon/icon.icns"]
 resources = [${resources}]
-formats = ${formats}
+formats = ["app"]
 ${assoc}
-
-[nsis]
-installMode = "currentUser"
-${nsis_template}
 
 [macos]
 minimum-system-version = "11.0"
@@ -269,13 +259,96 @@ ${plist}
 TOML
 }
 
-# package.sh TARGET --config-only: only writes $stage/Packager.toml (no ffmpeg, no
-# build), so the configuration can be checked on any machine.
+# The licence page of the Windows installer reads the file as UTF-8 only when it starts with
+# a byte-order mark: the notices have non-ASCII text (REQ-229). It holds the notices of the
+# three programs; the copies in the repository stay plain (the programs show them as they are).
+windows_licence() {
+    mkdir -p "$stage"
+    {
+        printf '\357\273\277'
+        cat packaging/notices/third-party.txt
+        printf '\n\n===== videolore player =====\n\n'
+        cat packaging/notices/third-party-player.txt
+        printf '\n\n===== videolore screen spy =====\n\n'
+        cat packaging/notices/third-party-screen-spy.txt
+    } >"$stage/third-party-licence.txt"
+}
+
+# The distribution file of the macOS installer: one choice per program, all selected.
+mac_distribution() {
+    mkdir -p "$stage"
+    sed "s/@VERSION@/$VERSION/g" packaging/macos/distribution.xml >"$stage/distribution.xml"
+}
+
+# A path in the Windows form NSIS reads.
+windows_path() {
+    local p="$1"
+    [[ "$p" == /* ]] || p="$PWD/$p"
+    if command -v cygpath >/dev/null 2>&1; then cygpath -w "$p"; else printf '%s\n' "$p"; fi
+}
+
+# nsis_lists NAME INSTALL UNINSTALL: the NSIS lines that copy (into INSTALL) and remove
+# (into UNINSTALL) the files of the folder NAME of the payload, so that uninstalling removes
+# those files and no others.
+nsis_lists() {
+    local name="$1" inst="$2" uninst="$3" f dir
+    : >"$inst"
+    : >"$uninst"
+    while IFS= read -r f; do
+        dir=$(dirname "$f")
+        if [[ "$dir" == . ]]; then dir=""; else dir="\\$(tr / '\\' <<<"$dir")"; fi
+        printf 'SetOutPath "$INSTDIR\\%s%s"\nFile "%s"\n' "$name" "$dir" \
+            "$(windows_path "$payload/$name/$f")" >>"$inst"
+        printf 'Delete "$INSTDIR\\%s\\%s"\n' "$name" "$(tr / '\\' <<<"$f")" >>"$uninst"
+    done < <(cd "$payload/$name" && find . -type f | sed 's|^\./||' | LC_ALL=C sort)
+    # the folders, the deepest first, removed only when they are empty
+    while IFS= read -r dir; do
+        printf 'RMDir "$INSTDIR\\%s\\%s"\n' "$name" "$(tr / '\\' <<<"$dir")" >>"$uninst"
+    done < <(cd "$payload/$name" && find . -mindepth 1 -type d | sed 's|^\./||' | LC_ALL=C sort -r)
+    printf 'RMDir "$INSTDIR\\%s"\n' "$name" >>"$uninst"
+}
+
+# stage_payload EXE: the folder of one program for the installer: executable, notices, icon.
+stage_payload() {
+    local folder="${payload:?}/${pname:?}"
+    rm -rf "${folder:?}" && mkdir -p "$folder"
+    install -m 0755 "$1" "$folder/"
+    stage_notices "$folder"
+    cp assets/icon/icon-256.png "$folder/$pname.png"
+}
+
+# shared_ffmpeg FOLDER...: the three programs must be staged (the FOLDERs of the payload)
+# before the installer is made; the shared ffmpeg is added to the payload.
+shared_ffmpeg() {
+    local d
+    for d in "$@"; do
+        [[ -d "$payload/$d" ]] || { echo "$payload/$d is missing: package the three programs first" >&2; exit 1; }
+    done
+    rm -rf "${payload:?}/ffmpeg" && mkdir -p "$payload/ffmpeg"
+    cp -R "$ffdir"/. "$payload/ffmpeg/"
+    cp packaging/ffmpeg.lock "$payload/ffmpeg/ffmpeg-builds.txt"
+}
+
+# appimage APPDIR: the AppImage of an AppDir, with the pinned appimagetool and runtime.
+appimage() {
+    fetch_tool appimagetool "$stage/appimagetool"
+    fetch_tool appimage-runtime "$stage/runtime"
+    chmod 0755 "$stage/appimagetool"
+    ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$stage/appimagetool" --no-appstream \
+        --runtime-file "$stage/runtime" "$1" "$dist/${pname}-${VERSION}-linux-x86_64.AppImage"
+    chmod 0755 "$dist/${pname}-${VERSION}-linux-x86_64.AppImage"
+}
+
+# package.sh TARGET --config-only: only writes the configuration files (no ffmpeg, no
+# build), so they can be checked on any machine.
 if [[ $config_only -eq 1 ]]; then
-    case "$target" in
-    windows-x86_64 | macos-aarch64) packager_config; echo "$stage/Packager.toml"; exit 0 ;;
-    *) echo "--config-only is for windows-x86_64 and macos-aarch64" >&2; exit 2 ;;
+    case "$target/$product" in
+    macos-aarch64/setup) mac_distribution; echo "$stage/distribution.xml" ;;
+    macos-aarch64/*) packager_config; echo "$stage/Packager.toml" ;;
+    windows-x86_64/setup) windows_licence; echo "$stage/third-party-licence.txt" ;;
+    *) echo "--config-only is for macos-aarch64 and windows-x86_64 setup" >&2; exit 2 ;;
     esac
+    exit 0
 fi
 
 if [[ $stub -eq 1 ]]; then
@@ -294,6 +367,36 @@ case "$target" in
 linux-x86_64)
     exe="target/release/$pname"
     [[ $stub -eq 0 ]] || exe="$dist/stub-bin/$pname"
+    if [[ "$product" == setup ]]; then
+        # --- the one installer: the staged programs, the shared ffmpeg and their manifest
+        shared_ffmpeg videolore videolore-player videolore-screen-spy
+        (cd "$payload" && find . -type f ! -name manifest.sha256 | sed 's|^\./||' | LC_ALL=C sort |
+            while IFS= read -r f; do printf '%s  %s\n' "$(sha256 "$f")" "$f"; done >manifest.sha256)
+        appdir="${stage:?}/AppDir"
+        rm -rf "${stage:?}" && mkdir -p "$appdir/usr/bin" "$appdir/usr/share/$pname/notices"
+        install -m 0755 "$exe" "$appdir/usr/bin/$pname"
+        cp LICENSE "packaging/notices/$pcrates" "$appdir/usr/share/$pname/notices/"
+        cp "packaging/notices/$pthird" "$appdir/usr/share/$pname/notices/third-party.txt"
+        cp -R "$payload" "$appdir/payload"
+        cp assets/icon/icon-256.png "$appdir/$pname.png"
+        cat >"$appdir/AppRun" <<APPRUN
+#!/bin/sh
+HERE="\$(dirname "\$(readlink -f "\$0")")"
+exec "\$HERE/usr/bin/$pname" --payload "\$HERE/payload" "\$@"
+APPRUN
+        chmod 0755 "$appdir/AppRun"
+        cat >"$appdir/$pname.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=$pdisplay
+Comment=Install videolore, videolore player and videolore screen spy
+Exec=$pname
+Icon=$pname
+Terminal=false
+Categories=AudioVideo;Video;
+DESKTOP
+        appimage "$appdir"
+    else
     if [[ $stub -eq 0 ]]; then
     smoke_test "$ffdir/ffmpeg"
     # The video hardware libraries (libva, libcuda, libvpl) come from the system at run
@@ -350,12 +453,7 @@ Categories=AudioVideo;Video;AudioVideoEditing;
 MimeType=application/x-videolore-project;
 DESKTOP
     fi
-    fetch_tool appimagetool "$stage/appimagetool"
-    fetch_tool appimage-runtime "$stage/runtime"
-    chmod 0755 "$stage/appimagetool"
-    ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$stage/appimagetool" --no-appstream \
-        --runtime-file "$stage/runtime" "$appdir" "$dist/${pname}-${VERSION}-linux-x86_64.AppImage"
-    chmod 0755 "$dist/${pname}-${VERSION}-linux-x86_64.AppImage"
+    appimage "$appdir"
     # --- tar.gz (a stub run makes one too, to check its content): a folder that runs by double-clicking `$pname`
     top="${pname}-${VERSION}-linux-x86_64"
     folder="$stage/$top"
@@ -416,47 +514,86 @@ this folder. Your projects are never touched.
 README
     fi
     tar -C "$stage" --owner=0 --group=0 -czf "$dist/${pname}-${VERSION}-linux-x86_64.tar.gz" "$top"
+    stage_payload "$exe"
+    fi
     ;;
-windows-x86_64 | macos-aarch64)
-    if [[ "$target" == windows-x86_64 ]]; then ext=.exe; else ext=""; fi
-    smoke_test "$ffdir/ffmpeg$ext"
-    rm -rf "$stage" && mkdir -p "$stage/bin" "$stage/res"
-    cp "target/release/$pname$ext" "$ffdir/ffmpeg$ext" "$ffdir/ffprobe$ext" "$stage/bin/"
-    stage_notices "$stage/res"
-    if [[ "$target" == windows-x86_64 ]] && ! compgen -G "$ffdir/*.dll" >/dev/null; then
-        echo "the Windows ffmpeg build has no DLLs in $ffdir: it would not start" >&2; exit 1
-    fi
-    packager_config
-    if [[ "$target" == windows-x86_64 ]]; then
-        # cargo-packager downloads this NSIS toolchain itself; the pinned file is checked
-        # first, so a changed file fails the build (REQ-228)
-        nsis_zip="$stage/nsis.zip"
-        fetch_tool nsis "$nsis_zip"
-        rm -f "$nsis_zip"
-    fi
-    cargo packager --release --config "$stage/Packager.toml"
-    if [[ "$target" == windows-x86_64 ]]; then
-        setup=$(find "$stage/out" -name '*-setup.exe' | head -1)
-        [[ -n "$setup" ]] || { echo "cargo-packager made no setup.exe in $stage/out" >&2; exit 1; }
-        cp "$setup" "$dist/${pname}-${VERSION}-windows-x86_64-setup.exe"
+windows-x86_64)
+    smoke_test "$ffdir/ffmpeg.exe"
+    compgen -G "$ffdir/*.dll" >/dev/null ||
+        { echo "the Windows ffmpeg build has no DLLs in $ffdir: it would not start" >&2; exit 1; }
+    if [[ "$product" == setup ]]; then
+        # --- the one installer (NSIS): a component page, all programs selected
+        shared_ffmpeg videolore videolore-player videolore-screen-spy
+        rm -rf "${stage:?}" && mkdir -p "$stage/gen"
+        windows_licence
+        for name in videolore videolore-player videolore-screen-spy ffmpeg; do
+            nsis_lists "$name" "$stage/gen/install-$name.nsh" "$stage/gen/uninstall-$name.nsh"
+        done
+        # the pinned NSIS toolchain: a changed file fails the build (REQ-228)
+        fetch_tool nsis "$stage/nsis.zip"
+        7z x -y -o"$stage/nsis" "$stage/nsis.zip" >/dev/null
+        makensis=$(find "$stage/nsis" -maxdepth 2 -name makensis.exe | head -1)
+        [[ -n "$makensis" ]] || { echo "no makensis.exe in the NSIS archive" >&2; exit 1; }
+        MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' "$makensis" -V2 \
+            "-DVERSION=$VERSION" \
+            "-DGEN=$(windows_path "$stage/gen")" \
+            "-DLICENCE=$(windows_path "$stage/third-party-licence.txt")" \
+            "-DICON=$(windows_path assets/icon/icon.ico)" \
+            "-DOUTFILE=$(windows_path "$dist/${pname}-${VERSION}-windows-x86_64.exe")" \
+            "$(windows_path packaging/windows-installer.nsi)"
     else
-        app=$(find "$stage/out" -maxdepth 2 -name '*.app' -type d | head -1)
-        [[ -n "$app" ]] || { echo "cargo-packager made no .app in $stage/out" >&2; exit 1; }
+        # --- the program alone: a zip of its folder with its own ffmpeg, no installer
+        stage_payload "target/release/$pname.exe"
+        top="${pname}-${VERSION}-windows-x86_64"
+        rm -rf "${stage:?}" && mkdir -p "$stage"
+        cp -R "$payload/$pname" "$stage/$top"
+        cp -R "$ffdir"/. "$stage/$top/"
+        out="$PWD/$dist/${pname}-${VERSION}-windows-x86_64.zip"
+        rm -f "${out:?}"
+        (cd "$stage" && 7z a -tzip -bso0 "$out" "$top")
+    fi
+    ;;
+macos-aarch64)
+    smoke_test "$ffdir/ffmpeg"
+    if [[ "$product" == setup ]]; then
+        # --- the one installer: a package with one choice per program
+        shared_ffmpeg "videolore.app" "videolore player.app" "videolore screen spy.app"
+        rm -rf "${stage:?}" && mkdir -p "$stage/components"
+        mac_distribution
+        for pair in "videolore:videolore:io.github.andrealorenzani.videolore" \
+            "videolore-player:videolore player:io.github.andrealorenzani.videolore-player" \
+            "videolore-screen-spy:videolore screen spy:io.github.andrealorenzani.videolore-screen-spy"; do
+            IFS=: read -r name display ident <<<"$pair"
+            pkgbuild --component "$payload/$display.app" --install-location /Applications \
+                --identifier "$ident" --version "$VERSION" "$stage/components/$name.pkg"
+        done
+        pkgbuild --root "$payload/ffmpeg" --identifier io.github.andrealorenzani.videolore.ffmpeg \
+            --version "$VERSION" --install-location "/Library/Application Support/videolore/ffmpeg" \
+            "$stage/components/videolore-ffmpeg.pkg"
+        productbuild --distribution "$stage/distribution.xml" --package-path "$stage/components" \
+            "$dist/${pname}-${VERSION}-macos-aarch64.pkg"
+    else
+        rm -rf "${stage:?}" && mkdir -p "$stage/bin" "$stage/res"
+        cp "target/release/$pname" "$ffdir/ffmpeg" "$ffdir/ffprobe" "$stage/bin/"
+        stage_notices "$stage/res"
+        packager_config
+        cargo packager --release --config "$stage/Packager.toml"
+        built=$(find "$stage/out" -maxdepth 2 -name '*.app' -type d | head -1)
+        [[ -n "$built" ]] || { echo "cargo-packager made no .app in $stage/out" >&2; exit 1; }
+        mkdir -p "$stage/app" "$payload"
+        app="$stage/app/$pdisplay.app"
+        cp -R "$built" "$app"
         # ad-hoc re-seal so the nested ffmpeg/ffprobe are covered by the bundle signature
         codesign --force --deep --sign - "$app"
         codesign --verify --deep "$app"
         smoke_test "$app/Contents/MacOS/ffmpeg"
-        dmgroot="$stage/dmg"
-        mkdir -p "$dmgroot"
-        cp -R "$app" "$dmgroot/$pdisplay.app"
-        ln -s /Applications "$dmgroot/Applications"
-        # hdiutil sometimes fails with "Resource busy" on CI machines: retry a few times
-        for attempt in 1 2 3 4 5; do
-            hdiutil create -volname "$pdisplay" -srcfolder "$dmgroot" -ov -format UDZO \
-                "$dist/${pname}-${VERSION}-macos-aarch64.dmg" && break
-            [[ $attempt -lt 5 ]] || { echo "hdiutil failed $attempt times" >&2; exit 1; }
-            sleep 5
-        done
+        ditto -c -k --keepParent "$app" "$dist/${pname}-${VERSION}-macos-aarch64.zip"
+        # the installer's copy uses the shared ffmpeg
+        staged="${payload:?}/${pdisplay:?}.app"
+        rm -rf "${staged:?}"
+        cp -R "$app" "$staged"
+        rm -f "${staged:?}/Contents/MacOS/ffmpeg" "${staged:?}/Contents/MacOS/ffprobe"
+        codesign --force --deep --sign - "$staged"
     fi
     ;;
 sources)

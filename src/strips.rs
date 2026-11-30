@@ -95,7 +95,12 @@ pub fn slots(clip: &Clip, zoom: f32, width: u32, visible: (f32, f32)) -> (Vec<Sl
         if x > visible.1 || x + width as f32 > len || out.len() >= MAX_SLOTS {
             break;
         }
-        let at = clip.src_in + Micros(src_step.0.saturating_mul(k));
+        // with Reverse bullet time the source does not go on at one speed
+        let at = if clip.bullet_map().is_some() {
+            clip.src_at(Micros(every.0.saturating_mul(k)))
+        } else {
+            clip.src_in + Micros(src_step.0.saturating_mul(k))
+        };
         if at >= clip.src_out {
             break;
         }

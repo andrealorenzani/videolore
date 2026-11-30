@@ -15,11 +15,13 @@
 #[cfg(test)]
 extern crate self as videolore;
 
+pub mod added;
 pub mod align;
 pub mod app;
 pub mod ass;
 pub mod autosave;
 pub mod base;
+pub mod bullet;
 pub mod camera;
 pub mod desktop;
 pub mod dialogs;

@@ -321,8 +321,7 @@ impl Subtitles {
     /// Lines as they appear on the timeline, in timeline order.
     pub fn project(&self, tl: &Timeline) -> Vec<ShownLine> {
         let mut out = Vec::new();
-        let mut clip_start = Micros::ZERO;
-        for c in &tl.clips {
+        for (_, c, clip_start, _) in tl.spans() {
             let map = |t: Micros| clip_start + c.to_timeline(t - c.src_in);
             for l in self.lines.iter().filter(|l| l.media == c.media) {
                 if l.end <= c.src_in || l.start >= c.src_out {
@@ -352,7 +351,6 @@ impl Subtitles {
                     anchor: l.anchor,
                 });
             }
-            clip_start = clip_start + c.len();
         }
         out.sort_by_key(|l| (l.start, l.line));
         out

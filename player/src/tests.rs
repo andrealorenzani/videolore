@@ -1077,7 +1077,7 @@ fn the_player_follows_the_splash_option_and_remembers_the_version() {
     assert!(!second.splash);
 }
 
-// covers: REQ-338
+// covers: REQ-338, REQ-387
 #[test]
 fn the_audio_menu_lists_every_track_and_the_first_plays_by_default() {
     let d = tempfile::tempdir().unwrap();

@@ -13,7 +13,7 @@ impl AppState {
         &mut self,
         cmd: Command,
         now: Instant,
-        _label: &'static str,
+        label: &'static str,
     ) -> Routed {
         let mut pass = None;
         let run = || -> Result<(), String> {
@@ -60,6 +60,23 @@ impl AppState {
                 Command::SetClipAudioTrack { clip, track } => {
                     self.set_clip_audio_track(clip, track, now)
                 }
+                Command::SetBullet { clip, bullet } => self.set_bullet(clip, bullet, label, now),
+                Command::SetDissolve { left, right, on } => {
+                    self.set_dissolve((left, right), on, label, now)
+                }
+                Command::SetFadeColour {
+                    clip,
+                    fade_in,
+                    colour,
+                } => self.set_fade_colour(clip, fade_in, colour, label, now),
+                Command::SetVideoFadeColour(colour) => {
+                    self.set_video_fade_colour(colour, label, now)
+                }
+                Command::SetAddedTrack {
+                    clip,
+                    ordinal,
+                    change,
+                } => self.set_added_track(clip, ordinal, change, label, now),
                 Command::SetSpeedAll { speed } => self.set_speed_all(speed, now),
                 Command::RemoveVolume { clip } => self.remove_volume(clip, now),
                 Command::SetVolumeKeyEase { clip, at, ease } => {

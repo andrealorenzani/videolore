@@ -39,6 +39,12 @@ Part of [Architecture](architecture.md). Requirements: [effects](business-effect
 ## Project formats (effects)
 8 (1.6.0): LUT per clip and for the video. 9 (1.6.1): fades as clip flags; whole-video Scale, Move and LUT removed. 12 (2.1.0): `clip_order`, text shadow; a file opens with the legacy order. 13 (2.2.0, ADR-222): the full row list, text maximum; 12 read with defaults. 14 (2.3.0, ADR-230): overlaps; 13 converted in memory. Newer formats are refused unchanged (REQ-029). Details: [projects](architecture-projects.md).
 
+## Planned for 3.3.0
+- **Added audio tracks (REQ-386, 387, ADR-293):** `added_tracks` on the clip (at most 8). **Mix** sums the track into the clip's sound before clean audio, keyed volume and fades (`amix` with `normalize=0`; gain (volume/100)^2 as the clip volume). **Separate** gives one output audio stream per source track of the project, silent where no such clip is; never mixed into the main sound; never stream copied.
+- **Fade colour** and **cross dissolve:** see [transitions](architecture-transitions.md).
+- **Reverse bullet time** (360 only): see [bullet time](architecture-bullet-time.md).
+- Format 17 (planned, ADR-292): every save writes 17; 16 and older refuse it.
+
 ## Tests
 - Timeline: fades on the first, middle and last clips; whole-video copies; deleting one clip removes only its effects; a clip appended later has none; short-clip fade length; split, copy, merge and remove of volume, clean audio and speed.
 - Export: `volume=0.250000` at 50 %; equal clip and video levels; a muted clip silent; re-encode forced; clean audio before the clip volume; with real ffmpeg, first and last frame black with a whole-video fade; a muted clip silent in the export only.

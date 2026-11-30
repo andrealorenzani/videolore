@@ -376,6 +376,32 @@ pub enum Command {
         clip: ClipId,
         track: u8,
     },
+    /// Sets or removes the Reverse bullet time of a 360 clip (REQ-378).
+    SetBullet {
+        clip: ClipId,
+        bullet: Option<crate::bullet::Bullet>,
+    },
+    /// Chooses the type of the boundary between two clips: a cross dissolve or a fade
+    /// through colour (REQ-383).
+    SetDissolve {
+        left: ClipId,
+        right: ClipId,
+        on: bool,
+    },
+    /// The colour of the fade at the start (`fade_in`) or the end of a clip (REQ-385).
+    SetFadeColour {
+        clip: ClipId,
+        fade_in: bool,
+        colour: crate::frame::Rgb,
+    },
+    /// The colour of the fades at both ends of the video (REQ-385).
+    SetVideoFadeColour(crate::frame::Rgb),
+    /// Adds, changes or removes an added audio track of a clip (REQ-386).
+    SetAddedTrack {
+        clip: ClipId,
+        ordinal: u8,
+        change: Option<crate::added::AddedTrack>,
+    },
     /// Adds or removes the fade at the very start or end of the video.
     SetEdgeFade {
         edge: Edge,
@@ -677,6 +703,14 @@ impl Command {
             Command::SetPicture(_) => "Move",
             Command::SetClipVolume { .. } => "Clip volume",
             Command::SetClipAudioTrack { .. } => "Audio track",
+            Command::SetBullet {
+                bullet: Some(_), ..
+            } => "Reverse bullet time",
+            Command::SetBullet { bullet: None, .. } => "Remove Reverse bullet time",
+            Command::SetDissolve { on: true, .. } => "Cross dissolve",
+            Command::SetDissolve { on: false, .. } => "Fade through colour",
+            Command::SetFadeColour { .. } | Command::SetVideoFadeColour(_) => "Fade colour",
+            Command::SetAddedTrack { .. } => "Added audio track",
             Command::SetCleanStrength { .. } => "Clean audio strength",
             Command::SetSpeechEnhance { on: true, .. } => "Normalise speech",
             Command::SetSpeechEnhance { on: false, .. } => "Remove normalise speech",

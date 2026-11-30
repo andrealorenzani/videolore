@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Andrea Lorenzani
 
-//! The single video track: a contiguous list of clips (no gaps, no overlaps) plus the set of
-//! boundaries that carry a fade. Every edit is a method returning `Result<_, EditError>`.
+//! The single video track: a contiguous list of clips (no gaps; only the two clips of a cross
+//! dissolve overlap) plus the set of boundaries that carry a fade. Every edit is a method
+//! returning `Result<_, EditError>`. Where a clip starts and ends on the timeline is
+//! decided in one place, [`Timeline::spans`].
 
+use crate::added::{AddedTrack, AddedTracks, MAX_ADDED};
 use crate::base::pos::Pos;
-use crate::frame::{self, FrameAspect, Scale, Stack, Track};
+use crate::bullet::{Bullet, BulletError};
+use crate::frame::{self, FrameAspect, Rgb, Scale, Stack, Track};
 use crate::keyframes::{self, Key, KeyError};
 use crate::media::{MediaId, MediaItem};
 use crate::overlap::Overlap;
@@ -71,6 +75,14 @@ fn full_volume() -> u8 {
     FULL_VOLUME
 }
 
+fn black() -> Rgb {
+    Rgb::BLACK
+}
+
+fn is_black(c: &Rgb) -> bool {
+    *c == Rgb::BLACK
+}
+
 /// A slice `[src_in, src_out)` of a media item placed on the track.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Clip {
@@ -111,6 +123,22 @@ pub struct Clip {
     /// REQ-340; absent = 0, the first).
     #[serde(default, skip_serializing_if = "is_zero_u8")]
     pub audio_track: u8,
+    /// Reverse bullet time (REQ-378, format 17; absent = none).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bullet: Option<Bullet>,
+    /// The boundary before this clip is a cross dissolve instead of a fade through colour
+    /// (REQ-383; it counts only while that boundary has a fade on both sides).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub dissolve_in: bool,
+    /// The colour a fade in at this clip's start comes from (REQ-385; absent = black).
+    #[serde(default = "black", skip_serializing_if = "is_black")]
+    pub fade_in_colour: Rgb,
+    /// The colour a fade out at this clip's end goes to (absent = black).
+    #[serde(default = "black", skip_serializing_if = "is_black")]
+    pub fade_out_colour: Rgb,
+    /// The audio tracks played besides the main one (REQ-386; absent = none).
+    #[serde(default, skip_serializing_if = "AddedTracks::is_empty")]
+    pub added_tracks: AddedTracks,
 }
 
 fn is_zero_u8(v: &u8) -> bool {
@@ -162,6 +190,11 @@ impl Clip {
             fade_out: false,
             speed: NORMAL_SPEED,
             audio_track: 0,
+            bullet: None,
+            dissolve_in: false,
+            fade_in_colour: Rgb::BLACK,
+            fade_out_colour: Rgb::BLACK,
+            added_tracks: AddedTracks::default(),
         }
     }
 
@@ -170,7 +203,20 @@ impl Clip {
         self.volume != FULL_VOLUME || self.muted
     }
 
-    /// Length on the timeline: the source length divided by the speed (REQ-281).
+    /// The time map of the clip's Reverse bullet time when it is drawn: the clip plays at
+    /// normal speed, has the footage and its file is a 360 video.
+    pub fn bullet_map(&self) -> Option<crate::bullet::Map> {
+        self.bullet
+            .filter(|b| {
+                !b.off
+                    && self.speed == NORMAL_SPEED
+                    && b.check_footage(self.src_in, self.src_out).is_ok()
+            })
+            .map(|b| b.map(self.src_in))
+    }
+
+    /// Length on the timeline: the source length divided by the speed (REQ-281), longer by
+    /// the Reverse bullet time (REQ-379).
     pub fn len(&self) -> Micros {
         self.to_timeline(self.src_len())
     }
@@ -184,16 +230,22 @@ impl Clip {
         i128::from(self.speed.clamp(MIN_SPEED, MAX_SPEED))
     }
 
-    /// A length of source time as time on the timeline.
+    /// Where a source offset from the clip's start is played, as an offset on the timeline.
     pub fn to_timeline(&self, src: Micros) -> Micros {
+        if let Some(m) = self.bullet_map() {
+            return m.to_out(src);
+        }
         if self.speed == NORMAL_SPEED {
             return src;
         }
         Micros((i128::from(src.0) * 1000 / self.speed_or_normal()) as i64)
     }
 
-    /// A length of timeline time as source time.
+    /// The source offset played at the timeline offset `tl` from the clip's start.
     pub fn to_src(&self, tl: Micros) -> Micros {
+        if let Some(m) = self.bullet_map() {
+            return m.to_src(tl);
+        }
         if self.speed == NORMAL_SPEED {
             return tl;
         }
@@ -279,7 +331,29 @@ pub enum EditError {
     Key(KeyError),
     #[error("the picture has no such effect")]
     NoSuchEffect,
+    #[error("Reverse bullet time: {0}")]
+    Bullet(BulletError),
+    #[error("Reverse bullet time needs the clip's speed at 100 %")]
+    BulletSpeed,
+    #[error("that would cut into the footage of Reverse bullet time")]
+    BulletFootage,
+    #[error("{NO_DISSOLVE}")]
+    NoDissolve,
+    #[error("a clip has at most 8 added tracks, none of them its main track")]
+    AddedTrack,
 }
+
+/// Why a boundary cannot be a cross dissolve (REQ-384).
+pub const NO_DISSOLVE: &str = "Cross dissolve needs two adjacent clips with a fade on both sides";
+
+/// Merge refused: a clip has Reverse bullet time.
+pub const HAS_BULLET: &str = "A clip with Reverse bullet time cannot be merged";
+
+/// Merge refused: there is a cross dissolve between the two clips.
+pub const HAS_DISSOLVE: &str = "The clips are joined by a cross dissolve";
+
+/// Merge refused: the clips add different audio tracks (REQ-386).
+pub const DIFFERENT_ADDED_TRACKS: &str = "The clips add different audio tracks";
 
 /// Merge refused: the clips play different audio tracks (REQ-340).
 pub const DIFFERENT_AUDIO_TRACKS: &str = "The clips play different audio tracks";
@@ -455,8 +529,75 @@ impl Timeline {
         ClipId(self.next_clip_id)
     }
 
+    /// Every clip with its index, start and end on the timeline: each starts where the one
+    /// before ends, earlier by the length of a cross dissolve between them (REQ-383).
+    pub fn spans(&self) -> impl Iterator<Item = (usize, &Clip, Micros, Micros)> {
+        let mut at = Micros::ZERO;
+        self.clips.iter().enumerate().map(move |(i, c)| {
+            if i > 0 {
+                at = at - self.dissolve_at(i - 1);
+            }
+            let start = at;
+            at = start + c.len();
+            (i, c, start, at)
+        })
+    }
+
+    /// How long the two clips of boundary `b` overlap: the fade length, at most half of the
+    /// shorter clip, when the boundary is a cross dissolve; zero otherwise.
+    pub fn dissolve_at(&self, b: usize) -> Micros {
+        match (self.clips.get(b), self.clips.get(b + 1)) {
+            (Some(a), Some(n))
+                if n.dissolve_in
+                    && self.fades.contains(&(a.id, n.id))
+                    && self.fade_side(b) == FadeSide::Both =>
+            {
+                let len = self.fade_len();
+                a.fade_len_of(len).min(n.fade_len_of(len))
+            }
+            _ => Micros::ZERO,
+        }
+    }
+
+    /// Chooses the type of boundary `b`: a cross dissolve (`on`) or the fade through colour.
+    /// A cross dissolve needs a fade on both sides (REQ-384).
+    pub fn set_dissolve(&mut self, b: usize, on: bool) -> Result<(), EditError> {
+        if !self.has_fade(b) || self.fade_side(b) != FadeSide::Both {
+            return Err(EditError::NoDissolve);
+        }
+        self.clips[b + 1].dissolve_in = on;
+        Ok(())
+    }
+
+    /// Chooses the colour of the fade at the start (`fade_in`) or the end of a clip.
+    pub fn set_fade_colour(
+        &mut self,
+        id: ClipId,
+        fade_in: bool,
+        colour: Rgb,
+    ) -> Result<(), EditError> {
+        let i = self.index_of(id).ok_or(EditError::NoSuchClip)?;
+        if fade_in {
+            self.clips[i].fade_in_colour = colour;
+        } else {
+            self.clips[i].fade_out_colour = colour;
+        }
+        Ok(())
+    }
+
+    /// Forgets the cross dissolve of every boundary that cannot have one any more.
+    pub fn tidy_dissolves(&mut self) {
+        for i in 0..self.clips.len() {
+            if self.clips[i].dissolve_in
+                && !(i > 0 && self.has_fade(i - 1) && self.fade_side(i - 1) == FadeSide::Both)
+            {
+                self.clips[i].dissolve_in = false;
+            }
+        }
+    }
+
     pub fn duration(&self) -> Micros {
-        self.clips.iter().fold(Micros::ZERO, |a, c| a + c.len())
+        self.spans().last().map_or(Micros::ZERO, |(.., end)| end)
     }
 
     pub fn index_of(&self, id: ClipId) -> Option<usize> {
@@ -467,24 +608,21 @@ impl Timeline {
         self.clips.iter().find(|c| c.id == id)
     }
 
-    /// Timeline start of clip `index`.
+    /// Timeline start of clip `index` (the end of the video past the last clip).
     pub fn start_of(&self, index: usize) -> Micros {
-        self.clips[..index.min(self.clips.len())]
-            .iter()
-            .fold(Micros::ZERO, |a, c| a + c.len())
+        self.spans()
+            .nth(index)
+            .map_or_else(|| self.duration(), |(_, _, start, _)| start)
     }
 
-    /// Clip containing `t` (`start <= t < end`) and its start.
+    /// Clip containing `t` (`start <= t < end`) and its start; during a cross dissolve the
+    /// incoming clip.
     pub fn locate(&self, t: Micros) -> Option<(usize, Micros)> {
-        let mut start = Micros::ZERO;
-        for (i, c) in self.clips.iter().enumerate() {
-            let end = start + c.len();
-            if t >= start && t < end {
-                return Some((i, start));
-            }
-            start = end;
-        }
-        None
+        self.spans()
+            .take_while(|(_, _, start, _)| *start <= t)
+            .filter(|(.., end)| t < *end)
+            .last()
+            .map(|(i, _, start, _)| (i, start))
     }
 
     /// Whether boundary `b` (between clips `b` and `b + 1`) has a fade.
@@ -503,18 +641,17 @@ impl Timeline {
         };
         let last = index + 1 == self.clips.len();
         let len = c.fade_len_of(self.fade_len());
-        let side_of = |b: usize| self.fade_side(b);
+        // a cross dissolve replaces the fade out and the fade in of its boundary
+        let through = |b: usize, other: FadeSide| {
+            self.has_fade(b) && self.fade_side(b) != other && self.dissolve_at(b) == Micros::ZERO
+        };
         let fin =
-            if (index > 0 && self.has_fade(index - 1) && side_of(index - 1) != FadeSide::OutOnly)
-                || (index == 0 && c.fade_in)
-            {
+            if (index > 0 && through(index - 1, FadeSide::OutOnly)) || (index == 0 && c.fade_in) {
                 len
             } else {
                 Micros::ZERO
             };
-        let fout = if (self.has_fade(index) && side_of(index) != FadeSide::InOnly)
-            || (last && c.fade_out)
-        {
+        let fout = if through(index, FadeSide::InOnly) || (last && c.fade_out) {
             len
         } else {
             Micros::ZERO
@@ -567,6 +704,7 @@ impl Timeline {
         } else {
             self.fade_sides.insert(key, side);
         }
+        self.tidy_dissolves();
         Ok(())
     }
 
@@ -577,6 +715,7 @@ impl Timeline {
         self.fades.retain(|p| pairs.contains(p));
         let kept = self.fades.clone();
         self.fade_sides.retain(|p, _| kept.contains(p));
+        self.tidy_dissolves();
     }
 
     fn rename_fade_left(&mut self, old: ClipId, new: ClipId) {
@@ -616,9 +755,30 @@ impl Timeline {
         if offset < min_len.max(Micros(1)) || c.len() - offset < min_len.max(Micros(1)) {
             return Err(EditError::NotInsideClip);
         }
-        let id = self.new_id();
         let cut = c.src_at(offset);
+        // Reverse bullet time goes with the part that keeps all its footage; a cut inside
+        // it is refused
+        let mut keeps = [None, None];
+        if let Some(m) = c.bullet_map() {
+            let (from, to) = m.window();
+            let b = m.bullet;
+            if offset > from && offset < to {
+                return Err(EditError::BulletFootage);
+            }
+            let side = if b.check_footage(c.src_in, cut).is_ok() {
+                0
+            } else if b.check_footage(cut, c.src_out).is_ok() {
+                1
+            } else {
+                return Err(EditError::BulletFootage);
+            };
+            keeps[side] = Some(b);
+        } else {
+            keeps = [c.bullet, c.bullet];
+        }
+        let id = self.new_id();
         self.clips[i].src_out = cut;
+        self.clips[i].bullet = keeps[0];
         // the right half keeps the clip's sound settings
         self.clips.insert(
             i + 1,
@@ -627,10 +787,14 @@ impl Timeline {
                 src_in: cut,
                 // the start fade stays with the left half, the end fade with the right one
                 fade_in: false,
+                dissolve_in: false,
+                fade_in_colour: Rgb::BLACK,
+                bullet: keeps[1],
                 ..c
             },
         );
         self.clips[i].fade_out = false;
+        self.clips[i].fade_out_colour = Rgb::BLACK;
         self.rename_fade_left(c.id, id);
         self.prune_fades();
         // both halves keep the whole path (ADR-101)
@@ -713,6 +877,7 @@ impl Timeline {
                 id,
                 fade_in: false,
                 fade_out: false,
+                dissolve_in: false,
                 ..*template
             },
         );
@@ -744,7 +909,13 @@ impl Timeline {
         }
         let i = self.index_of(id)?;
         let (a, b) = (&self.clips[i], &self.clips[i + 1]);
-        if a.speed != b.speed {
+        if a.bullet.is_some() || b.bullet.is_some() {
+            Some(HAS_BULLET)
+        } else if self.dissolve_at(i) > Micros::ZERO {
+            Some(HAS_DISSOLVE)
+        } else if a.added_tracks != b.added_tracks {
+            Some(DIFFERENT_ADDED_TRACKS)
+        } else if a.speed != b.speed {
             Some(DIFFERENT_SPEEDS)
         } else if (a.volume, a.muted) != (b.volume, b.muted) {
             Some(DIFFERENT_VOLUMES)
@@ -786,6 +957,7 @@ impl Timeline {
         self.put_overlaps(id, items);
         self.clip_overlaps.retain(|o| o.clip != b.id);
         self.clips[i].fade_out = b.fade_out;
+        self.clips[i].fade_out_colour = b.fade_out_colour;
         self.fades.remove(&(id, b.id));
         self.rename_fade_left(b.id, id);
         self.prune_fades();
@@ -807,7 +979,22 @@ impl Timeline {
         let i = self.index_of(id).ok_or(EditError::NoSuchClip)?;
         let new_in = src_in.clamp(Micros::ZERO, media_duration);
         let new_out = src_out.clamp(Micros::ZERO, media_duration);
-        if self.clips[i].to_timeline(new_out - new_in) < min_len.max(Micros(1)) {
+        let next = Clip {
+            src_in: new_in,
+            src_out: new_out,
+            ..self.clips[i]
+        };
+        if let Some(b) = self.clips[i].bullet_map().map(|m| m.bullet)
+            && b.check_footage(new_in, new_out).is_err()
+        {
+            return Err(EditError::BulletFootage);
+        }
+        let length = if new_out > new_in {
+            next.len()
+        } else {
+            Micros::ZERO
+        };
+        if length < min_len.max(Micros(1)) {
             return Err(EditError::InvalidRange);
         }
         // the overlaps follow the kept part of the clip (REQ-329): the start of the clip moved
@@ -838,7 +1025,13 @@ impl Timeline {
         let frame = frame.max(Micros(1));
         // whole frames, to the nearest one
         let steps = (delta.0 as f64 / frame.0 as f64).round() as i64;
-        let moved = c.to_src(Micros(steps.saturating_mul(frame.0)));
+        let dragged = Micros(steps.saturating_mul(frame.0));
+        // outside its Reverse bullet time a clip plays at normal speed
+        let moved = if c.bullet_map().is_some() {
+            dragged
+        } else {
+            c.to_src(dragged)
+        };
         Some(match edge {
             ClipEdge::Start => {
                 let hi = (c.src_out - frame).max(Micros::ZERO);
@@ -874,6 +1067,12 @@ impl Timeline {
         if let Some(side) = self.fade_sides.remove(&from) {
             self.fade_sides.insert(to, side);
         }
+        // the type of the boundary moves with its fade
+        let was = self.get(from.1).is_some_and(|c| c.dissolve_in);
+        for c in self.clips.iter_mut().filter(|c| c.id == to.1) {
+            c.dissolve_in = was;
+        }
+        self.tidy_dissolves();
         Ok(())
     }
 
@@ -895,6 +1094,7 @@ impl Timeline {
         };
         if self.fades.remove(&(a, n)) {
             self.fade_sides.remove(&(a, n));
+            self.tidy_dissolves();
             Ok(false)
         } else {
             self.fades.insert((a, n));
@@ -927,6 +1127,7 @@ impl Timeline {
         if i + 1 == self.clips.len() {
             self.clips[i].fade_out = on;
         }
+        self.tidy_dissolves();
         Ok(())
     }
 
@@ -1001,6 +1202,7 @@ impl Timeline {
         for c in &mut self.clips {
             c.fade_in = false;
             c.fade_out = false;
+            c.dissolve_in = false;
         }
     }
 
@@ -1514,11 +1716,65 @@ impl Timeline {
         Ok(())
     }
 
-    /// Chooses the audio track a clip plays (REQ-340).
+    /// Chooses the audio track a clip plays (REQ-340); it is then no added track.
     pub fn set_audio_track(&mut self, id: ClipId, track: u8) -> Result<(), EditError> {
         let i = self.index_of(id).ok_or(EditError::NoSuchClip)?;
         self.clips[i].audio_track = track;
+        self.clips[i].added_tracks.remove(track);
         Ok(())
+    }
+
+    /// Adds, changes or (`None` for `change`) removes the added track `ordinal` of a clip
+    /// (REQ-386).
+    pub fn set_added_track(
+        &mut self,
+        id: ClipId,
+        ordinal: u8,
+        change: Option<AddedTrack>,
+    ) -> Result<(), EditError> {
+        let i = self.index_of(id).ok_or(EditError::NoSuchClip)?;
+        let c = &mut self.clips[i];
+        match change {
+            None => c.added_tracks.remove(ordinal),
+            Some(t) => {
+                let full = c.added_tracks.as_slice().len() == MAX_ADDED
+                    && c.added_tracks.get(ordinal).is_none();
+                if ordinal == c.audio_track || t.ordinal != ordinal || full {
+                    return Err(EditError::AddedTrack);
+                }
+                c.added_tracks.set(t);
+            }
+        }
+        Ok(())
+    }
+
+    /// Sets (`Some`) or removes the Reverse bullet time of a clip (REQ-378).
+    pub fn set_bullet(&mut self, id: ClipId, bullet: Option<Bullet>) -> Result<(), EditError> {
+        let i = self.index_of(id).ok_or(EditError::NoSuchClip)?;
+        let c = self.clips[i];
+        if let Some(b) = bullet {
+            if c.speed != NORMAL_SPEED {
+                return Err(EditError::BulletSpeed);
+            }
+            b.check(c.src_in, c.src_out).map_err(EditError::Bullet)?;
+        }
+        // the overlaps stay inside the clip when it gets shorter again (REQ-329)
+        self.clips[i].bullet = bullet;
+        let len = self.clips[i].len();
+        if len < c.len() && !self.overlaps_of(id).is_empty() {
+            self.cut_overlaps(id, Micros::ZERO, len);
+        }
+        Ok(())
+    }
+
+    /// True when any clip has Reverse bullet time.
+    pub fn any_bullet(&self) -> bool {
+        self.clips.iter().any(|c| c.bullet.is_some())
+    }
+
+    /// True when any clip plays added audio tracks.
+    pub fn any_added_track(&self) -> bool {
+        self.clips.iter().any(|c| !c.added_tracks.is_empty())
     }
 
     /// Switches Clean audio on or off for the clips `ids` (REQ-114).
@@ -1649,6 +1905,9 @@ impl Timeline {
             .iter_mut()
             .find(|c| c.id == id)
             .ok_or(EditError::NoSuchClip)?;
+        if c.bullet.is_some() && speed != NORMAL_SPEED {
+            return Err(EditError::BulletSpeed);
+        }
         let old = std::mem::replace(&mut c.speed, speed);
         if old != speed {
             for o in &mut self.clip_overlaps {
@@ -1767,20 +2026,20 @@ impl Timeline {
 
     /// Boundary closest to `t` (index and time), if any.
     pub fn nearest_boundary(&self, t: Micros) -> Option<(usize, Micros)> {
-        let mut start = Micros::ZERO;
         let mut best: Option<(usize, Micros)> = None;
-        // Every clip but the last ends on a boundary.
-        let inner = self.clips.len().saturating_sub(1);
-        for (i, clip) in self.clips[..inner].iter().enumerate() {
-            start = start + clip.len();
+        // every clip but the first starts on a boundary
+        for (i, _, start, _) in self.spans().skip(1) {
             let better = best.is_none_or(|(_, bt)| (start - t).0.abs() < (bt - t).0.abs());
             if better {
-                best = Some((i, start));
+                best = Some((i - 1, start));
             }
         }
         best
     }
 }
+
+#[cfg(test)]
+mod v33_tests;
 
 #[cfg(test)]
 pub(crate) mod tests {

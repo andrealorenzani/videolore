@@ -47,7 +47,7 @@ fn format_15_is_written_and_read_with_the_tracks() {
     p.timeline.set_audio_track(c, 1).unwrap();
     p.subtitles.preset = Preset::AsTrack;
     let json = json_of(&p);
-    assert!(json.contains("\"schema_version\": 16"), "{json}");
+    assert!(json.contains("\"schema_version\": 17"), "{json}");
     assert!(json.contains("\"audio_track\": 1") && json.contains("as_track"));
     let (q, notes) = reopened(&json);
     assert!(notes.is_empty(), "{notes:?}");
@@ -55,10 +55,10 @@ fn format_15_is_written_and_read_with_the_tracks() {
     assert_eq!(q.subtitles.preset, Preset::AsTrack);
     assert_eq!(q.media[0].format.audio_tracks.as_ref().unwrap().len(), 2);
     // a 16 is refused untouched
-    let newer = json.replace("\"schema_version\": 16", "\"schema_version\": 17");
+    let newer = json.replace("\"schema_version\": 17", "\"schema_version\": 18");
     assert_eq!(
         from_json(&newer, std::path::Path::new("/tmp")).unwrap_err(),
-        ProjectError::TooNew(17)
+        ProjectError::TooNew(18)
     );
 }
 
@@ -74,13 +74,13 @@ fn a_project_without_the_new_settings_writes_none_of_them_and_a_14_file_opens_wi
     // an old project looks the same as before, apart from its number
     assert!(!json.contains("audio_track"), "{json}");
     assert!(!json.contains("as_track"));
-    let old = json.replace("\"schema_version\": 16", "\"schema_version\": 14");
+    let old = json.replace("\"schema_version\": 17", "\"schema_version\": 14");
     let (q, notes) = reopened(&old);
     assert!(notes.is_empty(), "{notes:?}");
     assert_eq!(q.timeline.clips[0].audio_track, 0);
     assert_eq!(q.media[0].format.audio_tracks, None, "not analysed yet");
     // saving it again writes 15
-    assert!(json_of(&q).contains("\"schema_version\": 16"));
+    assert!(json_of(&q).contains("\"schema_version\": 17"));
 }
 
 // covers: REQ-340
@@ -169,7 +169,7 @@ fn format_16_keeps_the_source_of_an_imported_project_and_format_15_opens() {
     let path = dir.path().join("me.vlproj");
     save(&p, &path).unwrap();
     let json = std::fs::read_to_string(&path).unwrap();
-    assert!(json.contains("\"schema_version\": 16"), "{json}");
+    assert!(json.contains("\"schema_version\": 17"), "{json}");
     let (q, missing) = load(&path).unwrap();
     assert_eq!(q.media[0].from.as_deref(), Some(source.as_path()));
     // its video is made again from the source: not a missing file to report
@@ -200,8 +200,8 @@ fn format_16_keeps_the_source_of_an_imported_project_and_format_15_opens() {
     assert_eq!(q.media[0].from, Some(dir.path().join("other.vlproj")));
     // a newer file is refused and left untouched
     let newer = moved.path().join("newer.vlproj");
-    let text = json.replace("\"schema_version\": 16", "\"schema_version\": 17");
+    let text = json.replace("\"schema_version\": 17", "\"schema_version\": 18");
     std::fs::write(&newer, &text).unwrap();
-    assert_eq!(load(&newer), Err(ProjectError::TooNew(17)));
+    assert_eq!(load(&newer), Err(ProjectError::TooNew(18)));
     assert_eq!(std::fs::read_to_string(&newer).unwrap(), text);
 }

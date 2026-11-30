@@ -157,5 +157,15 @@ Part of [Architecture](architecture.md). One line per decision: the choice and i
 - **Recorder noise (Linux cause: internal microphone at maximum capture gain and boost): afftdn on the mixed track, the picture delayed by the filter's measured delay (ADR-283).**
 - **Open: echo of the computer sound picked up by the microphone is not handled (ADR-284; see risks).**
 
+## Planned for 3.3.0 (ADR-285 to 298)
+- **Reverse bullet time: a pure time map (slowing and speeding ramps take twice their source footage; the hold is one frame), the camera turn added to the view in output time, the same turn on the whole sphere in the 360 export (ADR-285 to 288).**
+- **Limits of the effect: 360 clips only, speed 100 %, one per clip; a split or trim through its footage is refused (ADR-289).**
+- **Cross dissolve: the clips overlap by the dissolve length; the timeline gets shorter, all footage is kept (Andrea, 2026-11-29; ADR-290).**
+- **Fade colour: one `color` option of the fade filter, black unchanged (ADR-291).**
+- **Project format 17 on every save, refused by older programs (ADR-292; same rule as ADR-244 and 280).**
+- **Added audio tracks: Mix summed before the clip's other audio stages; Separate as one output stream per source track, silent elsewhere (ADR-293).**
+- **One installer per system: a staged program folder and one shared ffmpeg; NSIS sections (Windows), pkg with choices (macOS), a Rust GUI installer in an AppImage (Linux) (ADR-294, 295).**
+- **Per-program downloads: the Linux files as before, zips for Windows and macOS (ADR-296); installers network-free, manifest checked, uninstall of installed programs only (ADR-297, 298).**
+
 ## Open choices
 Listed in [risks](architecture-risks.md#open-product-decisions): the blur divisor, the picture item limits, the Faster target, REQ-177, the boxed shadow design, the default 360 choice.

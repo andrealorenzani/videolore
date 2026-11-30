@@ -238,6 +238,15 @@ impl AppState {
             });
         }
         let picture = out.len();
+        // Reverse bullet time is a row of the picture that does not move (REQ-378)
+        if c.bullet.is_some() {
+            out.push(AppliedRow {
+                name: "Reverse bullet time".to_string(),
+                range: None,
+                row: None,
+                open: open_instance(Instance::Bullet(id)),
+            });
+        }
         let mut fixed = |name: &str, open: Vec<Command>| {
             out.push(AppliedRow {
                 name: name.to_string(),

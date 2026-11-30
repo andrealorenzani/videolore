@@ -65,15 +65,13 @@ embedded text track; the speech matching uses it too), `videolore::app_icon()`, 
 - File > Take screenshot sets `PlayerState::shooting`; that frame is drawn without anything over the picture (box outlines, floating controls, hint, error text) and the window is asked for a capture (`Context::request_screenshot`). The capture is cropped to the picture's rectangle and `Command::SaveScreenshot` opens the save dialog in Pictures (home if there is none) with `<video> hh.mm.ss.mmm.png`; the path always ends in `.png`. Playback waits while the dialog is open. No answer within 200 frames: a message.
 - Not verified: the capture on a real display of any system.
 
-## Packaging (ADR-108, 115)
+## Packaging (ADR-108, 115, 294)
 
-`scripts/package.sh <target> [editor|player] [--config-only]`: the player has its own `Packager.toml` (name `videolore-player`,
-product name "videolore player", identifier `io.github.andrealorenzani.videolore-player`, **no** `.vlproj` association, the
-editor's icons), an AppImage desktop entry with `Categories=AudioVideo;Player;Video;` and no MimeType, a tar.gz README that says
-how to start it (no application-menu self-integration, no `.videolore-bundle` marker), the same pinned ffmpeg (a second copy
-inside the player's installer) and `rust-crates-player.txt` as its crate notice. Artifacts: `videolore-player-<ver>-<target>.{AppImage,tar.gz,dmg}`
-and `-setup.exe`. The CI `package` job builds both products; the `build` job uploads both bare executables. A unit test generates the
-configuration of both products for Windows and macOS and checks keys, distinct identifiers and the association rule.
+`scripts/package.sh <target> player` makes the player's own download (Linux AppImage and tar.gz, Windows and macOS zip; no
+installer of its own since 3.3.0) and stages it for the installer of the three programs ([code-packaging.md](code-packaging.md)):
+name `videolore-player`, identifier `io.github.andrealorenzani.videolore-player`, **no** `.vlproj` association, the editor's
+icons, an AppImage desktop entry with `Categories=AudioVideo;Player;Video;` and the six video MIME types, a tar.gz README (no
+application-menu self-integration, no `.videolore-bundle` marker) and `rust-crates-player.txt` as its crate notice.
 
 ## Known limits
 

@@ -1172,3 +1172,5 @@ mod v23overlap;
 mod v31;
 #[path = "ffmpeg_integration/v32.rs"]
 mod v32;
+#[path = "ffmpeg_integration/v33.rs"]
+mod v33;

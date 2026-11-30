@@ -935,7 +935,8 @@ fn the_effects_section_lists_the_effects_and_opens_their_popups() {
             "Scale",
             "Move",
             "Apply LUT",
-            "Change speed"
+            "Change speed",
+            "Reverse bullet time"
         ]
     );
     for (effect, name) in rows.into_iter().take(4) {

@@ -17,6 +17,10 @@ impl AppState {
             Command::Cut | Command::Copy | Command::Delete => self.target_clip().is_some(),
             Command::Paste => self.clipboard.is_some(),
             Command::Merge => self.target_clip().is_some_and(|c| tl.can_merge(c)),
+            Command::ApplyEffect {
+                effect: EffectKind::BulletTime,
+                target,
+            } => self.bullet_target(*target).is_ok(),
             Command::ApplyEffect { effect, target } => {
                 let clip_ok = match target {
                     Target::Selected => self.target_clip().is_some(),
@@ -49,6 +53,9 @@ impl AppState {
             Command::SetMusicEffects { clip, .. } => self.project.music.get(*clip).is_some(),
             Command::SetClipVolume { clip, .. }
             | Command::SetClipAudioTrack { clip, .. }
+            | Command::SetBullet { clip, .. }
+            | Command::SetFadeColour { clip, .. }
+            | Command::SetAddedTrack { clip, .. }
             | Command::SetVolumeKey { clip, .. }
             | Command::SetVolumeKeyEase { clip, .. }
             | Command::RemoveVolumeKey { clip, .. }
@@ -60,7 +67,8 @@ impl AppState {
                     Target::WholeVideo => !tl.clips.is_empty(),
                 }
             }
-            Command::SetEdgeFade { .. } => !tl.clips.is_empty(),
+            Command::SetEdgeFade { .. } | Command::SetVideoFadeColour(_) => !tl.clips.is_empty(),
+            Command::SetDissolve { left, right, .. } => self.boundary_of(*left, *right).is_some(),
             Command::ResetPosition => self.selection_is_changed(),
             Command::ResetObjects => self.selection_is_changed() || self.reset_applies_to_camera(),
             Command::MoveInside => {
@@ -271,6 +279,13 @@ impl AppState {
             {
                 subs_create::BEING_CREATED
             }
+            Command::ApplyEffect {
+                effect: EffectKind::BulletTime,
+                target,
+            } if !tl.clips.is_empty() => self
+                .bullet_target(*target)
+                .err()
+                .unwrap_or("Not available right now"),
             _ if no_ffmpeg => "ffmpeg is not ready",
             Command::PickExport | Command::Export(_) | Command::ExportAs(..)
                 if self.is_exporting() =>

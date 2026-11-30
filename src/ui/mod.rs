@@ -11,6 +11,7 @@
 pub mod actions;
 pub mod applied_effects;
 pub mod boxes;
+pub mod clip_popups;
 pub mod effects;
 pub mod export_dialog;
 pub mod frame_handles;
@@ -805,6 +806,8 @@ pub fn action_tooltip(ctx: &Context, app: &AppState, id: actions::ActionId) -> S
 mod applied_ux_tests;
 #[cfg(test)]
 mod clarity_ux_tests;
+#[cfg(test)]
+mod clip_ux_tests;
 #[cfg(test)]
 mod frame_ux_tests;
 #[cfg(test)]

@@ -383,6 +383,7 @@ impl AppState {
         }
         self.saved.set_media(m.id, m.duration, m.format.clone());
         self.reanalysed.push(m.name.clone());
+        self.refit_clip_effects(item.id);
     }
 
     pub(super) fn stop_track_check(&mut self) {

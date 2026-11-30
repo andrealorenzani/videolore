@@ -33,6 +33,8 @@ mod v13_tests;
 mod v14_tests;
 #[cfg(test)]
 mod v15_tests;
+#[cfg(test)]
+mod v17_tests;
 pub use v13::Conversion;
 mod v9;
 
@@ -42,7 +44,7 @@ mod v9;
 /// the camera paths; 3 since 1.2.0: clip volumes, fades at the video's edges, subtitle
 /// positions, subtitle tracks of media; 12 since 2.1.0: text shadows and the subtitle
 /// style settings; 14 since 2.3.0: overlap media, no crop). 13 is converted in memory when it is opened (`v13`).
-pub const SCHEMA_VERSION: u64 = 16;
+pub const SCHEMA_VERSION: u64 = 17;
 /// Oldest schema that can still be opened (0.1.x).
 pub const OLDEST_SCHEMA: u64 = 1;
 pub const MAX_PROJECT_BYTES: u64 = 96 * 1024 * 1024;
@@ -609,6 +611,7 @@ pub fn from_json_noted(
     }
     validate_frames(&mut timeline, &media);
     validate_audio_tracks(&mut timeline, &media, &mut missing);
+    validate_clip_effects(&mut timeline, &media, &mut missing);
     if let Some(old) = legacy {
         v9::apply(&mut timeline, &mut mix, old, &mut missing);
     }
@@ -727,6 +730,52 @@ fn validate_audio_tracks(
     }
     if reset > 0 {
         notes.push(format!("{reset} clip track choices reset"));
+    }
+}
+
+/// The added tracks, Reverse bullet time and cross dissolves of format 17 (REQ-378..387):
+/// what the clip cannot have is left out with a note, and the rest of the file is kept.
+fn validate_clip_effects(
+    tl: &mut crate::timeline::Timeline,
+    media: &[MediaItem],
+    notes: &mut Vec<String>,
+) {
+    let (mut tracks, mut effects) = (0usize, 0usize);
+    for c in &mut tl.clips {
+        let m = media.iter().find(|m| m.id == c.media);
+        let count = m
+            .and_then(|m| m.format.audio_tracks.as_ref())
+            .map_or(1, Vec::len);
+        let main = c.audio_track;
+        let before = c.added_tracks.as_slice().len();
+        c.added_tracks
+            .retain(|t| t.ordinal != main && usize::from(t.ordinal) < count);
+        tracks += before - c.added_tracks.as_slice().len();
+        if let Some(b) = c.bullet {
+            if c.speed != crate::timeline::NORMAL_SPEED || b.check(c.src_in, c.src_out).is_err() {
+                c.bullet = None;
+                effects += 1;
+            } else if let Some(m) = m
+                && !m.format.is_360()
+            {
+                if let Some(b) = &mut c.bullet {
+                    b.off = true;
+                }
+                notes.push(format!(
+                    "Reverse bullet time is not drawn: {} is not a 360 video",
+                    m.name
+                ));
+            }
+        }
+    }
+    tl.tidy_dissolves();
+    if tracks > 0 {
+        notes.push(format!("{tracks} added audio track(s) were removed"));
+    }
+    if effects > 0 {
+        notes.push(format!(
+            "{effects} damaged Reverse bullet time effect(s) were removed"
+        ));
     }
 }
 
@@ -1201,14 +1250,14 @@ pub(crate) mod tests {
         let file = dir.path().join("old.vlproj");
         save(&p, &file).unwrap();
         let text = std::fs::read_to_string(&file).unwrap();
-        assert!(text.contains("\"schema_version\": 16"));
+        assert!(text.contains("\"schema_version\": 17"));
         assert_eq!(load(&file).unwrap().0, p);
         // a file from a newer videolore is refused and left byte-for-byte unchanged
         let newer = dir.path().join("newer.vlproj");
-        let body = V1_FIXTURE.replace("\"schema_version\": 1", "\"schema_version\": 17");
+        let body = V1_FIXTURE.replace("\"schema_version\": 1", "\"schema_version\": 18");
         std::fs::write(&newer, &body).unwrap();
         let e = load(&newer).unwrap_err();
-        assert_eq!(e, ProjectError::TooNew(17));
+        assert_eq!(e, ProjectError::TooNew(18));
         assert!(e.to_string().contains("newer version of videolore"));
         assert_eq!(std::fs::read_to_string(&newer).unwrap(), body);
     }
@@ -1387,8 +1436,8 @@ pub(crate) mod tests {
         let file = dir.path().join("new.vlproj");
         save(&q, &file).unwrap();
         let text = std::fs::read_to_string(&file).unwrap();
-        assert!(text.contains("\"schema_version\": 16"));
-        assert_eq!(opened_by_1_1(&text), Err(ProjectError::TooNew(16)));
+        assert!(text.contains("\"schema_version\": 17"));
+        assert_eq!(opened_by_1_1(&text), Err(ProjectError::TooNew(17)));
         assert_eq!(std::fs::read_to_string(&file).unwrap(), text);
         assert_eq!(
             opened_by_1_1(crate::render::golden_tests::V2_FIXTURE),
@@ -1535,9 +1584,9 @@ pub(crate) mod tests {
         let file = dir.path().join("new.vlproj");
         save(&q, &file).unwrap();
         let text = std::fs::read_to_string(&file).unwrap();
-        assert!(text.contains("\"schema_version\": 16"));
+        assert!(text.contains("\"schema_version\": 17"));
         assert!(text.contains("\"camera\"") && !text.contains("\"treat_as_360\""));
-        assert_eq!(opened_by_1_2_5(&text), Err(ProjectError::TooNew(16)));
+        assert_eq!(opened_by_1_2_5(&text), Err(ProjectError::TooNew(17)));
         assert_eq!(load(&file).unwrap().0, q);
         // a project without points of view writes no camera section
         let plain = dir.path().join("plain.vlproj");
@@ -1621,7 +1670,7 @@ pub(crate) mod tests {
         assert!(text.contains("\"texts\"") && text.contains("\"anchor\""));
         assert_eq!(load(&file).unwrap().0, q);
         // 1.2.6 refuses it, untouched
-        assert_eq!(opened_by_1_2_6(&text), Err(ProjectError::TooNew(16)));
+        assert_eq!(opened_by_1_2_6(&text), Err(ProjectError::TooNew(17)));
         // a project of 1.2.6 has no texts
         let old = text.replace("\"schema_version\": 6", "\"schema_version\": 4");
         let mut v: serde_json::Value = serde_json::from_str(&old).unwrap();
@@ -1671,10 +1720,10 @@ pub(crate) mod tests {
         v["subtitles"]["lines"][0]["anchor"]["pitch_cd"] = 99_999.into();
         assert!(from_json(&v.to_string(), dir.path()).is_err());
         // too new
-        let new = text.replace("\"schema_version\": 16", "\"schema_version\": 17");
+        let new = text.replace("\"schema_version\": 17", "\"schema_version\": 18");
         assert_eq!(
             from_json(&new, dir.path()).unwrap_err(),
-            ProjectError::TooNew(17)
+            ProjectError::TooNew(18)
         );
     }
 
@@ -1811,11 +1860,11 @@ pub(crate) mod tests {
         let file = dir.path().join("f.vlproj");
         save(&p, &file).unwrap();
         let text = std::fs::read_to_string(&file).unwrap();
-        assert!(text.contains("\"schema_version\": 16"));
+        assert!(text.contains("\"schema_version\": 17"));
         assert!(text.contains("\"frame_aspect\""));
         assert_eq!(load(&file).unwrap().0, p);
         // 1.4.1 and earlier refuse it
-        assert_eq!(opened_by_1_4_1(&text), Err(ProjectError::TooNew(16)));
+        assert_eq!(opened_by_1_4_1(&text), Err(ProjectError::TooNew(17)));
     }
 
     // covers: REQ-132
@@ -1827,7 +1876,7 @@ pub(crate) mod tests {
         save(&p, &file).unwrap();
         let text = std::fs::read_to_string(&file)
             .unwrap()
-            .replace("\"schema_version\": 16", "\"schema_version\": 6");
+            .replace("\"schema_version\": 17", "\"schema_version\": 6");
         assert!(!text.contains("frame_aspect") && !text.contains("clip_frames"));
         let (q, _) = from_json(&text, dir.path()).unwrap();
         assert!(!q.timeline.has_frame_effect());
@@ -1939,19 +1988,19 @@ pub(crate) mod tests {
         let file = dir.path().join("l.vlproj");
         save(&p, &file).unwrap();
         let text = std::fs::read_to_string(&file).unwrap();
-        assert!(text.contains("\"schema_version\": 16"));
+        assert!(text.contains("\"schema_version\": 17"));
         let (q, notes) = load(&file).unwrap();
         assert_eq!(q, p);
         assert!(notes.is_empty());
         // 1.5.x refuses the file with its newer-version message and leaves it alone
-        assert_eq!(opened_by_1_5(&text), Err(ProjectError::TooNew(16)));
+        assert_eq!(opened_by_1_5(&text), Err(ProjectError::TooNew(17)));
         assert_eq!(std::fs::read_to_string(&file).unwrap(), text);
         // a project of 1.5 (no LUT keys) opens with no colour effect
         let plain = sample(dir.path());
         save(&plain, &file).unwrap();
         let old = std::fs::read_to_string(&file)
             .unwrap()
-            .replace("\"schema_version\": 16", "\"schema_version\": 7");
+            .replace("\"schema_version\": 17", "\"schema_version\": 7");
         assert!(!old.contains("whole_lut") && !old.contains("clip_luts"));
         let (r, _) = from_json(&old, dir.path()).unwrap();
         assert!(!r.timeline.any_lut());
@@ -2068,7 +2117,7 @@ pub(crate) mod tests {
         assert_eq!(old.texts.items[0].height, DEFAULT_HEIGHT);
         // a 2.0.2 reader refuses a format 10 file (nothing is silently changed)
         let text = std::fs::read_to_string(dir.path().join("f10.vlproj")).unwrap();
-        assert!(text.contains("\"schema_version\": 16"));
+        assert!(text.contains("\"schema_version\": 17"));
     }
 
     // covers: REQ-167

@@ -1,11 +1,11 @@
 [workspace]
-members = ["player", "screen-spy"]
+members = ["player", "screen-spy", "installer"]
 default-members = ["."]
 resolver = "3"
 
 [package]
 name = "videolore"
-version = "3.2.0"
+version = "3.3.0"
 edition = "2024"
 rust-version = "1.100"
 license = "GPL-3.0-only"

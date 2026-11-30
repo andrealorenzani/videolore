@@ -2,6 +2,8 @@
 
 Part of [Architecture](architecture.md). Build and CI gates: [build](architecture-build.md). Bundled ffmpeg: [engine](architecture-engine.md#bundled-ffmpeg). Security of the installers: [security](architecture-security.md).
 
+**3.3.0 (planned):** one installer per system for the three programs, with a choice of programs, and per-program zips for Windows and macOS; see [installer](architecture-installer.md). The table below describes 3.2.x and earlier.
+
 ## What is produced
 Every release (version tag) gets these downloads, built by CI (names with `<ver>` = version, from the release):
 

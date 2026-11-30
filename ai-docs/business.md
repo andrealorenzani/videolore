@@ -7,21 +7,22 @@ AI-only notes. Only the product-manager edits this file and its sub-documents. D
 - docs/business.md § Purpose — L3-7 (5 lines)
 - docs/business.md § Users — L8-14 (7 lines)
 - docs/business.md § Constraints — L15-21 (7 lines)
-- docs/business.md § Key decisions — L22-41 (20 lines)
-- docs/business.md § Documents — L42-44 (3 lines)
-- docs/business.md § Editing and projects — L45-52 (8 lines)
-- docs/business.md § Effects and frame — L53-61 (9 lines)
-- docs/business.md § Text and subtitles — L62-68 (7 lines)
-- docs/business.md § Picture, 360 and LUT — L69-74 (6 lines)
-- docs/business.md § Export, audio and performance — L75-81 (7 lines)
-- docs/business.md § Player and installation — L82-88 (7 lines)
-- docs/business.md § Community — L89-91 (3 lines)
-- docs/business.md § Version 3.1.0 — L92-95 (4 lines)
-- docs/business.md § Version 3.1.2 — L96-98 (3 lines)
-- docs/business.md § Version 3.1.3 — L99-101 (3 lines)
-- docs/business.md § Version 3.2.0 — L102-104 (3 lines)
-- docs/business.md § Known limitations — L105-107 (3 lines)
-- docs/business.md § Out of scope — L108-114 (7 lines)
+- docs/business.md § Key decisions — L22-42 (21 lines)
+- docs/business.md § Documents — L43-45 (3 lines)
+- docs/business.md § Editing and projects — L46-53 (8 lines)
+- docs/business.md § Effects and frame — L54-63 (10 lines)
+- docs/business.md § Text and subtitles — L64-70 (7 lines)
+- docs/business.md § Picture, 360 and LUT — L71-77 (7 lines)
+- docs/business.md § Export, audio and performance — L78-84 (7 lines)
+- docs/business.md § Player and installation — L85-91 (7 lines)
+- docs/business.md § Community — L92-94 (3 lines)
+- docs/business.md § Version 3.1.0 — L95-98 (4 lines)
+- docs/business.md § Version 3.1.2 — L99-101 (3 lines)
+- docs/business.md § Version 3.1.3 — L102-104 (3 lines)
+- docs/business.md § Version 3.2.0 — L105-107 (3 lines)
+- docs/business.md § Version 3.3.0 — L108-113 (6 lines)
+- docs/business.md § Known limitations — L114-116 (3 lines)
+- docs/business.md § Out of scope — L117-123 (7 lines)
 - docs/business-editing.md § intro — L1-4 (4 lines)
 - docs/business-editing.md § Features — L5-13 (9 lines)
 - docs/business-editing.md § Requirements — L14-15 (2 lines)
@@ -125,10 +126,11 @@ AI-only notes. Only the product-manager edits this file and its sub-documents. D
 - docs/business-music.md § Out of scope — L33-35 (3 lines)
 - docs/business-install.md § intro — L1-4 (4 lines)
 - docs/business-install.md § Features — L5-13 (9 lines)
-- docs/business-install.md § Requirements (REQ-030, 031, 040..042) — L14-20 (7 lines)
-- docs/business-install.md § Key decisions — L21-28 (8 lines)
-- docs/business-install.md § Known limitations — L29-33 (5 lines)
-- docs/business-install.md § Out of scope — L34-36 (3 lines)
+- docs/business-install.md § Requirements (REQ-030, 031, 040..042, 388, 389) — L14-22 (9 lines)
+- docs/business-install.md § Key decisions — L23-31 (9 lines)
+- docs/business-install.md § Known limitations — L32-38 (7 lines)
+- docs/business-install.md § Decided questions (3.3.0; Q-IN1) — L39-41 (3 lines)
+- docs/business-install.md § Out of scope — L42-44 (3 lines)
 - docs/business-performance.md § intro — L1-4 (4 lines)
 - docs/business-performance.md § Features — L5-18 (14 lines)
 - docs/business-performance.md § Requirements — L19-20 (2 lines)
@@ -200,7 +202,21 @@ AI-only notes. Only the product-manager edits this file and its sub-documents. D
 - docs/business-verification.md § Manual checks of 2.0.4 (items 9-35; not a blocker) — L25-53 (29 lines)
 - docs/business-verification.md § Manual checks of 3.1.0 (items 36-37; not a blocker) — L54-57 (4 lines)
 - docs/business-verification.md § Manual checks of 3.1.2 (items 38-41; not a blocker) — L58-62 (5 lines)
-- docs/business-verification.md § Manual checks of 3.2.0 (items 42-50; not a blocker) — L64-73 (10 lines)
+- docs/business-verification.md § Manual checks of 3.2.0 (items 42-50; not a blocker) — L64-74 (11 lines)
+- docs/business-verification.md § Manual checks of 3.3.0 (items 51-57; not a blocker) — L75-82 (8 lines)
+- docs/business-bullet-time.md § intro — L1-4 (4 lines)
+- docs/business-bullet-time.md § Features (3.3.0) — L5-9 (5 lines)
+- docs/business-bullet-time.md § Requirements (REQ-378..382) — L10-16 (7 lines)
+- docs/business-bullet-time.md § Decisions (Q-BT1, decided; options kept) — L17-19 (3 lines)
+- docs/business-bullet-time.md § Key decisions (3.3.0) — L20-24 (5 lines)
+- docs/business-bullet-time.md § Known limitations — L25-27 (3 lines)
+- docs/business-bullet-time.md § Out of scope — L28-29 (2 lines)
+- docs/business-transitions.md § intro — L1-4 (4 lines)
+- docs/business-transitions.md § Features (3.3.0) — L5-9 (5 lines)
+- docs/business-transitions.md § Requirements (REQ-383..385) — L10-14 (5 lines)
+- docs/business-transitions.md § Key decisions (3.3.0) — L15-21 (7 lines)
+- docs/business-transitions.md § Known limitations — L22-24 (3 lines)
+- docs/business-transitions.md § Out of scope — L25-26 (2 lines)
 - docs/business-subtitle-files.md § intro — L1-4 (4 lines)
 - docs/business-subtitle-files.md § Requirements (REQ-180..188) — L5-15 (11 lines)
 - docs/business-subtitle-files.md § Key decisions — L16-21 (6 lines)
@@ -241,12 +257,12 @@ AI-only notes. Only the product-manager edits this file and its sub-documents. D
 - docs/business-360-video.md § Key decisions — L28-34 (7 lines)
 - docs/business-360-video.md § Out of scope — L35-37 (3 lines)
 - docs/business-effects-frame.md § intro — L1-4 (4 lines)
-- docs/business-effects-frame.md § Fades, music and sound (REQ-274..280, 340) — L5-14 (10 lines)
-- docs/business-effects-frame.md § Clip timing and picture (REQ-281, 282, 283, 284..286, 287, 332) — L15-24 (10 lines)
-- docs/business-effects-frame.md § Effects list and Change aspect (REQ-288) — L25-27 (3 lines)
-- docs/business-effects-frame.md § LUT options (REQ-289..294) — L28-35 (8 lines)
-- docs/business-effects-frame.md § Key decisions — L36-43 (8 lines)
-- docs/business-effects-frame.md § Out of scope — L44-46 (3 lines)
+- docs/business-effects-frame.md § Fades, music and sound (REQ-274..280, 340, 386, 387) — L5-16 (12 lines)
+- docs/business-effects-frame.md § Clip timing and picture (REQ-281, 282, 283, 284..286, 287, 332) — L17-26 (10 lines)
+- docs/business-effects-frame.md § Effects list and Change aspect (REQ-288) — L27-29 (3 lines)
+- docs/business-effects-frame.md § LUT options (REQ-289..294) — L30-37 (8 lines)
+- docs/business-effects-frame.md § Key decisions — L38-46 (9 lines)
+- docs/business-effects-frame.md § Out of scope — L47-49 (3 lines)
 - docs/business-quality.md § intro — L1-4 (4 lines)
 - docs/business-quality.md § Preview copies and cache (REQ-296, 297) — L5-8 (4 lines)
 - docs/business-quality.md § Project page (REQ-298, 299) — L9-12 (4 lines)
@@ -536,3 +552,34 @@ Line range convention: heading to the line before the next heading. Re-check aft
 - Process: no shell tool in this session; scripts/doc-replace.sh and doc-index.sh were not run; edits made with the edit tool and indexes counted by hand (grep -n '^#', file lengths). Next session with a shell: run scripts/doc-index.sh to confirm.
 - Open questions: none.
 - Future work (to the command): manual checks 42-50 on real systems (pending); native Wayland recording (3.1.2 item, still open); picture strip effects, fixed-copy project as media (only if asked); a sound level control for the recorder (3.1.2 item).
+
+## Plan 3.3.0 (PLAN 2026-11-28; target 3.3.0 named by the command; not built)
+- Requests mapped: reverse bullet time -> REQ-378..382 (docs/business-bullet-time.md, new); cross dissolve and fade colour -> REQ-383..385 (docs/business-transitions.md, new); Volume and track added tracks -> REQ-386 (Mix or Separate; amends 340, 008), REQ-387 (separate streams in the export; amends 023; player menu 338); one installer for editor, player, screen recorder -> REQ-388 (choice; amends 040, 341), REQ-389 (the unique installer replaces the three per-program installers; amends 042, 341). Next free REQ-390.
+- Edits made: REQ-340 text ("main sound ... added tracks: REQ-386"); docs/business.md (Effects and Picture bullets, installation bullet, Key decisions bullet, Version 3.3.0 planned section, Out of scope for tracks and transitions); docs/business-effects-frame.md (REQ-386, 387; Out of scope); docs/business-install.md (REQ-388, 389; Open questions Q-IN1); docs/business-verification.md (manual checks 51-55, pending). Tool note: no shell in this session, so doc-replace and doc-index were not run; edits by the edit tool and line counts by grep.
+- Still to amend at STATUS (text only, no ID change): REQ-341 (installer clause "its own installers ... each installer lists only its own program" and the sentence on the editor's installer) and REQ-011 (cross dissolve is a second transition, REQ-383), REQ-040 and REQ-042 (per-program wording, if the unique installer is built). docs/business-screen-spy.md line 5 says "its own installers" (same amendment).
+- [MINOR] Reverse bullet time: 360 clips only (flat clips greyed out with the reason); one per clip; frame = playhead by default; initial length 0-10 s (default 1 s); rotation Horizontal or Vertical (default Horizontal); rotation duration 0.5-30 s (default 4 s); final length 0-10 s (default 1 s); lengths in timeline seconds; footage limits (the slowing needs footage before the frame, the speeding up after it); sound muted during the effect; clip grows by the rotation and the extra slowing and speeding time; turn direction right for Horizontal, up for Vertical; camera path continues from the frame's view.
+- [MINOR] Cross dissolve: only at a boundary with a fade on both sides between adjacent clips; length = the REQ-274 fade length; uses the clips' own ends, no timeline change; linear sound crossfade; out-only and in-only fades keep fade through colour (choice greyed out).
+- [MINOR] Fade colour: default black; any colour from the editor's existing colour control; picture only (sound fade unchanged); whole-video copies carry the colour; boundary with both fades has one colour per side.
+- [MINOR] Added tracks: Add track lists only other tracks of a multi-track file; Mix sums into the clip's sound; Separate track is its own stream in the export and in the player's Audio menu, not in the editor preview; each added track has own volume 0-100% default 100%; keyframed volume on the main track only; Merge needs the same tracks; a clip with a separate track is never stream copied; containers that cannot hold several audio streams refused for such a project (architect checks which).
+- [MINOR] Installer: all three programs ticked by default; Windows component page (per user, REQ-040); executables of each program keep being published; uninstall removes only installed programs, never user data.
+- REFINE 2026-11-28 (Andrea), DECIDED: Q-BT1 (a) the camera turn is written into the 360 export (a 360 file showing the turn in any player); Q-IN1 macOS (a) .pkg with a component page, unsigned; Q-IN1 Linux (a) graphical installer with a choice page, no terminal. Other options dropped. Original question at PLAN: Q-BT1 how the 360 export shows the camera turn (a turn written into the sphere; b the turn left to the viewer, stop and speed only; c 360 export refused while the effect is set). Q-IN1 form of the choice on macOS (a .pkg with a component page; b disk image, drag the wanted apps) and Linux (a graphical installer without terminal; b one tar.gz with three launchers, no install choice; c an AppImage per program, breaks REQ-389).
+- Assumptions: 3.2.0 is built but not yet released, so the next release (3.3.0) is the first to carry the unique installer; the unique installer's macOS minimum equals the editor's and player's (the recorder's 14.6 need stays a runtime message, REQ-357; MINOR, architect to confirm); mixed tracks are summed without a limiter.
+- Product risks (3.3.0 plan): R-BT1 the 360 export of bullet time depends on Q-BT1; R-BT2 a long slowed part makes a clip much longer (the popup shows the new length); R-BT3 one per clip may disappoint (state it in the release notes). R-CD1 a short clip limits the dissolve (REQ-274 half of the shorter clip); R-CD2 users may expect a dissolve to add time (state it in the popup). R-MX1 mixed tracks can clip (no limiter; users set each volume); R-MX2 a player may play only the first audio stream, so a separate track can be missed (release note); R-MX3 Separate track in MKV/MP4 depends on the player's support. R-IN1 one installer is larger, and one broken installer blocks all three programs; R-IN2 Q-IN1 open for macOS and Linux; R-IN3 old per-program download links disappear (release note must say so); R-IN4 the editor's sound and screen recorder share one ffmpeg install (architect).
+- Future work (to the command): Q-BT1 and Q-IN1 decided at REFINE (no open questions); the 360 export of bullet time must write the turn (REQ-382, to build); the macOS installer changes from a disk image to a .pkg (REQ-040 wording to amend at STATUS); manual checks 51-57 (docs/business-verification.md) after the build; STATUS amendments listed above.
+
+## REFINE 2026-11-29 (Andrea; architect's Q-XD1 and the 3.3.0 ADRs)
+- Q-XD1 decided (a): the two clips of a cross dissolve overlap by the dissolve length; the timeline gets shorter by it; later clips move earlier; all footage kept. REQ-383, REQ-384 text and docs/business-transitions.md key decision amended (no ID change). No open question remains.
+- Architect's decisions reflected (ADR-285..298, architecture-plan-3.3.0.md): REQ-378/379 lengths are source footage, slowing and speeding take twice on the timeline, clip grows by initial + rotation + final, bullet time needs speed 100 % (A-3.3-1, A-3.3-2 now in text; confirm at STATUS); REQ-386 acceptance uses the clip volume law (gain 0.25 at 50 %, A-3.3-3); REQ-388 macOS .pkg installs to /Applications after the administrator password prompt (A-3.3-6); REQ-389 per-program zips for Windows and macOS with their own ffmpeg, Linux AppImage and tar.gz unchanged (A-3.3-5).
+- docs/business-bullet-time.md key decision and docs/business-install.md, docs/business-effects-frame.md (REQ-386) updated; docs/business-verification.md checks 56 (uninstall keeps projects) and 57 (Linux first run) added, pending.
+- Open for STATUS (unchanged): REQ-040 (macOS disk image to .pkg; Windows and macOS per-program downloads), REQ-041/042 (per-program wording), REQ-341 (installer clause), REQ-011 (second transition, REQ-383).
+
+## STATUS 3.3.0 (2026-11-30; version 3.3.0)
+- Implemented: REQ-378 to REQ-389 (12 requirements). Their lines in docs/business-bullet-time.md, docs/business-transitions.md, docs/business-effects-frame.md and docs/business-install.md read `(implemented)`; no ID changed; next free REQ-390. Open questions: none.
+- Pending STATUS amendments applied (text only, no ID change, no line added): REQ-011 (a cross dissolve is a second transition, REQ-383); REQ-040 (macOS .pkg with component page; Linux graphical AppImage installer with choice page; Windows component page); REQ-041 (association made by the editor's choice, REQ-388); REQ-042 (one installer per system, REQ-389); REQ-341 and docs/business-screen-spy.md line 5 (one installer with editor and player, REQ-388; the recorder's own executable, REQ-389); REQ-388 ("unsigned as all installers are", .pkg); REQ-389 ("from 3.3.0").
+- Deviations accepted by Andrea (2026-11-30), recorded in the texts and Key decisions: REQ-384 (a gap cannot occur, the video track has no gaps; greyed reason only at out-only and in-only boundaries); REQ-386 (added tracks are mixed after the main track's volume, mute, Clean audio and Normalise speech, which act on the main track only); REQ-378 area (reverse bullet time from the Effects list applies to the selected or playhead clip, no whole-video form; when a file stops being 360 bullet time is switched off with a message and the clip returns to its normal length); installer file names videolore-setup-<ver>-windows-x86_64.exe, -macos-aarch64.pkg, -linux-x86_64.AppImage (docs/business-install.md key decisions).
+- Assumption confirmed (Andrea, STATUS): A-3.3-1 bullet time needs the clip's speed at 100 % (docs/business-bullet-time.md key decisions).
+- Not confirmed by Andrea at STATUS (kept as written in the texts): A-3.3-2 (lengths are source footage), A-3.3-3 (clip volume law in REQ-386), A-3.3-5 (per-program zips and Linux AppImage/tar.gz), A-3.3-6 (macOS .pkg installs to /Applications). Ask at the next PLAN if they matter.
+- Known limits (docs/business.md 3.3.0 section, docs/business-install.md): installers not verified on Windows, macOS or a real desktop; old per-program installs not removed by the new installer. Manual checks 51 to 57 stay pending, not blockers (docs/business-verification.md unchanged).
+- Risks still to state in release notes: R-IN3 old per-program download links disappear; R-BT1..3, R-CD1..2, R-MX1..3, R-IN1..4 (3.3.0 plan).
+- Process: no shell tool in this session; scripts/doc-replace.sh and scripts/doc-index.sh were not run; edits made with the edit tool and indexes counted by hand (grep -n '^#', grep -c). Next session with a shell: run scripts/doc-index.sh to confirm.
+- Future work (to the command): manual checks 51 to 57 on real systems; the four unconfirmed assumptions above; native Wayland recording and the other 3.1.2 items stay open.

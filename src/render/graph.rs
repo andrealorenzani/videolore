@@ -19,9 +19,13 @@ pub struct GraphSpec {
     /// Most camera updates a second for a 360 clip (REQ-266): 0 = every frame (the
     /// preview); the export uses [`camera::EXPORT_UPDATES_PER_SECOND`].
     pub camera_updates: u32,
+    /// Write the separate audio tracks of the clips as outputs of their own (an export;
+    /// the preview plays the main sound with the mixed tracks only).
+    pub separate: bool,
 }
 
-/// Inputs and filter graph; outputs are labelled `[outv]` and `[outa]`.
+/// Inputs and filter graph; outputs are labelled `[outv]` and `[outa]`, and `[outs0]`,
+/// `[outs1]`, ... for the separate audio tracks.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Graph {
     pub inputs: Vec<Input>,
@@ -35,6 +39,19 @@ pub struct Graph {
     /// The ambisonic sound turned by the camera that the graph reads as inputs (REQ-273): run
     /// [`crate::spatial::prepare`] for each into the working folder before ffmpeg starts.
     pub spatial: Vec<crate::spatial::SpatialJob>,
+    /// The separate audio tracks the graph outputs, `[outs0]` first (REQ-387).
+    pub separate: Vec<SeparateTrack>,
+}
+
+/// One separate audio track of a render: its ordinal in the source files and the names it
+/// is written with.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SeparateTrack {
+    pub ordinal: u8,
+    /// ISO 639-2 code, `und` when unknown.
+    pub language: String,
+    /// The title of the source track (empty when it has none).
+    pub title: String,
 }
 
 /// Writes the command files of a graph into the working folder `dir`.
@@ -83,14 +100,27 @@ pub(super) fn fan_out(
 /// The fade filters of a segment. `early` moves the fade-out that much earlier (for the
 /// picture of the fade at the very end of the video, so that the last frame is black).
 pub(super) fn fades(c: &mut String, filter: &str, s: &Segment, early: Micros) {
+    // the picture fades from and to the chosen colours (REQ-385); black is not written
+    let colour = |rgb: frame::Rgb| {
+        if filter == "fade" && rgb != frame::Rgb::BLACK {
+            format!(":color={}", rgb.ff())
+        } else {
+            String::new()
+        }
+    };
     if s.fade_in > Micros::ZERO {
-        c.push_str(&format!(",{filter}=t=in:st=0:d={}", s.fade_in.ff()));
+        c.push_str(&format!(
+            ",{filter}=t=in:st=0:d={}{}",
+            s.fade_in.ff(),
+            colour(s.fade_colours.0)
+        ));
     }
     if s.fade_out > Micros::ZERO {
         c.push_str(&format!(
-            ",{filter}=t=out:st={}:d={}",
+            ",{filter}=t=out:st={}:d={}{}",
             (s.len - s.fade_out - early).max(Micros::ZERO).ff(),
-            s.fade_out.ff()
+            s.fade_out.ff(),
+            colour(s.fade_colours.1)
         ));
     }
 }
@@ -264,6 +294,235 @@ fn tempo_filter(s: &Segment) -> String {
     }
 }
 
+/// The separate audio tracks of a render, by ordinal, in the order of their first use
+/// (REQ-387): the clips in timeline order, the tracks of a clip in the order of its popup.
+pub fn separate_ordinals(segs: &[Segment]) -> Vec<u8> {
+    let mut out: Vec<u8> = Vec::new();
+    for s in segs.iter().filter(|s| s.has_audio) {
+        for t in s.added.iter().filter(|t| t.separate) {
+            if !out.contains(&t.ordinal) {
+                out.push(t.ordinal);
+            }
+        }
+    }
+    out
+}
+
+/// Silence of the length of a segment.
+fn silence(d: Micros) -> String {
+    format!(
+        "anullsrc=r={SAMPLE_RATE}:cl=stereo,atrim=duration={},{AFORMAT}",
+        d.ff()
+    )
+}
+
+/// The chain that makes the sound of segment `s` from the stream `src`, whose timestamp 0
+/// is the source time `base`: cut, resampled, at the clip's speed, exactly as long as the
+/// rendered part and on the clock of the clip. With Reverse bullet time the sound of the
+/// effect is silent (REQ-379). `tag` makes the labels it needs unique.
+fn clip_sound(parts: &mut Vec<String>, src: &str, base: Micros, s: &Segment, tag: &str) -> String {
+    let d = s.rendered().ff();
+    let o = s.skip.ff();
+    let cut = |src: &str, from: Micros, len: Micros| {
+        format!(
+            "{src}atrim=start={}:duration={},asetpts=PTS-STARTPTS,\
+             aresample={SAMPLE_RATE},{AFORMAT}",
+            from.ff(),
+            len.ff()
+        )
+    };
+    let Some(m) = &s.bullet else {
+        let ds = s.rendered_src();
+        return format!(
+            "{}{tempo},apad=whole_dur={d},atrim=duration={d},asetpts=PTS-STARTPTS+{o}/TB",
+            cut(src, s.src_from() - base, ds),
+            tempo = tempo_filter(s)
+        );
+    };
+    // the sound before the effect, silence while it runs, the sound after it
+    let (from, to) = m.window();
+    let head = (from.min(s.len) - s.skip).max(Micros::ZERO);
+    let quiet = (to.min(s.len) - from.max(s.skip)).max(Micros::ZERO);
+    let tail = (s.rendered() - head - quiet).max(Micros::ZERO);
+    let reads: Vec<(Micros, Micros)> = [
+        (s.src_in + s.skip - base, head),
+        (s.src_in + m.to_src(to.max(s.skip)) - base, tail),
+    ]
+    .into_iter()
+    .filter(|(_, len)| *len > Micros::ZERO)
+    .collect();
+    let labels: Vec<String> = match reads.len() {
+        0 => {
+            parts.push(format!("{src}anullsink"));
+            Vec::new()
+        }
+        1 => vec![src.to_string()],
+        n => {
+            let l: Vec<String> = (0..n).map(|j| format!("[bs{tag}x{j}]")).collect();
+            parts.push(format!("{src}asplit={n}{}", l.concat()));
+            l
+        }
+    };
+    let mut pieces: Vec<String> = reads
+        .iter()
+        .zip(&labels)
+        .map(|((at, len), l)| {
+            format!(
+                "{},apad=whole_dur={len},atrim=duration={len}",
+                cut(l, *at, *len),
+                len = len.ff()
+            )
+        })
+        .collect();
+    if quiet > Micros::ZERO {
+        let at = usize::from(head > Micros::ZERO);
+        pieces.insert(at, silence(quiet));
+    }
+    let mut joined = String::new();
+    for (j, p) in pieces.iter().enumerate() {
+        parts.push(format!("{p}[bp{tag}x{j}]"));
+        joined.push_str(&format!("[bp{tag}x{j}]"));
+    }
+    format!(
+        "{joined}concat=n={}:v=0:a=1,apad=whole_dur={d},atrim=duration={d},\
+         asetpts=PTS-STARTPTS+{o}/TB",
+        pieces.len()
+    )
+}
+
+/// The output labels of the segments, joined where two clips cross dissolve.
+struct Joined {
+    video: Vec<String>,
+    audio: Vec<String>,
+    separate: Vec<Vec<String>>,
+}
+
+/// How long segment `i` overlaps the one before it in this render (REQ-383).
+fn overlap_of(segs: &[Segment], i: usize) -> Micros {
+    match segs.get(i) {
+        Some(s) if i > 0 => (s.dissolve - s.skip).max(Micros::ZERO),
+        _ => Micros::ZERO,
+    }
+}
+
+/// The picture of two dissolving clips: `a` (so far `at` long when `b` starts) and `b`,
+/// over `n`. `part` is how much of the whole dissolve is left to show (1 unless the render
+/// starts inside it).
+fn dissolve_video(
+    parts: &mut Vec<String>,
+    (a, b): (&str, &str),
+    j: usize,
+    (at, n, part): (Micros, Micros, f64),
+    spec: &GraphSpec,
+) -> String {
+    let (pf, fps) = (spec.pix_fmt, spec.geometry.fps.ff());
+    for (label, name) in [(a, "xa"), (b, "xb")] {
+        parts.push(format!(
+            "{label}format={pf},fps={fps},settb=AVTB,setsar=1[{name}{j}]"
+        ));
+    }
+    let transition = if part >= 1.0 {
+        "fade".to_string()
+    } else {
+        format!("custom:expr='A*P*{part:.6}+B*(1-P*{part:.6})'")
+    };
+    parts.push(format!(
+        "[xa{j}][xb{j}]xfade=transition={transition}:duration={}:offset={},format={pf}[x{j}]",
+        n.ff(),
+        at.ff()
+    ));
+    format!("[x{j}]")
+}
+
+/// The sound of two dissolving clips: a straight cross fade (REQ-383); `name` makes the
+/// labels unique. Same arguments as [`dissolve_video`].
+fn dissolve_audio(
+    parts: &mut Vec<String>,
+    (a, b): (&str, &str),
+    name: &str,
+    (at, n, part): (Micros, Micros, f64),
+) -> String {
+    if part >= 1.0 {
+        parts.push(format!(
+            "{a}{b}acrossfade=d={}:c1=tri:c2=tri[y{name}]",
+            n.ff()
+        ));
+    } else {
+        // from inside the dissolve: the gains go on from where the whole one would be
+        let samples = (n + at).0.saturating_sub(n.0) as i128 * i128::from(SAMPLE_RATE) / 1_000_000;
+        parts.push(format!(
+            "{a}asetnsamples=n=240,volume='if(gte(t,{at}),max(0,{part:.6}*(1-(t-{at})/{n})),1)':\
+             eval=frame[ya{name}]",
+            at = at.ff(),
+            n = n.ff()
+        ));
+        parts.push(format!(
+            "{b}asetnsamples=n=240,volume='if(lt(t,{n}),1-{part:.6}*(1-t/{n}),1)':eval=frame,\
+             adelay=delays={samples}S:all=1[yb{name}]",
+            n = n.ff()
+        ));
+        parts.push(format!(
+            "[ya{name}][yb{name}]amix=inputs=2:duration=longest:normalize=0[y{name}]"
+        ));
+    }
+    format!("[y{name}]")
+}
+
+/// Joins the segments that cross dissolve into one label each; the others stay as they are.
+fn join_dissolves(
+    parts: &mut Vec<String>,
+    segs: &[Segment],
+    each: Joined,
+    spec: &GraphSpec,
+) -> Joined {
+    if (0..segs.len()).all(|i| overlap_of(segs, i) == Micros::ZERO) {
+        return each;
+    }
+    let mut out = Joined {
+        video: Vec::new(),
+        audio: Vec::new(),
+        separate: Vec::new(),
+    };
+    // the length of the group being built
+    let mut len = Micros::ZERO;
+    for (j, s) in segs.iter().enumerate() {
+        let n = overlap_of(segs, j);
+        if n == Micros::ZERO {
+            len = s.rendered();
+            if spec.video {
+                out.video.push(each.video[j].clone());
+            }
+            if spec.audio {
+                out.audio.push(each.audio[j].clone());
+                out.separate.push(each.separate[j].clone());
+            }
+            continue;
+        }
+        let at = (len - n).max(Micros::ZERO);
+        let part = n.0 as f64 / s.dissolve.0.max(1) as f64;
+        if spec.video
+            && let Some(last) = out.video.last_mut()
+        {
+            let pair = (last.as_str(), each.video[j].as_str());
+            *last = dissolve_video(parts, pair, j, (at, n, part), spec);
+        }
+        if spec.audio
+            && let Some(last) = out.audio.last_mut()
+        {
+            let pair = (last.as_str(), each.audio[j].as_str());
+            *last = dissolve_audio(parts, pair, &format!("m{j}"), (at, n, part));
+        }
+        if let Some(group) = out.separate.last_mut() {
+            for (k, last) in group.iter_mut().enumerate() {
+                let pair = (last.as_str(), each.separate[j][k].as_str());
+                *last = dissolve_audio(parts, pair, &format!("s{j}x{k}"), (at, n, part));
+            }
+        }
+        len = len + s.rendered() - n;
+    }
+    out
+}
+
 /// A picture item drawn over the video (REQ-287): the PNG file, its place and size in the
 /// pixels of the picture, and when it shows, counted from the start of this render.
 #[derive(Debug, Clone, PartialEq)]
@@ -430,7 +689,9 @@ pub fn build_graph_pics(
     inputs.extend(music_inputs);
     // the pictures follow the music; the raw background is after them all
     let pic_base = inputs.len();
-    let video_end = segs.iter().fold(Micros::ZERO, |a, s| a + s.rendered());
+    let video_end = segs.iter().enumerate().fold(Micros::ZERO, |a, (i, s)| {
+        a + s.rendered() - overlap_of(segs, i)
+    });
     inputs.extend(pics.iter().map(|p| p.input(video_end)));
     // the picture items of the overlay stage, one input each, after the others' pictures
     let mut seg_pics: Vec<Vec<usize>> = vec![Vec::new(); segs.len()];
@@ -480,18 +741,24 @@ pub fn build_graph_pics(
         } else {
             Vec::new()
         });
-        // one stream per audio track the clips of this input play (REQ-340)
+        // one stream per audio track the clips of this input play (REQ-340, REQ-386)
         let mut by_track: std::collections::BTreeMap<u8, Vec<String>> = Default::default();
         if spec.audio {
-            let tracks: std::collections::BTreeSet<u8> = idx
+            let mut users: std::collections::BTreeMap<u8, usize> = Default::default();
+            for (_, s) in idx
                 .iter()
                 .zip(segs)
-                .filter(|(i, s)| **i == k && s.has_audio && !spatial_on(s))
-                .map(|(_, s)| s.audio_track)
-                .collect();
-            for t in tracks {
-                let users = count(k, &|s| s.has_audio && !spatial_on(s) && s.audio_track == t);
-                by_track.insert(t, fan_out(&mut parts, k, 'a', t, users));
+                .filter(|(i, s)| **i == k && s.has_audio)
+            {
+                if !spatial_on(s) {
+                    *users.entry(s.audio_track).or_default() += 1;
+                }
+                for t in s.added.iter().filter(|t| spec.separate || !t.separate) {
+                    *users.entry(t.ordinal).or_default() += 1;
+                }
+            }
+            for (t, n) in users {
+                by_track.insert(t, fan_out(&mut parts, k, 'a', t, n));
             }
         }
         alabels.push(by_track);
@@ -528,7 +795,16 @@ pub fn build_graph_pics(
     let g = &spec.geometry;
     let mut command_files: Vec<(String, String)> = Vec::new();
     let mut lut_files: Vec<std::sync::Arc<crate::lut::Lut>> = Vec::new();
-    let mut concat_in = String::new();
+    let separate = if spec.audio && spec.separate {
+        separate_ordinals(segs)
+    } else {
+        Vec::new()
+    };
+    let mut each = Joined {
+        video: Vec::new(),
+        audio: Vec::new(),
+        separate: Vec::new(),
+    };
     for (i, s) in segs.iter().enumerate() {
         let k = idx[i];
         let off = (s.src_from() - inputs[k].start).ff();
@@ -586,21 +862,63 @@ pub fn build_graph_pics(
             };
             let lut = lut_chain(s, spec.pix_fmt, &mut lut_files);
             let by_steps = !s.steps.is_empty();
+            // Reverse bullet time places the source frames on the clip's clock itself
+            // (REQ-379): slowed, held (the last frame is repeated) and sped up
+            let bullet_head = s.bullet.map(|m| {
+                format!(
+                    "{src}trim=start={voff}:duration={vd},setpts='{pts}',fps={fps},\
+                     tpad=stop_mode=clone:stop_duration={d},trim=duration={d}",
+                    pts = m.setpts(inputs[k].start, s.skip),
+                    fps = g.fps.ff(),
+                )
+            });
+            // the commands of a camera that turns around the held frame (REQ-380)
+            let turn_commands = |target: &str,
+                                 m: &crate::bullet::Map,
+                                 cam_at: &dyn Fn(Micros) -> Camera,
+                                 size: (u32, u32),
+                                 offset: Micros| {
+                let (from, to) = m.hold();
+                let clock = camera::TurnClock {
+                    fps: g.fps,
+                    len: s.rendered(),
+                    turn: (from - s.skip, to - s.skip),
+                    max_per_second: spec.camera_updates,
+                    offset,
+                };
+                camera::command_lines_turn(target, cam_at, &clock, size)
+            };
             let mut c = if let Some(path) = &s.sphere {
                 // the camera view fills the output picture: no scale, no bars
                 let from = s.src_from();
-                let cam = camera::at(path, from).unwrap_or(Camera::FRONT);
                 let id = format!("c{i}");
-                let cmds = camera::command_lines_speed(
-                    &format!("v360@{id}"),
-                    path,
-                    from,
-                    s.src_to(),
-                    g.fps,
-                    (cw, ch),
-                    spec.camera_updates,
-                    s.speed,
-                );
+                let target = format!("v360@{id}");
+                let (cam, cmds) = match &s.bullet {
+                    Some(m) => {
+                        let cam_at = |t: Micros| {
+                            let at = s.skip + t;
+                            let cam =
+                                camera::at(path, s.src_in + m.to_src(at)).unwrap_or(Camera::FRONT);
+                            let (yaw, pitch) = m.turn_at(at);
+                            cam.turned_around(yaw, pitch)
+                        };
+                        let cmds = turn_commands(&target, m, &cam_at, (cw, ch), Micros::ZERO);
+                        (cam_at(Micros::ZERO), cmds)
+                    }
+                    None => (
+                        camera::at(path, from).unwrap_or(Camera::FRONT),
+                        camera::command_lines_speed(
+                            &target,
+                            path,
+                            from,
+                            s.src_to(),
+                            g.fps,
+                            (cw, ch),
+                            spec.camera_updates,
+                            s.speed,
+                        ),
+                    ),
+                };
                 let send = if cmds.is_empty() {
                     String::new()
                 } else {
@@ -629,12 +947,17 @@ pub fn build_graph_pics(
                 } else {
                     ("", lut.as_str())
                 };
+                let head = bullet_head.clone().unwrap_or_else(|| {
+                    format!(
+                        "{src}trim=start={off}:duration={ds},setpts={rate},fps={f}",
+                        f = g.fps.ff()
+                    )
+                });
                 format!(
-                    "{src}trim=start={off}:duration={ds},setpts={rate},fps={f}{lut_before},{anchored}{send}{v360},\
+                    "{head}{lut_before},{anchored}{send}{v360},\
                      setsar=1{lut_after},setpts=PTS+{o}/TB{tail}",
                     v360 = camera::filter(&id, cam, cw, ch),
                     o = s.skip.ff(),
-                    f = g.fps.ff(),
                 )
             } else if by_steps {
                 // the rows of the clip are built one by one (REQ-320): the source, trimmed and on
@@ -651,23 +974,47 @@ pub fn build_graph_pics(
                     }
                     None => String::new(),
                 };
-                match fr {
+                let head = match &bullet_head {
+                    Some(b) => format!("{b},setpts=PTS+{}/TB", s.skip.ff()),
+                    None => format!("{src}trim=start={voff}:duration={vd},setpts={shift}"),
+                };
+                let chain = match fr {
                     // the picture fitted to the frame, with no bars: the frame effect
                     // draws the background and places the picture
                     Some(f) => format!(
-                        "{src}trim=start={voff}:duration={vd},setpts={shift}{fit},\
+                        "{head}{fit},\
                          setsar=1,fps={fps}{lut}{anchored}",
                         fit = frame::fit_filter((w, h), f.aspect.as_ref()),
                         fps = g.fps.ff(),
                     ),
                     None => format!(
-                        "{src}trim=start={voff}:duration={vd},setpts={shift},\
+                        "{head},\
                          scale={w}:{h}:force_original_aspect_ratio=decrease{lut},\
                          pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,fps={f}{anchored},\
                          format={pf}",
                         f = g.fps.ff(),
                         pf = spec.pix_fmt,
                     ),
+                };
+                // a 360 export turns the whole sphere while the frame is held (REQ-382)
+                match s.bullet.filter(|_| s.turn_sphere) {
+                    Some(m) => {
+                        let id = format!("bt{i}");
+                        let cam_at = |t: Micros| {
+                            let (yaw, pitch) = m.turn_at(s.skip + t);
+                            Camera::FRONT.turned_around(yaw, pitch)
+                        };
+                        let target = format!("v360@{id}");
+                        let cmds = turn_commands(&target, &m, &cam_at, (w, h), s.skip);
+                        let name = format!("turn{i}.txt");
+                        command_files.push((name.clone(), cmds));
+                        format!(
+                            "{chain},sendcmd=f={name},{v360},setsar=1,format={pf}",
+                            v360 = camera::sphere_filter(&id, cam_at(Micros::ZERO), w, h),
+                            pf = spec.pix_fmt
+                        )
+                    }
+                    None => chain,
                 }
             };
             let c = if by_steps {
@@ -717,27 +1064,21 @@ pub fn build_graph_pics(
                 )
             };
             parts.push(format!("{c}[v{i}]"));
-            concat_in.push_str(&format!("[v{i}]"));
+            each.video.push(format!("[v{i}]"));
         }
         if spec.audio {
             let mut c = if s.has_audio {
                 // the turned sound is a file of the clip's own part: it starts at the clip's
                 // first instant
-                let (src, off) = match spatial_input[i] {
-                    Some(n) => (format!("[{n}:a:0]"), s.to_src(s.skip).ff()),
+                let (src, base) = match spatial_input[i] {
+                    Some(n) => (format!("[{n}:a:0]"), s.src_in),
                     None => {
                         let n = aused.entry((k, s.audio_track)).or_default();
                         *n += 1;
-                        (alabels[k][&s.audio_track][*n - 1].clone(), off.clone())
+                        (alabels[k][&s.audio_track][*n - 1].clone(), inputs[k].start)
                     }
                 };
-                format!(
-                    "{src}atrim=start={off}:duration={ds},asetpts=PTS-STARTPTS,\
-                     aresample={SAMPLE_RATE},{AFORMAT}{tempo},apad=whole_dur={d},atrim=duration={d},\
-                     asetpts=PTS-STARTPTS+{o}/TB",
-                    o = s.skip.ff(),
-                    tempo = tempo_filter(s)
-                )
+                clip_sound(&mut parts, &src, base, s, &format!("{i}m"))
             } else {
                 format!(
                     "anullsrc=r={SAMPLE_RATE}:cl=stereo,atrim=duration={d},{AFORMAT},\
@@ -779,10 +1120,73 @@ pub fn build_graph_pics(
             if !s.volume_first {
                 c.push_str(&volume);
             }
+            // the added tracks mixed into the clip's sound, each at its own level (REQ-386)
+            let mixed: Vec<_> = s
+                .added
+                .iter()
+                .filter(|t| !t.separate && s.has_audio)
+                .collect();
+            if !mixed.is_empty() {
+                parts.push(format!("{c}[am{i}]"));
+                let mut sum = format!("[am{i}]");
+                for (n, t) in mixed.iter().enumerate() {
+                    let used = aused.entry((k, t.ordinal)).or_default();
+                    *used += 1;
+                    let src = alabels[k][&t.ordinal][*used - 1].clone();
+                    let tag = format!("{i}a{n}");
+                    let chain = clip_sound(&mut parts, &src, inputs[k].start, s, &tag);
+                    let gain = crate::music::gain(t.volume, false);
+                    parts.push(format!("{chain},volume={gain:.6}[ad{i}x{n}]"));
+                    sum.push_str(&format!("[ad{i}x{n}]"));
+                }
+                c = format!(
+                    "{sum}amix=inputs={}:duration=first:normalize=0",
+                    mixed.len() + 1
+                );
+            }
             fades(&mut c, "afade", s, Micros::ZERO);
             c.push_str(&format!(",asetpts=PTS-STARTPTS[a{i}]"));
             parts.push(c);
-            concat_in.push_str(&format!("[a{i}]"));
+            each.audio.push(format!("[a{i}]"));
+            // every separate track: the clip's sound on it, or silence (REQ-387)
+            let mut own = Vec::new();
+            for (n, ordinal) in separate.iter().enumerate() {
+                let track = s.added.get(*ordinal).filter(|t| t.separate && s.has_audio);
+                let mut c = match track {
+                    Some(t) => {
+                        let used = aused.entry((k, t.ordinal)).or_default();
+                        *used += 1;
+                        let src = alabels[k][&t.ordinal][*used - 1].clone();
+                        let tag = format!("{i}s{n}");
+                        let mut chain = clip_sound(&mut parts, &src, inputs[k].start, s, &tag);
+                        let gain = crate::music::gain(t.volume, false);
+                        chain.push_str(&format!(",volume={gain:.6}"));
+                        fades(&mut chain, "afade", s, Micros::ZERO);
+                        format!("{chain},asetpts=PTS-STARTPTS")
+                    }
+                    None => silence(s.rendered()),
+                };
+                c.push_str(&format!("[as{i}x{n}]"));
+                parts.push(c);
+                own.push(format!("[as{i}x{n}]"));
+            }
+            each.separate.push(own);
+        }
+    }
+    let joined = join_dissolves(&mut parts, segs, each, spec);
+    let groups = if spec.video {
+        joined.video.len()
+    } else {
+        joined.audio.len()
+    };
+    let mut concat_in = String::new();
+    for g in 0..groups {
+        if spec.video {
+            concat_in.push_str(&joined.video[g]);
+        }
+        if spec.audio {
+            concat_in.push_str(&joined.audio[g]);
+            concat_in.push_str(&joined.separate[g].concat());
         }
     }
     let needs_mix = spec.audio && (bed.is_some() || !spec.mix.video_neutral());
@@ -793,12 +1197,14 @@ pub fn build_graph_pics(
     }
     if spec.audio {
         outs.push_str(if needs_mix { "[ca]" } else { "[outa]" });
+        for n in 0..separate.len() {
+            outs.push_str(&format!("[outs{n}]"));
+        }
     }
     parts.push(format!(
-        "{concat_in}concat=n={}:v={}:a={}{outs}",
-        segs.len(),
+        "{concat_in}concat=n={groups}:v={}:a={}{outs}",
         u8::from(spec.video),
-        u8::from(spec.audio)
+        usize::from(spec.audio) * (1 + separate.len())
     ));
     for (j, p) in pics.iter().enumerate() {
         // the picture at its size, over the video while it shows
@@ -914,6 +1320,14 @@ pub fn build_graph_pics(
         command_files,
         lut_files,
         spatial: spatial_jobs,
+        separate: separate
+            .into_iter()
+            .map(|ordinal| SeparateTrack {
+                ordinal,
+                language: "und".into(),
+                title: String::new(),
+            })
+            .collect(),
     }
 }
 

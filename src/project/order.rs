@@ -30,10 +30,8 @@ impl Project {
     pub fn clip_rows(&self) -> Vec<ClipRows> {
         let tl = &self.timeline;
         let lines = self.subtitles.project(tl);
-        let mut start = Micros::ZERO;
         let mut out = Vec::with_capacity(tl.clips.len());
-        for (index, c) in tl.clips.iter().enumerate() {
-            let end = start + c.len();
+        for (index, c, start, end) in tl.spans() {
             let sphere = self.media(c.media).is_some_and(|m| m.format.is_360());
             // the fades at the ends of the video belong to the first and last clip (REQ-083);
             // a fade between two clips is shown on both
@@ -80,7 +78,6 @@ impl Project {
                 sphere_texts,
                 sphere_lines,
             });
-            start = end;
         }
         out
     }

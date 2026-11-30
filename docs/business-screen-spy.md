@@ -2,7 +2,7 @@
 
 Back to the [index](business.md).
 
-**videolore-screen-spy** is a third, small program of the project, built in 3.1.2. It records one screen to a video file, with a live preview, and does nothing else: no editing, no effects, no cloud. It shares the project's build and packaging, like the player, but it is a separate program with its own executable and installers.
+**videolore-screen-spy** is a third, small program of the project, built in 3.1.2. It records one screen to a video file, with a live preview, and does nothing else: no editing, no effects, no cloud. It shares the project's build and packaging, like the player, but it is a separate program with its own executable, and one installer with the editor and the player (REQ-388).
 
 ## Features (3.1.2)
 - **Preview**: a live picture of the chosen screen, before and during recording.
@@ -16,7 +16,7 @@ Back to the [index](business.md).
 ## Requirements
 
 ### The program
-- REQ-341 (implemented): videolore-screen-spy is a separate program in the same project, with its own executable and its own installers for Windows, macOS and Linux, built like the player's (REQ-138, REQ-040 to REQ-042). It works offline, it has no account, and it never edits, saves projects or exports. The editor's installer contains no screen recorder and the recorder's installer contains no editor or player. Acceptance: the recorder starts and records on Windows, on macOS 14.6 or later and on Linux under X11 or XWayland (REQ-358); on an older Mac it starts and shows the message of REQ-357; each installer lists only its own program.
+- REQ-341 (implemented): videolore-screen-spy is a separate program in the same project, with its own executable for Windows, macOS and Linux, built like the player's (REQ-138, REQ-040 to REQ-042, REQ-389) and installed by the one installer of the three programs, where it is one choice (REQ-388). It works offline, it has no account, and it never edits, saves projects or exports. Choosing only the editor installs no recorder. Acceptance: the recorder starts and records on Windows, on macOS 14.6 or later and on Linux under X11 or XWayland (REQ-358); on an older Mac it starts and shows the message of REQ-357; the installer installs only the programs chosen.
 
 ### Window and preview
 - REQ-342 (implemented): The window has four parts: **Preview**, **Screen**, **Output** (file name and folder, video format, audio format) and one **Start recording** button. Nothing else is needed to record; a File menu holds Quit and the About screen, which lists the recorder's own bundled components and licences (as REQ-255). Acceptance: all four parts are visible at the default window size; the About screen names only the recorder's components.

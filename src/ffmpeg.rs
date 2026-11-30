@@ -367,12 +367,31 @@ pub fn bundled_dirs(exe_dir: &Path) -> Vec<PathBuf> {
     dirs
 }
 
-/// Finds a binary: app setting > environment variable > bundled copy > PATH.
+/// The folder of the ffmpeg that the installer of the three programs puts once for all of
+/// them (REQ-388, ADR-295) on the system `os` (as `std::env::consts::OS`): in the user's
+/// install folder on Windows and Linux, in the computer's on macOS.
+pub fn shared_dir(os: &str, env: impl Fn(&str) -> Option<OsString>) -> Option<PathBuf> {
+    let under = |key: &str, parts: &[&str]| {
+        let mut dir = PathBuf::from(env(key).filter(|v| !v.is_empty())?);
+        dir.extend(parts);
+        Some(dir)
+    };
+    match os {
+        "windows" => under("LOCALAPPDATA", &["Programs", "videolore", "ffmpeg"]),
+        "macos" => Some(PathBuf::from(
+            "/Library/Application Support/videolore/ffmpeg",
+        )),
+        _ => under("HOME", &[".local", "share", "videolore", "ffmpeg"]),
+    }
+}
+
+/// Finds a binary: app setting > environment variable > the program's own bundled copy >
+/// the shared one of the installer > PATH.
 pub fn locate(
     base: &str,
     setting: Option<&Path>,
     env_value: Option<&OsStr>,
-    exe_dir: Option<&Path>,
+    (exe_dir, shared): (Option<&Path>, Option<&Path>),
     path_var: Option<&OsStr>,
 ) -> Option<(PathBuf, BinSource)> {
     if let Some(p) = setting.filter(|p| p.is_file()) {
@@ -385,6 +404,7 @@ pub fn locate(
     if let Some(p) = exe_dir
         .into_iter()
         .flat_map(bundled_dirs)
+        .chain(shared.map(Path::to_path_buf))
         .map(|d| d.join(&name))
         .find(|p| p.is_file())
     {
@@ -415,11 +435,13 @@ pub fn locate_pair(
     exe_dir: Option<&Path>,
 ) -> Result<Located, FfmpegError> {
     let path = env("PATH");
+    let shared = shared_dir(std::env::consts::OS, &env);
+    let places = (exe_dir, shared.as_deref());
     let (ffmpeg, source) = locate(
         "ffmpeg",
         ffmpeg_setting,
         env("VIDEOLORE_FFMPEG").as_deref(),
-        exe_dir,
+        places,
         path.as_deref(),
     )
     .ok_or_else(|| FfmpegError::NotFound("ffmpeg".into()))?;
@@ -427,7 +449,7 @@ pub fn locate_pair(
         "ffprobe",
         ffprobe_setting,
         env("VIDEOLORE_FFPROBE").as_deref(),
-        exe_dir,
+        places,
         path.as_deref(),
     )
     .ok_or_else(|| FfmpegError::NotFound("ffprobe".into()))?;
@@ -968,11 +990,23 @@ mod tests {
         std::fs::write(&setting, "").unwrap();
         let path_var = std::env::join_paths([&b]).unwrap();
         assert_eq!(
-            locate("ffmpeg", Some(&setting), None, Some(&a), Some(&path_var)),
+            locate(
+                "ffmpeg",
+                Some(&setting),
+                None,
+                (Some(&a), None),
+                Some(&path_var)
+            ),
             Some((setting.clone(), BinSource::Setting))
         );
         assert_eq!(
-            locate("ffmpeg", None, Some(setting.as_os_str()), Some(&a), None),
+            locate(
+                "ffmpeg",
+                None,
+                Some(setting.as_os_str()),
+                (Some(&a), None),
+                None
+            ),
             Some((setting.clone(), BinSource::Env))
         );
         assert_eq!(
@@ -980,16 +1014,43 @@ mod tests {
                 "ffmpeg",
                 Some(&dir.path().join("nope")),
                 None,
-                Some(&a),
+                (Some(&a), Some(&b)),
                 Some(&path_var)
             ),
             Some((a.join(&name), BinSource::Bundled))
         );
+        // the shared folder comes after the program's own and before PATH
+        let shared = dir.path().join("shared");
+        std::fs::create_dir_all(&shared).unwrap();
+        std::fs::write(shared.join(&name), "").unwrap();
+        let empty = dir.path().join("empty");
         assert_eq!(
-            locate("ffmpeg", None, None, None, Some(&path_var)),
+            locate(
+                "ffmpeg",
+                None,
+                None,
+                (Some(&empty), Some(&shared)),
+                Some(&path_var)
+            ),
+            Some((shared.join(&name), BinSource::Bundled))
+        );
+        assert_eq!(
+            locate(
+                "ffmpeg",
+                None,
+                None,
+                (Some(&a), Some(&shared)),
+                Some(&path_var)
+            )
+            .unwrap()
+            .0,
+            a.join(&name)
+        );
+        assert_eq!(
+            locate("ffmpeg", None, None, (None, None), Some(&path_var)),
             Some((b.join(&name), BinSource::Path))
         );
-        assert_eq!(locate("ffmpeg", None, None, None, None), None);
+        assert_eq!(locate("ffmpeg", None, None, (None, None), None), None);
         assert_eq!(BinSource::Bundled.to_string(), "included with videolore");
     }
 
@@ -1046,6 +1107,45 @@ mod tests {
         );
         assert!(install_hint().contains("Reinstall videolore"));
         assert!(locate_both(None, None).is_ok() || locate_both(None, None).is_err());
+    }
+
+    // covers: REQ-388
+    #[test]
+    fn the_shared_ffmpeg_of_the_installer_is_found_on_each_system() {
+        let env = |k: &str| match k {
+            "HOME" => Some(OsString::from("/home/u")),
+            "LOCALAPPDATA" => Some(OsString::from("C:/Users/u/AppData/Local")),
+            _ => None,
+        };
+        let end = |os: &str| shared_dir(os, env).unwrap();
+        assert_eq!(
+            end("linux"),
+            Path::new("/home/u/.local/share/videolore/ffmpeg")
+        );
+        assert!(end("windows").ends_with("Local/Programs/videolore/ffmpeg"));
+        assert_eq!(
+            end("macos"),
+            Path::new("/Library/Application Support/videolore/ffmpeg")
+        );
+        assert_eq!(shared_dir("linux", |_| None), None);
+        // a program installed without its own ffmpeg uses the shared one
+        let home = tempfile::tempdir().unwrap();
+        let shared = shared_dir(std::env::consts::OS, |k| {
+            matches!(k, "HOME" | "LOCALAPPDATA").then(|| home.path().into())
+        })
+        .unwrap();
+        if shared.starts_with(home.path()) {
+            std::fs::create_dir_all(&shared).unwrap();
+            for n in ["ffmpeg", "ffprobe"] {
+                std::fs::write(shared.join(exe_name(n)), "").unwrap();
+            }
+            let user = |k: &str| matches!(k, "HOME" | "LOCALAPPDATA").then(|| home.path().into());
+            let l = locate_pair(None, None, user, Some(&home.path().join("app"))).unwrap();
+            assert_eq!(
+                (l.ffmpeg.parent(), l.source),
+                (Some(shared.as_path()), BinSource::Bundled)
+            );
+        }
     }
 
     // covers: REQ-030

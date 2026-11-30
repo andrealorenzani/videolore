@@ -422,13 +422,11 @@ fn tracks(
     app.strips.begin_frame();
     cache.strips.clear();
     let mut shown = std::collections::HashSet::new();
-    let mut start = Micros::ZERO;
-    for (i, c) in tl.clips.iter().enumerate() {
+    for (i, c, start, _) in tl.spans() {
         let r = Rect::from_min_size(
             pos2(x0 + px(start), video.min.y),
             vec2(px(c.len()), video.height()),
         );
-        start = start + c.len();
         let name = media_name(app, c.media);
         let resp = ui
             .interact(
@@ -716,7 +714,7 @@ fn clip_menu(ui: &mut Ui, app: &AppState, i: usize, at: Micros, cmds: &mut Vec<C
     let tl = &app.project.timeline;
     let Some(c) = tl.clips.get(i) else { return };
     let select = Command::SelectClip(Some(c.id));
-    let end = tl.start_of(i + 1);
+    let end = tl.start_of(i) + c.len();
     entry(
         ui,
         true,
@@ -1124,6 +1122,9 @@ fn marker_lane(
                         },
                     ),
                     Instance::Lut(target) => ("Remove effect", Command::RemoveLut(target)),
+                    Instance::Bullet(clip) => {
+                        ("Remove effect", Command::SetBullet { clip, bullet: None })
+                    }
                     Instance::Speed(target) => (
                         "Remove effect",
                         match target {

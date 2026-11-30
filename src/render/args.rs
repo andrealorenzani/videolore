@@ -108,14 +108,9 @@ pub fn export_args(
             let hvc1 = codec == Some(Codec::Hevc) && matches!(s.muxer.as_str(), "mp4" | "mov");
             match hw {
                 None => {
-                    a.extend(argv([
-                        "-map",
-                        "[outv]",
-                        "-map",
-                        "[outa]",
-                        "-c:v",
-                        &s.vencoder,
-                    ]));
+                    a.extend(argv(["-map", "[outv]", "-map", "[outa]"]));
+                    a.extend(separate_maps(&graph.separate));
+                    a.extend(argv(["-c:v", &s.vencoder]));
                     a.extend(argv(&s.vextra));
                     if let Some(br) = s.video_bitrate {
                         let buf = (br * 2).to_string();
@@ -129,6 +124,7 @@ pub fn export_args(
                 }
                 Some(h) => {
                     a.extend(argv(["-map", h.out_label.as_str(), "-map", "[outa]"]));
+                    a.extend(separate_maps(&graph.separate));
                     a.extend(h.vcodec.iter().cloned());
                     if hvc1 {
                         a.extend(argv(["-tag:v", "hvc1"]));
@@ -269,6 +265,7 @@ fn video_render_bg(
             subtitles: subtitles.is_some() && bg != Background::Only,
             mix: project.mix,
             camera_updates: 0,
+            separate: false,
         },
         bg,
         &pics,
@@ -354,7 +351,13 @@ pub fn still_args_bg(
     raw: Option<&Path>,
 ) -> Result<PreviewRender, String> {
     let mut segs = segments(project, at, src).map_err(|e| e.to_string())?;
-    segs.truncate(1);
+    // the clip shown and, during a cross dissolve, the ones that have started over it
+    let shown = 1 + segs
+        .iter()
+        .skip(1)
+        .take_while(|s| s.dissolve > Micros::ZERO && s.starts_in == Micros::ZERO)
+        .count();
+    segs.truncate(shown);
     let mut r = video_render_bg(project, &segs, at, export, version, script, bg, raw)?;
     r.args.extend(argv([
         "-frames:v",
@@ -406,6 +409,7 @@ pub fn check_graph(project: &Project, geometry: &Geometry) -> Result<Graph, Rend
             subtitles,
             mix: project.mix,
             camera_updates: crate::camera::EXPORT_UPDATES_PER_SECOND,
+            separate: false,
         },
         &pics,
     ))
@@ -423,14 +427,9 @@ pub fn check_range_graph(
     burn_lines: bool,
 ) -> Result<CheckGraph, RenderError> {
     let mut segs = segments(project, from, Source::Export)?;
-    let mut shown = Micros::ZERO;
     let keep = segs
         .iter()
-        .position(|s| {
-            let over = shown >= len;
-            shown = shown + s.rendered();
-            over
-        })
+        .position(|s| s.starts_in >= len)
         .unwrap_or(segs.len());
     segs.truncate(keep.max(1));
     overlay::attach(
@@ -455,6 +454,7 @@ pub fn check_range_graph(
             subtitles: subtitles.is_some(),
             mix: project.mix,
             camera_updates: crate::camera::EXPORT_UPDATES_PER_SECOND,
+            separate: false,
         },
         &pics,
     );
@@ -464,16 +464,15 @@ pub fn check_range_graph(
 /// How many frames the normal method's video graph makes for `project` at `fps`: every
 /// clip gives its length in whole frames (the graph's `fps` filter rounds each clip).
 pub fn expected_frames(project: &Project, fps: Fps) -> u64 {
-    project
-        .timeline
-        .clips
-        .iter()
-        .map(|c| {
-            let n = c.len().0.max(0) as i128 * fps.num as i128;
-            let d = 1_000_000i128 * fps.den as i128;
-            ((n + d / 2) / d) as u64
-        })
-        .sum()
+    let frames = |len: Micros| {
+        let n = len.0.max(0) as i128 * fps.num as i128;
+        let d = 1_000_000i128 * fps.den as i128;
+        ((n + d / 2) / d) as u64
+    };
+    let tl = &project.timeline;
+    let all: u64 = tl.clips.iter().map(|c| frames(c.len())).sum();
+    let shared: u64 = (0..tl.clips.len()).map(|b| frames(tl.dissolve_at(b))).sum();
+    all.saturating_sub(shared)
 }
 
 /// Largest picture compared by the output check; bigger ones are scaled down (same
@@ -526,6 +525,7 @@ pub fn preview_audio_args(
             subtitles: false,
             mix: project.mix,
             camera_updates: 0,
+            separate: false,
         },
     );
     let mut a = head();
@@ -604,6 +604,12 @@ pub struct FrameKey {
     pub overlaps: Vec<(crate::overlap::Overlap, i64)>,
     /// The audio track the clip plays (REQ-340): a change restarts what is shown and heard.
     pub audio_track: u8,
+    /// The added tracks of the clip (REQ-386), for the same reason.
+    pub added_tracks: crate::added::AddedTracks,
+    /// The colours of the clip's fades (REQ-385).
+    pub fade_colours: (frame::Rgb, frame::Rgb),
+    /// During a cross dissolve (REQ-383): how far it is, and the outgoing clip's picture.
+    pub dissolve: Option<(Micros, Box<FrameKey>)>,
 }
 
 impl FrameKey {
@@ -620,6 +626,7 @@ impl FrameKey {
         if !matches!(aspect.fill, frame::Fill::Blur)
             || self.camera.is_some()
             || self.fade.is_some()
+            || self.dissolve.is_some()
             || self.own_aspect
         {
             return None;
@@ -650,6 +657,28 @@ pub fn frame_key(
 ) -> Option<FrameKey> {
     let tl = &project.timeline;
     let (i, start) = tl.locate(at)?;
+    let mut key = clip_key(project, (i, start), at, src, export)?;
+    // during a cross dissolve the outgoing clip is on the picture too
+    let into = at - start;
+    if let Some(b) = i.checked_sub(1)
+        && into < tl.dissolve_at(b)
+    {
+        let outgoing = (b, tl.start_of(b));
+        let other = clip_key(project, outgoing, at, src, export)?;
+        key.dissolve = Some((into, Box::new(other)));
+    }
+    Some(key)
+}
+
+/// The [`FrameKey`] of the picture of clip `i`, which starts at `start`, at `at`.
+fn clip_key(
+    project: &Project,
+    (i, start): (usize, Micros),
+    at: Micros,
+    src: Source,
+    export: &Geometry,
+) -> Option<FrameKey> {
+    let tl = &project.timeline;
     let c = tl.clips[i];
     let m = project.media(c.media)?;
     let offset = at - start;
@@ -668,8 +697,11 @@ pub fn frame_key(
         .collect();
     let g = export.preview();
     let camera = m.format.is_360().then(|| {
-        camera::at(project.camera.path_of(Some(c.id.0), m.id), c.src_at(offset))
-            .unwrap_or(Camera::FRONT)
+        let cam = camera::at(project.camera.path_of(Some(c.id.0), m.id), c.src_at(offset))
+            .unwrap_or(Camera::FRONT);
+        // the turn of a Reverse bullet time (REQ-380)
+        let (yaw, pitch) = c.bullet_map().map_or((0, 0), |b| b.turn_at(offset));
+        cam.turned_around(yaw, pitch)
     });
     let stack = tl.frame_stack(i);
     let aspect = tl.own_aspect(c.id).or(tl.frame_aspect);
@@ -707,6 +739,9 @@ pub fn frame_key(
     Some(FrameKey {
         own_aspect: tl.own_aspect(c.id).is_some(),
         audio_track: c.audio_track,
+        added_tracks: c.added_tracks,
+        fade_colours: (c.fade_in_colour, c.fade_out_colour),
+        dissolve: None,
         luts,
         order,
         overlaps,

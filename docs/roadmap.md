@@ -103,6 +103,10 @@ Why: unsigned installers and platform gaps add friction.
 - **Builds of 1.2.0 on real systems** — macOS and Windows. (source: 1.2.0)
 - **Other systems** — Intel Macs, ARM Windows and Linux are not built. (source: 0.4.0)
 - **Legal review of source offers** — by a lawyer (Andrea's check). (source: 0.2.0)
+- **Old per-program installs not removed** — the one installer leaves the per-program installs of earlier versions in place. (source: 3.3.0)
+- **macOS shared ffmpeg after the Trash** — the shared ffmpeg stays after the programs are dragged to the Trash. (source: 3.3.0)
+- **Linux installer and XDG_DATA_HOME** — the Linux installer ignores XDG_DATA_HOME. (source: 3.3.0)
+- **Pinned ffmpeg daily build** — the pinned Linux and Windows ffmpeg build is expected to disappear around mid December 2026; re-pin soon. (source: 3.2.0, ffmpeg pin)
 
 ## Priority 8 — Interface
 Why: comfort and discoverability; none blocks a task.
@@ -119,6 +123,7 @@ Why: the player only watches video; none is needed for editing.
 
 ## Priority 10 — 360 video
 Why: a niche with known, bounded gaps.
+- **Bullet-time export speed** — a 4 s turn takes 67 s to export at 3840 x 1920 (5.4 s for the comparison); a cheaper method for horizontal turns is not built, and the whole clip passes through the 360 filter. (source: 3.3.0 measurement)
 - **Faster 360 and moving-camera export** — about a third of real time; measure on 8K x 4K. (source: 1.2.6, 1.3.0)
 - **GPU or SIMD path for reprojection** — if the 8K target of REQ-104 is missed. (source: 1.2.6)
 - **Instant look-around** — a quick view if dragging feels slow. (source: 1.2.6)
@@ -204,6 +209,20 @@ Why: the options left out of the screen recorder of 3.1.2, and its checks on rea
 - **Echo cancellation for the recorder** — computer sound that the microphone picks up from the speakers is recorded twice, because the recorder has no echo cancellation. (source: 3.2.0, open risk)
 - **Manual Linux microphone check of the noise reduction** — the 3.2.0 noise reduction was designed from the capture gain and has not been checked on a real Linux microphone; its effect on music is not measured, and a filter on the microphone alone is the fallback if computer sound is hurt. (source: 3.2.0, verification not made)
 - **Last 25 ms of recorded sound lost** — the recorder loses the last 25 ms of sound when a recording stops. (source: 3.2.0, known limitation)
+
+## Priority 14 — Follow-ups of the 3.3.0 features
+
+- **Manual checks 51 to 57** — run them on the built software before the release. (source: 3.3.0)
+- **Items placed by absolute time** — music and texts not on a clip keep their time when a cross dissolve moves clips earlier, so music may overlap a moved clip. (source: 3.3.0 architecture, known limitation)
+- **Bullet time measurements** — check the v360 pitch over the top, the cost of a turn in the 360 export, and that a 0.5 s turn at 30 fps steps 24 degrees per frame is acceptable. (source: 3.3.0 architecture, measurements not made)
+- **WebM with two audio streams** — check it in real players when separate tracks are exported. (source: 3.3.0 architecture, measurements not made)
+- **Shared ffmpeg lookup order** — check the lookup order of the shared ffmpeg folder on each platform at verification. (source: 3.3.0 architecture, measurements not made)
+- **Separate tracks in the player** — separate tracks add Audio menu entries in the player. (source: 3.3.0 architecture)
+- **Limiter for mixed tracks** — mixed tracks can clip and no limiter is built yet. (source: 3.3.0 product risk)
+- **Fast bullet-time turn** — a fast turn steps visibly; smoother steps are not built. (source: 3.3.0 manual check)
+- **Architecture docs in line with the build** — `docs/architecture-packaging.md`, the bullet-time speed formulas (ADR-286) and the mix order (ADR-293) follow the build. (source: 3.3.0 architecture)
+- **Timing test on a busy machine** — a timing test is sensitive to a busy machine and can fail there. (source: 3.3.0 quality)
+- **Assumptions to confirm at the next plan** — bullet-time lengths are source footage, the added-track volume law and the per-program downloads. (source: 3.3.0 product assumptions)
 
 ## Accepted limits (explained, not planned)
 - **Subtitles need AVX2, FMA and F16C on Windows and Linux** — older processors get a message. (source: 0.3.0)

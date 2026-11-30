@@ -275,8 +275,7 @@ pub fn picture_overlays(
             look: Look::default(),
         });
     }
-    let mut at = Micros::ZERO;
-    for c in &project.timeline.clips {
+    for (_, c, at, _) in project.timeline.spans() {
         for o in project.timeline.overlaps_of(c.id) {
             let start = at + o.from;
             let path = PathBuf::from(&o.path);
@@ -290,7 +289,6 @@ pub fn picture_overlays(
                 look: overlap_look(o, start, from, src),
             });
         }
-        at = at + c.len();
     }
     for c in cands {
         let (start, end) = (c.start, c.end);
@@ -387,6 +385,7 @@ pub fn plan_export_choice(
         // no camera: the picture stays equirectangular; no frame effects (REQ-131)
         for s in &mut segs {
             s.sphere = None;
+            s.turn_sphere = true;
             // a 360 video keeps its sound as recorded: the viewer's player turns it (REQ-273)
             s.spatial = None;
             s.frame = None;
@@ -466,7 +465,13 @@ pub fn plan_export_choice(
     } else {
         picture_overlays(project, &geometry, Micros::ZERO, Source::Export)?
     };
+    let separate = !intermediate && has_separate_track(project);
+    if separate && !holds_several_audio(&settings.muxer) {
+        return Err(RenderError::SeparateTracks(settings.muxer.clone()));
+    }
     let no_effects = !intermediate
+        && !project.timeline.any_bullet()
+        && !project.timeline.any_added_track()
         && !project.timeline.has_any_fade()
         && (sphere || !project.timeline.has_frame_effect())
         && preset.is_none()
@@ -510,7 +515,7 @@ pub fn plan_export_choice(
             });
         }
     }
-    let graph = build_graph_with(
+    let mut graph = build_graph_with(
         &segs,
         bed.as_ref(),
         &GraphSpec {
@@ -521,15 +526,75 @@ pub fn plan_export_choice(
             subtitles: subtitles.is_some(),
             mix: project.mix,
             camera_updates: crate::camera::EXPORT_UPDATES_PER_SECOND,
+            separate,
         },
         &pics,
     );
+    name_separate_tracks(project, &mut graph.separate);
     Ok(Plan::Reencode {
         graph: Box::new(graph),
         settings,
         subtitles,
         track,
     })
+}
+
+/// True when any clip with sound writes a track on its own (REQ-387).
+pub fn has_separate_track(project: &Project) -> bool {
+    project.timeline.clips.iter().any(|c| {
+        c.added_tracks.iter().any(|t| t.separate)
+            && project.media(c.media).is_some_and(|m| m.format.has_audio())
+    })
+}
+
+/// The containers that hold several audio streams: MP4 (and M4A), MOV, MKV and WebM.
+fn holds_several_audio(muxer: &str) -> bool {
+    matches!(muxer, "mp4" | "mov" | "matroska" | "webm" | "ipod")
+}
+
+/// Gives every separate track the language and title of its source, from the first clip of
+/// the timeline that writes it.
+fn name_separate_tracks(project: &Project, tracks: &mut [SeparateTrack]) {
+    for t in tracks {
+        let source = project
+            .timeline
+            .clips
+            .iter()
+            .filter(|c| c.added_tracks.get(t.ordinal).is_some_and(|a| a.separate))
+            .filter_map(|c| project.media(c.media))
+            .find_map(|m| {
+                m.format
+                    .audio_tracks
+                    .as_ref()?
+                    .iter()
+                    .find(|a| a.ordinal == t.ordinal)
+            });
+        if let Some(a) = source {
+            if let Some(l) = &a.language {
+                t.language = crate::base::language::iso639_2(l).unwrap_or(l).to_string();
+            }
+            t.title = a.title.clone().unwrap_or_default();
+        }
+    }
+}
+
+/// The ffmpeg options that map the separate tracks after the main sound (stream 0 of the
+/// audio streams) with their language and title.
+pub(super) fn separate_maps(tracks: &[SeparateTrack]) -> Vec<OsString> {
+    let mut a = Vec::new();
+    for (n, t) in tracks.iter().enumerate() {
+        let stream = format!("-metadata:s:a:{}", n + 1);
+        a.extend(argv([
+            "-map".to_string(),
+            format!("[outs{n}]"),
+            stream.clone(),
+            format!("language={}", t.language),
+        ]));
+        if !t.title.is_empty() {
+            a.extend(argv([stream, format!("title={}", t.title)]));
+        }
+    }
+    a
 }
 
 /// An export of the sound only (REQ-119): the audio graph of the whole timeline.
@@ -549,7 +614,11 @@ pub fn plan_audio_only(
     let settings = format::audio_only_settings(audio, encoders).ok_or(RenderError::NoEncoder)?;
     let segs = segments(project, Micros::ZERO, Source::Export)?;
     let bed = music_bed(project, Micros::ZERO)?;
-    let graph = build_graph(
+    let separate = has_separate_track(project);
+    if separate && !holds_several_audio(&settings.muxer) {
+        return Err(RenderError::SeparateTracks(settings.muxer));
+    }
+    let mut graph = build_graph(
         &segs,
         bed.as_ref(),
         &GraphSpec {
@@ -560,8 +629,10 @@ pub fn plan_audio_only(
             subtitles: false,
             mix: project.mix,
             camera_updates: 0,
+            separate,
         },
     );
+    name_separate_tracks(project, &mut graph.separate);
     Ok(AudioPlan { graph, settings })
 }
 
@@ -586,7 +657,9 @@ pub fn audio_export_args(
         version,
         paths.graph_script,
     )?);
-    a.extend(argv(["-map", "[outa]", "-vn", "-c:a", &s.aencoder]));
+    a.extend(argv(["-map", "[outa]"]));
+    a.extend(separate_maps(&plan.graph.separate));
+    a.extend(argv(["-vn", "-c:a", &s.aencoder]));
     if let Some(br) = s.audio_bitrate {
         a.extend(argv(["-b:a".to_string(), br.to_string()]));
     }

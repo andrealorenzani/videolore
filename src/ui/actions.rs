@@ -62,6 +62,7 @@ pub enum ActionId {
     ApplyClipScale,
     ApplyClipMove,
     ApplyClipLut,
+    ApplyClipBulletTime,
     ApplyWholeFade,
     ApplyWholeSubtitles,
     ApplyWholeVolume,
@@ -397,6 +398,12 @@ pub const ACTIONS: &[Action] = &[
         "Change the colours of the selected clip with a LUT file"
     ),
     action!(
+        ApplyClipBulletTime,
+        "Reverse bullet time",
+        [],
+        "Slow the selected 360 clip to a stop, turn the camera around and start again"
+    ),
+    action!(
         ApplyWholeFade,
         "Fade IN/OUT",
         [],
@@ -617,6 +624,7 @@ impl ActionId {
             ApplyClipScale => (E::Scale, clip),
             ApplyClipMove => (E::Move, clip),
             ApplyClipLut => (E::ApplyLut, clip),
+            ApplyClipBulletTime => (E::BulletTime, clip),
             ApplyWholeFade => (E::Fade, whole),
             ApplyWholeSubtitles => (E::Subtitles, whole),
             ApplyWholeVolume => (E::Volume, whole),
@@ -727,6 +735,7 @@ impl ActionId {
             | ApplyClipScale
             | ApplyClipMove
             | ApplyClipLut
+            | ApplyClipBulletTime
             | ApplyWholeFade
             | ApplyWholeSubtitles
             | ApplyWholeVolume
@@ -795,6 +804,7 @@ impl ActionId {
             | ApplyClipScale
             | ApplyClipMove
             | ApplyClipLut
+            | ApplyClipBulletTime
             | ApplyWholeFade
             | ApplyWholeSubtitles
             | ApplyWholeVolume
@@ -888,6 +898,7 @@ mod tests {
             (ApplyClipScale, apply(EffectKind::Scale, clip)),
             (ApplyClipMove, apply(EffectKind::Move, clip)),
             (ApplyClipLut, apply(EffectKind::ApplyLut, clip)),
+            (ApplyClipBulletTime, apply(EffectKind::BulletTime, clip)),
             (ApplyWholeFade, apply(EffectKind::Fade, whole)),
             (ApplyWholeSubtitles, apply(EffectKind::Subtitles, whole)),
             (ApplyWholeVolume, apply(EffectKind::Volume, whole)),

@@ -116,11 +116,11 @@ jobs:
             echo "no cpu_message test ran" >&2
             exit 1
           }
-      - name: videolore player and screen spy have no network and no speech code
+      - name: videolore player, screen spy and the installer have no network and no speech code
         # Their dependency graphs must not contain the speech engine or the HTTP client
         # (the editor's only network use): the no-network rule is checked here.
         run: |
-          for program in videolore-player videolore-screen-spy; do
+          for program in videolore-player videolore-screen-spy videolore-setup; do
             tree=$(cargo tree --locked -p "$program" -e normal --prefix none --target all)
             if grep -E '^(ureq|whisper-rs|whisper-rs-sys|rustls) ' <<<"$tree"; then
               echo "$program must not depend on network or speech crates" >&2
@@ -332,19 +332,58 @@ jobs:
           # Bump when .cargo/config.toml changes the whisper.cpp build flags: whisper-rs-sys
           # does not rebuild on its own, so an old cache would keep the old (native) build.
           prefix-key: v2-rust-ggml-portable
-      - name: cargo-packager (pinned in packaging/tools.lock)
-        if: runner.os != 'Linux'
+      - name: cargo-packager (pinned in packaging/tools.lock; the macOS apps)
+        if: runner.os == 'macOS'
         run: cargo install cargo-packager --locked --version 0.11.8
       - name: Fetch the pinned ffmpeg (SHA-256 checked)
         run: scripts/fetch-ffmpeg.sh ${{ matrix.target }} dist/ffmpeg-${{ matrix.target }}
-      - name: Build release executables (the editor, the player and the screen recorder)
+      - name: Build release executables (the three programs and the Linux installer)
         run: cargo build --release --locked --workspace
-      - name: Build the installers of the editor (with the ffmpeg smoke test)
+      - name: Package the editor alone (with the ffmpeg smoke test)
         run: scripts/package.sh ${{ matrix.target }}
-      - name: Build the installers of videolore player (same pinned ffmpeg, own name and identifier)
+      - name: Package videolore player alone (same pinned ffmpeg, own name and identifier)
         run: scripts/package.sh ${{ matrix.target }} player
-      - name: Build the installers of videolore screen spy (its capture devices smoke tested)
+      - name: Package videolore screen spy alone (its capture devices smoke tested)
         run: scripts/package.sh ${{ matrix.target }} screen-spy
+      - name: Build the one installer of the three programs
+        run: scripts/package.sh ${{ matrix.target }} setup
+      - name: The Linux installer installs and removes the three programs
+        if: runner.os == 'Linux'
+        run: |
+          setup=$(ls dist/videolore-setup-*-linux-x86_64.AppImage)
+          data="$RUNNER_TEMP/data"
+          APPIMAGE_EXTRACT_AND_RUN=1 "$setup" --target "$data" --install all
+          for n in videolore videolore-player videolore-screen-spy; do
+            [[ -x "$data/videolore/$n/$n" && -f "$data/applications/$n.desktop" ]]
+          done
+          "$data/videolore/ffmpeg/ffmpeg" -hide_banner -version | head -1
+          ls -l "$setup"
+          APPIMAGE_EXTRACT_AND_RUN=1 "$setup" --target "$data" --uninstall
+          [[ ! -e "$data/videolore" && ! -e "$data/applications/videolore.desktop" ]]
+      - name: The Windows installer installs and removes the three programs silently
+        if: runner.os == 'Windows'
+        run: |
+          setup=$(ls dist/videolore-setup-*-windows-x86_64.exe)
+          export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
+          "./$setup" /S
+          dir="$(cygpath -u "$LOCALAPPDATA")/Programs/videolore"
+          for n in videolore videolore-player videolore-screen-spy; do
+            [[ -f "$dir/$n/$n.exe" ]] || { echo "$n was not installed" >&2; exit 1; }
+          done
+          "$dir/ffmpeg/ffmpeg.exe" -hide_banner -version | head -1
+          "$dir/uninstall.exe" /S
+          # the uninstaller goes on in a copy of itself and removes itself last: wait for it
+          for i in $(seq 1 60); do [[ -e "$dir/uninstall.exe" ]] || break; sleep 1; done
+          [[ ! -e "$dir/videolore/videolore.exe" && ! -e "$dir/ffmpeg/ffmpeg.exe" ]]
+      - name: The macOS installer holds the three programs and ffmpeg
+        if: runner.os == 'macOS'
+        run: |
+          pkg=$(ls dist/videolore-setup-*-macos-aarch64.pkg)
+          pkgutil --expand "$pkg" "$RUNNER_TEMP/pkg"
+          for n in videolore videolore-player videolore-screen-spy videolore-ffmpeg; do
+            [[ -d "$RUNNER_TEMP/pkg/$n.pkg" ]] || { echo "the installer lacks $n.pkg" >&2; exit 1; }
+          done
+          grep -q 'choice id="screen-spy"' "$RUNNER_TEMP/pkg/Distribution"
       - name: Third-party source archive
         if: runner.os == 'Linux'
         run: scripts/package.sh sources
@@ -365,8 +404,8 @@ jobs:
         with:
           body_path: ${{ env.NOTES }}
           files: |
-            dist/*-setup.exe
-            dist/*.dmg
+            dist/videolore-setup-*
+            dist/*.zip
             dist/*.AppImage
             dist/*.tar.gz
             dist/*-third-party-source.tar.xz

@@ -57,6 +57,7 @@ pub fn popup_icon(app: &AppState, p: Popup) -> &'static str {
             Some(Instance::Move(_)) => i::ARROWS_OUT_CARDINAL,
             Some(Instance::Lut(_)) => i::PALETTE,
             Some(Instance::Speed(_)) => i::SLIDERS,
+            Some(Instance::Bullet(_)) => i::ARROWS_CLOCKWISE,
             None => i::LIST,
         },
     }
@@ -192,6 +193,10 @@ pub fn instance_label(app: &AppState, i: Instance) -> String {
         Instance::Move(t) => format!("Move of {}", target_name(app, t)),
         Instance::Lut(t) => format!("Apply LUT of {}", target_name(app, t)),
         Instance::Speed(t) => format!("Change speed of {}", target_name(app, t)),
+        Instance::Bullet(c) => format!(
+            "Reverse bullet time of {}",
+            app.clip_name(c).unwrap_or_else(|| "a clip".into())
+        ),
         Instance::Pov(m, t) => {
             let at = app.pov_position(m, t).map(timecode).unwrap_or_default();
             format!("360° point of view {at}")
@@ -322,6 +327,7 @@ pub fn instance_body(ui: &mut Ui, app: &AppState, cache: &mut UiCache, cmds: &mu
         }
         Some(Instance::Lut(t)) => super::lut_popup::lut_body(ui, app, t, cmds),
         Some(Instance::Speed(t)) => effects::speed_body(ui, app, t, cmds),
+        Some(Instance::Bullet(c)) => super::clip_popups::bullet_body(ui, app, c, cmds),
     }
 }
 
@@ -456,6 +462,7 @@ fn fade_instance(
             }
         }
     });
+    super::clip_popups::boundary_choices(ui, app, b, cmds);
     button(
         ui,
         app,

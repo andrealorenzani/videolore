@@ -80,29 +80,24 @@ pub fn current_target() -> &'static str {
     }
 }
 
-/// The files attached to the release of `version`: the editor's installers, the third-party
-/// source archive, and the installers of videolore player (1.6.0) and of videolore screen
-/// spy (3.1.2).
+/// The files attached to the release of `version` (3.3.0, REQ-389): the one installer of the
+/// three programs for each system, each program on its own (a zip of its folder on Windows
+/// and macOS, the AppImage and archive on Linux) and the third-party source archive.
 pub fn release_assets(version: &str) -> Vec<String> {
     let mut v = vec![
-        format!("videolore-{version}-windows-x86_64-setup.exe"),
-        format!("videolore-{version}-macos-aarch64.dmg"),
-        format!("videolore-{version}-linux-x86_64.AppImage"),
-        format!("videolore-{version}-linux-x86_64.tar.gz"),
-        format!("videolore-{version}-third-party-source.tar.xz"),
+        format!("videolore-setup-{version}-windows-x86_64.exe"),
+        format!("videolore-setup-{version}-macos-aarch64.pkg"),
+        format!("videolore-setup-{version}-linux-x86_64.AppImage"),
     ];
-    v.extend([
-        format!("videolore-player-{version}-windows-x86_64-setup.exe"),
-        format!("videolore-player-{version}-macos-aarch64.dmg"),
-        format!("videolore-player-{version}-linux-x86_64.AppImage"),
-        format!("videolore-player-{version}-linux-x86_64.tar.gz"),
-    ]);
-    v.extend([
-        format!("videolore-screen-spy-{version}-windows-x86_64-setup.exe"),
-        format!("videolore-screen-spy-{version}-macos-aarch64.dmg"),
-        format!("videolore-screen-spy-{version}-linux-x86_64.AppImage"),
-        format!("videolore-screen-spy-{version}-linux-x86_64.tar.gz"),
-    ]);
+    for name in ["videolore", "videolore-player", "videolore-screen-spy"] {
+        v.extend([
+            format!("{name}-{version}-windows-x86_64.zip"),
+            format!("{name}-{version}-macos-aarch64.zip"),
+            format!("{name}-{version}-linux-x86_64.AppImage"),
+            format!("{name}-{version}-linux-x86_64.tar.gz"),
+        ]);
+    }
+    v.push(format!("videolore-{version}-third-party-source.tar.xz"));
     v
 }
 
@@ -163,39 +158,53 @@ mod tests {
         assert_eq!(get("cargo-packager").get("version"), Some("0.11.8"));
     }
 
-    // covers: REQ-042, REQ-040, REQ-138, REQ-341
+    // covers: REQ-042, REQ-040, REQ-138, REQ-341, REQ-389
     #[test]
-    fn release_has_three_installers_per_program_plus_archive_and_sources() {
+    fn a_release_has_one_installer_per_system_and_every_program_on_its_own() {
         let a = release_assets("1.2.3");
-        assert_eq!(a.len(), 13);
-        let editor: Vec<_> = a
+        assert_eq!(a.len(), 16);
+        let setups: Vec<_> = a
             .iter()
-            .filter(|n| n.starts_with("videolore-1.2.3-"))
+            .filter(|n| n.starts_with("videolore-setup-"))
             .collect();
-        let player: Vec<_> = a
-            .iter()
-            .filter(|n| n.starts_with("videolore-player-1.2.3-"))
-            .collect();
-        let spy: Vec<_> = a
-            .iter()
-            .filter(|n| n.starts_with("videolore-screen-spy-1.2.3-"))
-            .collect();
-        assert_eq!((editor.len(), player.len(), spy.len()), (5, 4, 4));
-        for set in [&editor, &player, &spy] {
-            assert_eq!(set.iter().filter(|n| n.ends_with("setup.exe")).count(), 1);
-            assert_eq!(set.iter().filter(|n| n.ends_with(".dmg")).count(), 1);
-            assert_eq!(set.iter().filter(|n| n.ends_with(".AppImage")).count(), 1);
+        assert_eq!(setups.len(), 3, "one installer per system");
+        for end in [
+            "windows-x86_64.exe",
+            "macos-aarch64.pkg",
+            "linux-x86_64.AppImage",
+        ] {
+            assert_eq!(
+                setups.iter().filter(|n| n.ends_with(end)).count(),
+                1,
+                "{end}"
+            );
         }
-        // the packaging script and the workflow produce/publish exactly these names (the
-        // script writes the product's name as ${pname})
+        // no installer of a single program is published any more
+        assert!(
+            a.iter()
+                .all(|n| !n.ends_with("setup.exe") && !n.ends_with(".dmg"))
+        );
+        for name in [
+            "videolore-1",
+            "videolore-player-1",
+            "videolore-screen-spy-1",
+        ] {
+            let own: Vec<_> = a
+                .iter()
+                .filter(|n| n.starts_with(name) && !n.contains("source"))
+                .collect();
+            assert_eq!(own.len(), 4, "{name}");
+            assert_eq!(own.iter().filter(|n| n.ends_with(".zip")).count(), 2);
+        }
+        // the packaging script and the workflow produce and publish exactly these names (the
+        // script writes the program's name as ${pname})
         let script = include_str!("../scripts/package.sh");
         for name in release_assets("${VERSION}") {
             let in_script = if name.contains("third-party-source") {
                 name.clone()
             } else {
-                name.replacen("videolore-player", "${pname}", 1)
-                    .replacen("videolore-screen-spy", "${pname}", 1)
-                    .replacen("videolore-${VERSION}", "${pname}-${VERSION}", 1)
+                let at = name.find("-${VERSION}").expect("a version in the name");
+                format!("${{pname}}{}", &name[at..])
             };
             assert!(
                 script.contains(&in_script),
@@ -204,16 +213,66 @@ mod tests {
         }
         let ci = include_str!("../.github/workflows/build.yml");
         for glob in [
-            "*-setup.exe",
-            "*.dmg",
-            "*.AppImage",
-            "*.tar.gz",
-            "*-third-party-source.tar.xz",
+            "dist/videolore-setup-*",
+            "dist/*.zip",
+            "dist/*.AppImage",
+            "dist/*.tar.gz",
+            "dist/*-third-party-source.tar.xz",
         ] {
             assert!(ci.contains(glob), "the workflow does not publish {glob}");
         }
-        assert!(ci.contains("scripts/package.sh"));
-        assert!(ci.contains("scripts/fetch-ffmpeg.sh"));
+        for step in [
+            "scripts/package.sh ${{ matrix.target }} setup",
+            "scripts/fetch-ffmpeg.sh",
+            "--install all",
+            "pkgutil --expand",
+            "uninstall.exe",
+        ] {
+            assert!(ci.contains(step), "the workflow lacks {step}");
+        }
+    }
+
+    // covers: REQ-388
+    #[test]
+    fn the_windows_and_macos_installers_offer_each_program_and_share_ffmpeg() {
+        let nsi = include_str!("../packaging/windows-installer.nsi");
+        for part in [
+            "RequestExecutionLevel user",
+            "InstallDir \"$LOCALAPPDATA\\Programs\\videolore\"",
+            "!insertmacro MUI_PAGE_COMPONENTS",
+            "Section \"videolore (video editor)\" SecEditor",
+            "Section \"videolore player\" SecPlayer",
+            "Section \"videolore screen spy (screen recorder)\" SecSpy",
+            "Section \"-ffmpeg\"",
+            "Section \"Uninstall\"",
+            "CheckChoice",
+        ] {
+            assert!(nsi.contains(part), "{part}");
+        }
+        // every section is selected to start with, and uninstalling removes listed files
+        // only (never a folder with what is inside it)
+        assert!(!nsi.contains("Section /o") && !nsi.contains("RMDir /r"));
+        let xml = include_str!("../packaging/macos/distribution.xml");
+        for id in ["editor", "player", "screen-spy"] {
+            let choice = xml
+                .split("<choice id=\"")
+                .find(|c| c.starts_with(&format!("{id}\"")))
+                .unwrap_or_else(|| panic!("no choice {id}"));
+            assert!(choice.contains("selected=\"true\""), "{id}");
+        }
+        assert!(xml.contains("id=\"ffmpeg\" title=\"ffmpeg\" visible=\"false\""));
+        assert!(xml.contains("customize=\"always\""));
+        // the programs find the ffmpeg the installers put there
+        let script = include_str!("../scripts/package.sh");
+        assert!(script.contains("/Library/Application Support/videolore/ffmpeg"));
+        let shared = crate::ffmpeg::shared_dir("macos", |_| None).unwrap();
+        assert_eq!(
+            shared,
+            std::path::Path::new("/Library/Application Support/videolore/ffmpeg")
+        );
+        // the workflow packages the installer from stubs on every packaging change
+        assert!(INSTALLER_YML.contains("for p in editor player screen-spy setup; do"));
+        assert!(INSTALLER_YML.contains("scripts/package.sh linux-x86_64 \"$p\" --stub"));
     }
 
     /// The speech recognition code is built for a fixed CPU baseline (never -march=native),
@@ -297,7 +356,7 @@ mod tests {
         );
         // a broken configuration fails the job: every command of the job stops at its first
         // failure (bash -e is the default of `run`)
-        assert!(INSTALLER_YML.contains("scripts/package.sh \"$t\" \"$p\" --config-only"));
+        assert!(INSTALLER_YML.contains("scripts/package.sh macos-aarch64 \"$p\" --config-only"));
     }
 
     // covers: REQ-226
@@ -343,8 +402,8 @@ mod tests {
         // the Windows installer is not built before the pinned file is checked
         let script = include_str!("../scripts/package.sh");
         let check = script.find("fetch_tool nsis").expect("the nsis check");
-        let packager = script.find("cargo packager --release").unwrap();
-        assert!(check < packager);
+        let compile = script.find("\"$makensis\" -V2").unwrap();
+        assert!(check < compile);
     }
 
     /// A pinned tool whose file changed fails (a wrong hash in a lock file that points at a
@@ -407,34 +466,34 @@ mod tests {
     fn the_licence_file_of_the_windows_installer_starts_with_a_byte_order_mark() {
         let _one = STAGE.lock().unwrap_or_else(|e| e.into_inner());
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-        for product in ["editor", "player", "screen-spy"] {
-            let out = std::process::Command::new("bash")
-                .arg(root.join("scripts/package.sh"))
-                .args(["windows-x86_64", product, "--config-only"])
-                .current_dir(root)
-                .output()
+        let out = std::process::Command::new("bash")
+            .arg(root.join("scripts/package.sh"))
+            .args(["windows-x86_64", "setup", "--config-only"])
+            .current_dir(root)
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let made =
+            std::fs::read(root.join("dist/stage-windows-x86_64-setup/third-party-licence.txt"))
                 .unwrap();
-            assert!(
-                out.status.success(),
-                "{}",
-                String::from_utf8_lossy(&out.stderr)
-            );
-            let suffix = match product {
-                "editor" => String::new(),
-                other => format!("-{other}"),
-            };
-            let dir = root.join(format!("dist/stage-windows-x86_64{suffix}"));
-            let made = std::fs::read(dir.join("third-party-licence.txt")).unwrap();
-            assert_eq!(&made[..3], b"\xEF\xBB\xBF");
-            let plain: &[u8] = match product {
-                "player" => include_bytes!("../packaging/notices/third-party-player.txt"),
-                "screen-spy" => include_bytes!("../packaging/notices/third-party-screen-spy.txt"),
-                _ => include_bytes!("../packaging/notices/third-party.txt"),
-            };
-            assert_eq!(&made[3..], plain, "the text is the notices, unchanged");
-            let config = std::fs::read_to_string(dir.join("Packager.toml")).unwrap();
-            assert!(config.contains("third-party-licence.txt"));
+        assert_eq!(&made[..3], b"\xEF\xBB\xBF");
+        // the notices of the three programs, unchanged
+        let text = String::from_utf8(made[3..].to_vec()).unwrap();
+        for notices in [
+            include_str!("../packaging/notices/third-party.txt"),
+            include_str!("../packaging/notices/third-party-player.txt"),
+            include_str!("../packaging/notices/third-party-screen-spy.txt"),
+        ] {
+            assert!(text.contains(notices));
         }
+        assert!(
+            include_str!("../packaging/windows-installer.nsi")
+                .contains("MUI_PAGE_LICENSE \"${LICENCE}\"")
+        );
         // the program shows the notices without the mark
         assert!(!crate::notices::THIRD_PARTY.starts_with('\u{feff}'));
         assert!(
@@ -599,11 +658,11 @@ mod tests {
         v.trim().trim_matches('"')
     }
 
-    /// The cargo-packager configuration written for Windows and macOS uses only keys and
+    /// The cargo-packager configuration written for the macOS apps uses only keys and
     /// values that cargo-packager 0.11.8 accepts (it rejects unknown keys and enum values
     /// are case-sensitive), and only absolute paths that exist: cargo-packager reads
     /// relative paths from the folder of the configuration file, not the repository.
-    // covers: REQ-040, REQ-041, REQ-042, REQ-138, REQ-248
+    // covers: REQ-040, REQ-041, REQ-042, REQ-138, REQ-248, REQ-389
     #[cfg(unix)]
     #[test]
     fn packager_config_is_valid_for_cargo_packager() {
@@ -638,12 +697,6 @@ mod tests {
             "mime-type",
             "role",
         ];
-        let nsis = [
-            "installMode",
-            "installer-mode",
-            "installer_mode",
-            "template",
-        ];
         let macos = ["minimum-system-version", "info-plist-path"];
         // (product, package name, identifier, stage folder suffix, number of associations)
         let products = [
@@ -670,11 +723,8 @@ mod tests {
             ),
         ];
         let mut identifiers = Vec::new();
-        for ((target, format), (product, name, ident, suffix, assoc)) in
-            [("windows-x86_64", "nsis"), ("macos-aarch64", "app")]
-                .into_iter()
-                .flat_map(|t| products.map(|p| (t, p)))
-        {
+        for (product, name, ident, suffix, assoc) in products {
+            let (target, format) = ("macos-aarch64", "app");
             let out = std::process::Command::new("bash")
                 .arg(root.join("scripts/package.sh"))
                 .args([target, product, "--config-only"])
@@ -689,12 +739,7 @@ mod tests {
             let file = root.join(format!("dist/stage-{target}{suffix}/Packager.toml"));
             let text = std::fs::read_to_string(&file).unwrap();
             let keys = toml_keys(&text);
-            let allowed: [(&str, &[&str]); 4] = [
-                ("", &top),
-                ("{}", &inline),
-                ("nsis", &nsis),
-                ("macos", &macos),
-            ];
+            let allowed: [(&str, &[&str]); 3] = [("", &top), ("{}", &inline), ("macos", &macos)];
             assert_eq!(keys.len(), allowed.len(), "unexpected tables: {keys:?}");
             for (table, ok) in allowed {
                 for (k, _) in &keys[table] {
@@ -717,9 +762,6 @@ mod tests {
                     "{target}: role {r}"
                 );
             }
-            let mode = get("nsis", "installMode");
-            assert_eq!(mode.len(), 1);
-            assert_eq!(unquote(&mode[0]), "currentUser", "per-user install");
             // without a name cargo-packager looks for a Cargo.toml inside the config file
             assert_eq!(get("", "name"), [format!("\"{name}\"")]);
             assert_eq!(unquote(&get("", "identifier")[0]), ident);
@@ -764,7 +806,6 @@ mod tests {
             } else if product == "screen-spy" {
                 // REQ-341: it opens no file; it tells macOS why it asks for the sound
                 assert!(!text.contains("file-associations"));
-                assert!(get("nsis", "template").is_empty());
                 assert_eq!(get("macos", "info-plist-path").len(), 1);
                 assert!(!text.contains("fonts\""), "no subtitle font");
             } else {
@@ -772,23 +813,13 @@ mod tests {
                     assert!(exts.contains(&format!("\"{ext}\"")), "{target}: {ext}");
                 }
                 assert!(!text.contains("vlproj") && !roles.iter().any(|r| unquote(r) != "viewer"));
-                // Windows: its own installer template registers "Open with" entries only
-                if target == "windows-x86_64" {
-                    let template = get("nsis", "template");
-                    assert_eq!(template.len(), 1, "the player has an installer template");
-                    let path = unquote(&template[0]);
-                    assert!(
-                        path.ends_with("packaging/windows-player.nsi")
-                            && std::path::Path::new(path).is_file()
-                    );
-                    let nsi = std::fs::read_to_string(path).unwrap();
-                    assert!(nsi.contains("OpenWithProgids") && nsi.contains("APP_OPENWITH"));
-                    assert!(
-                        !nsi.contains("!insertmacro APP_ASSOCIATE"),
-                        "never the default"
-                    );
-                } else {
-                    assert!(get("nsis", "template").is_empty());
+                // Windows: the installer registers "Open with" entries only
+                let nsi = include_str!("../packaging/windows-installer.nsi");
+                assert!(nsi.contains("OpenWithProgids") && nsi.contains("!insertmacro OPENWITH"));
+                for ext in ["mp4", "mov", "mkv", "webm", "m4v", "avi"] {
+                    assert!(nsi.contains(&format!("!insertmacro OPENWITH \"{ext}\"")));
+                    // never the default program of the type
+                    assert!(!nsi.contains(&format!("\"Software\\Classes\\.{ext}\" \"\"")));
                 }
             }
             // the icons of both programs are the editor's
@@ -796,7 +827,7 @@ mod tests {
                 assert!(text.contains(&format!("assets/icon/{icon}")));
             }
         }
-        // the two installers have different identifiers (they can be installed together)
+        // the programs have different identifiers (they can be installed together)
         identifiers.sort();
         identifiers.dedup();
         assert_eq!(identifiers.len(), 3);

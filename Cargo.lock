@@ -3671,7 +3671,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "videolore"
-version = "3.2.0"
+version = "3.3.0"
 dependencies = [
  "cpal",
  "directories",
@@ -3699,7 +3699,7 @@ dependencies = [
 
 [[package]]
 name = "videolore-player"
-version = "3.2.0"
+version = "3.3.0"
 dependencies = [
  "directories",
  "eframe",
@@ -3713,7 +3713,7 @@ dependencies = [
 
 [[package]]
 name = "videolore-screen-spy"
-version = "3.2.0"
+version = "3.3.0"
 dependencies = [
  "block2 0.6.2",
  "cpal",
@@ -3730,6 +3730,20 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+ "videolore",
+]
+
+[[package]]
+name = "videolore-setup"
+version = "3.3.0"
+dependencies = [
+ "directories",
+ "eframe",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "thiserror 2.0.21",
  "videolore",
 ]
 

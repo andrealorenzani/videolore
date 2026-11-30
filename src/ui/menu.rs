@@ -37,6 +37,7 @@ pub const APPLY_TO_CLIP: &[ActionId] = &[
     ActionId::ApplyClipScale,
     ActionId::ApplyClipMove,
     ActionId::ApplyClipLut,
+    ActionId::ApplyClipBulletTime,
 ];
 /// Effects > Apply to whole video ▸
 pub const APPLY_TO_VIDEO: &[ActionId] = &[

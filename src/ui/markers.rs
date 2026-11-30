@@ -108,9 +108,9 @@ pub fn layout(project: &Project, z: f32, x0: f32, visible: (f32, f32)) -> Vec<Ma
             .unwrap_or_else(|| "?".into())
     };
     let mut out = Vec::new();
-    let mut at = Micros::ZERO;
+    let starts: Vec<Micros> = tl.spans().map(|(_, _, start, _)| start).collect();
     for b in 0..tl.clips.len().saturating_sub(1) {
-        at = at + tl.clips[b].len();
+        let at = starts[b + 1];
         let (l, r) = (tl.clips[b].id, tl.clips[b + 1].id);
         let x = x_of(at);
         let (kind, tooltip) = if tl.has_fade(b) {
@@ -167,8 +167,7 @@ pub fn layout(project: &Project, z: f32, x0: f32, visible: (f32, f32)) -> Vec<Ma
             });
         }
     }
-    let mut start = Micros::ZERO;
-    for (i, c) in tl.clips.iter().enumerate() {
+    for (i, c, start, _) in tl.spans() {
         if c.has_volume() {
             let level = if c.muted {
                 "muted".to_string()
@@ -243,7 +242,6 @@ pub fn layout(project: &Project, z: f32, x0: f32, visible: (f32, f32)) -> Vec<Ma
                 ),
             });
         }
-        start = start + c.len();
     }
     for l in project.subtitles.project(tl) {
         out.push(Marker {
@@ -260,8 +258,7 @@ pub fn layout(project: &Project, z: f32, x0: f32, visible: (f32, f32)) -> Vec<Ma
         });
     }
     // points of view inside the kept part of each 360 clip, at the clip's position
-    let mut start = Micros::ZERO;
-    for c in &tl.clips {
+    for (_, c, start, _) in tl.spans() {
         let sphere = project.media(c.media).is_some_and(|m| m.format.is_360());
         if sphere {
             for p in project.camera.path_of(Some(c.id.0), c.media) {
@@ -283,7 +280,6 @@ pub fn layout(project: &Project, z: f32, x0: f32, visible: (f32, f32)) -> Vec<Ma
                 }
             }
         }
-        start = start + c.len();
     }
     let (from, to) = visible;
     out.retain(|m| m.x_end + HIT_TOLERANCE >= from && m.x - HIT_TOLERANCE <= to);

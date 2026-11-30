@@ -38,6 +38,7 @@ Not the target: professional editors who need multitrack video, colour grading b
 - The screen recorder (3.1.2) is a third separate program, like the player, so that a simple recording tool stays simple; it has no editing (see [Screen recorder](business-screen-spy.md)).
 - Projects can be imported as media (3.2.0): the imported item follows its source project file and the user is warned that it may look different after a reload (REQ-371, REQ-372).
 - The public repository follows GitHub's community standards (3.1.3); conduct reports go to community@andrealorenzani.name, security reports through GitHub's private reporting (see [GitHub community standards](business-community.md)).
+- (3.3.0, Andrea 2026-11-28) Reverse bullet time is a 360-only effect (REQ-378 to REQ-382). Cross dissolve and fade colour extend the fades (REQ-383 to REQ-385). Volume and track can add tracks, mixed or as separate tracks (REQ-386, REQ-387). One installer holds the editor, the player and the screen recorder, with a choice (REQ-388, REQ-389).
 
 ## Documents
 Each document is a short business description with its requirements (REQ-NNN) and acceptance criteria. Status of each requirement: `scripts/reqs-status.sh`; text: `scripts/req.sh REQ-NNN`.
@@ -52,7 +53,8 @@ Each document is a short business description with its requirements (REQ-NNN) an
 
 ### Effects and frame
 - [Effects](business-effects.md) — the Effects list and popups, applying to a clip or the whole video, markers on the timeline.
-- [Effects and frame options](business-effects-frame.md) — fades, music effects, Clean audio, Enhance speech, easing, Volume and track, blur strength, LUT strength, Change speed, Fit and empty space, PNG picture items.
+- [Effects and frame options](business-effects-frame.md) — fades, music effects, Clean audio, Enhance speech, easing, Volume and track (3.3.0: added tracks, mixed or separate), blur strength, LUT strength, Change speed, Fit and empty space, PNG picture items.
+- [Cross dissolve and fade colour](business-transitions.md) — (3.3.0) a boundary as fade through colour or cross dissolve; Fade IN/OUT from or into a chosen colour.
 - [Frame](business-frame.md) — Change aspect (4:3, 16:9, 9:16; Fit on width or height; empty space as colour or blurred video; blurred fill fixed in 3.1.0), Scale and Move with keyframes.
 - [Whole-video and keyframe clarity](business-keyframes.md) — whole-video keyframe copies shown apart, notice for clips added later, copying keyframes between clips.
 - [Applied effects](business-applied-effects.md) — the column on the right of the preview: order of the effects of the selected clip, reorder inside each group, Change speed fixed.
@@ -69,6 +71,7 @@ Each document is a short business description with its requirements (REQ-NNN) an
 ### Picture, 360 and LUT
 - [Boxes on the picture and 360 video](business-picture.md) — visible boxes to move and resize what sits on the picture, Context Menu commands, 360 looking and camera points of view.
 - [360 video](business-360-video.md) — 360 marker in MKV and WebM, camera roll, keyboard control, speed-first 360 export, texts and subtitles anchored to the sphere, camera paths, spatial sound.
+- [Reverse bullet time](business-bullet-time.md) — (3.3.0) a 360-only effect: the picture stops on a frame, the camera turns 360 degrees, the time restarts.
 - [Apply LUT](business-lut.md) — `.cube`, `.3dl` and `.csp` LUTs on a clip or the whole video; favourites; background preparation with progress.
 - [Speed](business-speed.md) — preview of a 256-point LUT with progress, responsive interface, Faster export quicker on integrated graphics, 16 megapixel picture limit.
 
@@ -83,7 +86,7 @@ Each document is a short business description with its requirements (REQ-NNN) an
 - [Video player](business-player.md) — the separate player: one video, 360 view, subtitles, audio track menu, full screen, start screen, playlist (3.1.2: several videos from Open…, add at any time; 3.2.0: Playlist menu to move and remove, list total length, Take screenshot), "Open with" entries.
 - [Screen recorder](business-screen-spy.md) — the separate videolore-screen-spy program (3.1.2): preview, screen choice, output file, video and audio formats, start and stop recording; computer sound and the microphone mixed into one track (REQ-357); 3.2.0: noise reduction of the sound (REQ-377).
 - [Splash screen](business-splash.md) — the start screen of the editor and the player: fixed pictures, summary of the version, "Show the start screen".
-- [Installation](business-install.md) — installers per operating system, bundled ffmpeg, file association and icon, notices, first-launch steps.
+- [Installation](business-install.md) — one installer per operating system with a choice of the editor, player and screen recorder (3.3.0), bundled ffmpeg, file association and icon, notices, first-launch steps.
 - [Release verification](business-verification.md) — checks of a release on real systems; a manual checklist, not a blocker.
 
 ### Community
@@ -102,13 +105,19 @@ Eight requirements, implemented (REQ-359 to REQ-366): the GitHub community files
 ## Version 3.2.0
 Eleven requirements are implemented (REQ-367 to REQ-377), from Andrea's request for 3.2.0: the editor's timeline (ruler marks that follow the zoom, a pointer line, picture strips in the clips with a setting to turn them off; [Timeline precision](business-timeline.md)); projects imported as media with a reload warning ([Editing](business-editing.md)); the player's Playlist menu, the list total length in brackets and Take screenshot ([Video player](business-player.md)); noise reduction of the screen recorder's sound ([Screen recorder](business-screen-spy.md)). All are MINOR-defaulted; no question is open. Accepted limits: a project file over 96 MiB is refused, one import takes at most 64 projects, and the list total shows dashes until every length is known. Not yet checked by hand (not a blocker): manual checks 42 to 50 in [Release verification](business-verification.md).
 
+## Version 3.3.0
+Twelve requirements are implemented (REQ-378 to REQ-389), each with its acceptance in the document named: reverse bullet time for 360 video ([Reverse bullet time](business-bullet-time.md)); cross dissolve and fade colour ([Cross dissolve and fade colour](business-transitions.md)); added audio tracks, mixed or separate ([Effects and frame options](business-effects-frame.md)); one installer with a choice of programs, replacing the per-program installers ([Installation](business-install.md)).
+Decided by Andrea (REFINE): the camera turn of bullet time is written into the 360 export, so it stays a 360 file (Q-BT1, [Reverse bullet time](business-bullet-time.md)); the installer is a `.pkg` on macOS and a graphical installer with a choice page on Linux (Q-IN1, [Installation](business-install.md)). The two clips of a cross dissolve overlap by its length, so the timeline gets shorter (Q-XD1, [Cross dissolve and fade colour](business-transitions.md)).
+Accepted deviations (Andrea, 2026-11-30): no cross dissolve across a gap (the video has no gaps); added tracks are mixed after the main track's volume, mute, Clean audio and Normalise speech; when a file stops being 360, bullet time is switched off with a message; Reverse bullet time from the Effects list applies to the selected or playhead clip (no whole-video form). The installers are named `videolore-setup-<version>-windows-x86_64.exe`, `-macos-aarch64.pkg` and `-linux-x86_64.AppImage`.
+Known limits: the installers are not yet verified on Windows, macOS or a real desktop, and an old per-program install is not removed by the new installer. Manual checks 51 to 57 stay pending (not blockers).
+
 ## Known limitations
 The list for users is in the [README](../README.md#known-limitations). The open items are in the [roadmap](roadmap.md); the cleaned hand-off of each release is in the release notes of the [releases](../releases/) folder.
 
 ## Out of scope
 - Effects in the timeline's picture strips (source frames only, REQ-369); a project imported as media is not frozen at the time of import (REQ-371).
-- Multiple video tracks; picture-in-picture only as an overlap bound to one clip; mixing several audio tracks of one clip into one sound (one track is chosen per clip, REQ-340).
-- Colour grading other than applying a LUT file; keyframe animation other than Scale, Move and Volume; transitions other than fade through black.
+- Multiple video tracks; picture-in-picture only as an overlap bound to one clip; a clip's main audio track is one (REQ-340); added tracks are only mixed or kept separate (REQ-386), with no other mixer controls.
+- Colour grading other than applying a LUT file; keyframe animation other than Scale, Move and Volume; transitions other than fades through black or colour and cross dissolve (REQ-383).
 - Editing, saving or exporting in the video player.
 - Accounts, cloud storage, sync, collaboration, direct upload to social networks, mobile versions.
 - Custom resolutions, frame rates, bitrates and encoder options; a separate vendor pipeline for hardware export; code signing (see [roadmap](roadmap.md#not-planned)).

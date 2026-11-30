@@ -177,6 +177,18 @@ impl Camera {
         .with_roll(self.roll_cd as i64)
     }
 
+    /// The camera with a turn added (REQ-380, hundredths of a degree): yaw and pitch both
+    /// go all the way round, so the pitch of the result may be past the zenith (it is
+    /// wrapped to `(-180, 180]` degrees, which `v360` accepts). Only for rendering: such a
+    /// camera is never stored.
+    pub fn turned_around(self, yaw_cd: i32, pitch_cd: i32) -> Camera {
+        Camera {
+            yaw_cd: wrap_yaw(i64::from(self.yaw_cd) + i64::from(yaw_cd)),
+            pitch_cd: wrap_yaw(i64::from(self.pitch_cd) + i64::from(pitch_cd)),
+            ..self
+        }
+    }
+
     /// Camera `frac` (0..=1) of the way from `self` to `to`: yaw the short way round
     /// (a half turn goes the positive way), pitch and zoom directly.
     pub fn lerp(self, to: Camera, frac: f64) -> Camera {
@@ -505,6 +517,115 @@ fn remove_in(v: &mut Vec<Pov>, t: Micros) -> bool {
     }
 }
 
+/// One `sendcmd` line: the values of `cam` that differ from `prev`, from half a frame
+/// before the frame at `t` to half a frame after it.
+fn write_command(
+    out: &mut String,
+    target: &str,
+    (prev, cam): (Camera, Camera),
+    (t, half): (Micros, i64),
+    (w, h): (u32, u32),
+) {
+    let _ = write!(
+        out,
+        "{}-{}",
+        Micros((t.0 - half).max(0)).ff(),
+        Micros(t.0 + half).ff()
+    );
+    let mut sep = " ";
+    if cam.yaw_cd != prev.yaw_cd {
+        let _ = write!(out, "{sep}{target} yaw {:.2}", cam.yaw_deg());
+        sep = ", ";
+    }
+    if cam.pitch_cd != prev.pitch_cd {
+        let _ = write!(out, "{sep}{target} pitch {:.2}", cam.pitch_deg());
+        sep = ", ";
+    }
+    if cam.fov_cd != prev.fov_cd {
+        let _ = write!(
+            out,
+            "{sep}{target} d_fov {:.4}",
+            diagonal_fov_deg(cam.fov_deg(), w, h)
+        );
+        sep = ", ";
+    }
+    if cam.roll_cd != prev.roll_cd {
+        let _ = write!(out, "{sep}{target} roll {:.2}", cam.roll_deg());
+    }
+    out.push_str(";\n");
+}
+
+/// Most camera updates a second while the camera turns around a held frame (REQ-380).
+pub const TURN_UPDATES_PER_SECOND: u32 = 60;
+
+/// How the commands of a render with a camera turn are written.
+#[derive(Debug, Clone, Copy)]
+pub struct TurnClock {
+    pub fps: Fps,
+    /// Length of the render.
+    pub len: Micros,
+    /// The stretch of the render in which the camera turns: every frame is updated there
+    /// (up to [`TURN_UPDATES_PER_SECOND`]).
+    pub turn: (Micros, Micros),
+    /// Most updates a second elsewhere (0: every frame).
+    pub max_per_second: u32,
+    /// Added to every command time (the render's clock does not start at 0).
+    pub offset: Micros,
+}
+
+/// The `sendcmd` file of a render whose camera `cam_at(t)` includes a turn (`t` counted from
+/// the start of the render; the filter starts with `cam_at(0)`). The first frame of the turn
+/// and the first frame after it are always written.
+pub fn command_lines_turn(
+    target: &str,
+    cam_at: impl Fn(Micros) -> Camera,
+    clock: &TurnClock,
+    size: (u32, u32),
+) -> String {
+    let fps = clock.fps;
+    let mut out = String::new();
+    let frames = fps.frame_index(clock.len).clamp(1, MAX_COMMAND_LINES);
+    let every = |max: u32| {
+        if max == 0 {
+            1
+        } else {
+            ((fps.as_f64() / f64::from(max)).ceil() as i64).max(1)
+        }
+    };
+    let (slow, fast) = (every(clock.max_per_second), every(TURN_UPDATES_PER_SECOND));
+    let half = fps.frame_duration().0 / 2;
+    let inside = |t: Micros| t >= clock.turn.0 && t < clock.turn.1;
+    let mut prev = cam_at(Micros::ZERO);
+    let mut was_inside = inside(Micros::ZERO);
+    for k in 1..frames {
+        let t = fps.frame_time(k);
+        let now_inside = inside(t);
+        let step = if now_inside { fast } else { slow };
+        let edge = now_inside != was_inside;
+        was_inside = now_inside;
+        if !edge && k % step != 0 {
+            continue;
+        }
+        let cam = cam_at(t);
+        if cam != prev {
+            let at = (t + clock.offset, half);
+            write_command(&mut out, target, (prev, cam), at, size);
+            prev = cam;
+        }
+    }
+    out
+}
+
+/// The `v360` filter named `v360@<id>` that turns a whole sphere (equirectangular in and
+/// out, `w` x `h`) by the yaw and pitch of `cam` (REQ-382).
+pub fn sphere_filter(id: &str, cam: Camera, w: u32, h: u32) -> String {
+    format!(
+        "v360@{id}=input=e:output=e:reset_rot=1:w={w}:h={h}:yaw={:.2}:pitch={:.2}:interp=linear",
+        cam.yaw_deg(),
+        cam.pitch_deg()
+    )
+}
+
 /// Unit vectors (right, up, forward) of a view looking at `yaw`, `pitch` (degrees; positive
 /// yaw looks right, positive pitch up), in a frame where x is right, y up, z front.
 fn basis(yaw: f64, pitch: f64) -> ([f64; 3], [f64; 3], [f64; 3]) {
@@ -680,34 +801,8 @@ pub fn command_lines_speed(
         let src_t = Micros((i128::from(fps.frame_time(k).0) * speed / 1000) as i64);
         let cam = at(path, src_in + src_t).unwrap_or_default();
         if cam != prev {
-            let t = fps.frame_time(k).0;
-            let _ = write!(
-                out,
-                "{}-{}",
-                Micros((t - half).max(0)).ff(),
-                Micros(t + half).ff()
-            );
-            let mut sep = " ";
-            if cam.yaw_cd != prev.yaw_cd {
-                let _ = write!(out, "{sep}{target} yaw {:.2}", cam.yaw_deg());
-                sep = ", ";
-            }
-            if cam.pitch_cd != prev.pitch_cd {
-                let _ = write!(out, "{sep}{target} pitch {:.2}", cam.pitch_deg());
-                sep = ", ";
-            }
-            if cam.fov_cd != prev.fov_cd {
-                let _ = write!(
-                    out,
-                    "{sep}{target} d_fov {:.4}",
-                    diagonal_fov_deg(cam.fov_deg(), w, h)
-                );
-                sep = ", ";
-            }
-            if cam.roll_cd != prev.roll_cd {
-                let _ = write!(out, "{sep}{target} roll {:.2}", cam.roll_deg());
-            }
-            out.push_str(";\n");
+            let t = fps.frame_time(k);
+            write_command(&mut out, target, (prev, cam), (t, half), (w, h));
             prev = cam;
         }
         k += step;
@@ -718,6 +813,68 @@ pub fn command_lines_speed(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // covers: REQ-380, REQ-382
+    #[test]
+    fn a_turn_adds_to_the_view_and_wraps() {
+        let base = Camera::new(17_000, 3_000, 9000);
+        let side = base.turned_around(9_000, 0);
+        assert_eq!((side.yaw_cd, side.pitch_cd), (-10_000, 3_000));
+        let over = base.turned_around(0, 9_000);
+        assert_eq!(
+            (over.yaw_cd, over.pitch_cd),
+            (17_000, 12_000),
+            "over the top"
+        );
+        assert_eq!(base.turned_around(0, 18_000).pitch_cd, -15_000);
+        assert_eq!(base.turned_around(36_000, 36_000), base);
+        let f = sphere_filter("bt0", over, 640, 320);
+        assert!(
+            f.starts_with("v360@bt0=input=e:output=e:reset_rot=1:w=640:h=320:"),
+            "{f}"
+        );
+        assert!(f.contains("pitch=120.00"), "{f}");
+    }
+
+    // covers: REQ-380
+    #[test]
+    fn turn_commands_update_every_frame_of_the_turn_and_both_edges() {
+        let fps = Fps { num: 30, den: 1 };
+        let s = |v: f64| Micros::from_secs_f64(v);
+        let turn = (s(1.0), s(2.0));
+        let cam = |t: Micros| {
+            if t > turn.0 && t < turn.1 {
+                Camera::FRONT.turned_around(((t - turn.0).0 / 100) as i32, 0)
+            } else {
+                Camera::FRONT
+            }
+        };
+        let clock = TurnClock {
+            fps,
+            len: s(3.0),
+            turn,
+            max_per_second: 10,
+            offset: s(0.5),
+        };
+        let text = command_lines_turn("v360@c0", cam, &clock, (640, 360));
+        assert_eq!(
+            text.lines().count(),
+            30,
+            "29 turned frames and the one back"
+        );
+        assert!(
+            text.lines().next().unwrap().starts_with("1.516"),
+            "offset: {text}"
+        );
+        assert!(text.lines().last().unwrap().contains("yaw 0.00"));
+        // a very fast frame rate is capped during the turn
+        let clock = TurnClock {
+            fps: Fps { num: 120, den: 1 },
+            ..clock
+        };
+        let capped = command_lines_turn("v360@c0", cam, &clock, (640, 360));
+        assert!(capped.lines().count() <= 62, "{}", capped.lines().count());
+    }
 
     // covers: REQ-112
     #[test]

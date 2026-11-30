@@ -56,6 +56,7 @@ fn s(n: i64) -> Micros {
 
 pub(crate) fn spec(video: bool, audio: bool) -> GraphSpec {
     GraphSpec {
+        separate: false,
         video,
         audio,
         pix_fmt: "yuv420p",
@@ -1444,6 +1445,7 @@ fn graph_of(p: &Project) -> (Graph, Geometry, bool) {
     else {
         return (
             Graph {
+                separate: Vec::new(),
                 inputs: vec![],
                 graph: String::new(),
                 command_files: vec![],

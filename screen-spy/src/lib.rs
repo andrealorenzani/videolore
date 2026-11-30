@@ -67,11 +67,12 @@ fn find_ffmpeg() -> Option<PathBuf> {
     let exe_dir = std::env::current_exe()
         .ok()
         .and_then(|p| p.parent().map(std::path::Path::to_path_buf));
+    let shared = ffmpeg::shared_dir(std::env::consts::OS, |k| std::env::var_os(k));
     ffmpeg::locate(
         "ffmpeg",
         None,
         std::env::var_os("VIDEOLORE_FFMPEG").as_deref(),
-        exe_dir.as_deref(),
+        (exe_dir.as_deref(), shared.as_deref()),
         std::env::var_os("PATH").as_deref(),
     )
     .map(|(p, _)| p)

@@ -64,7 +64,7 @@ pub const EFFECT_TOOLTIP: &str =
     "Drag onto a clip to apply it to that clip; double-click to apply it to the whole video";
 
 /// The rows of the Effects section: the effect and its name (nothing else is shown).
-pub fn rows() -> [(EffectKind, &'static str); 9] {
+pub fn rows() -> [(EffectKind, &'static str); 10] {
     EffectKind::ALL.map(|e| (e, e.name()))
 }
 
@@ -81,6 +81,7 @@ pub fn effect_icon(effect: EffectKind) -> &'static str {
         EffectKind::Move => i::ARROWS_OUT_CARDINAL,
         EffectKind::ApplyLut => i::PALETTE,
         EffectKind::ChangeSpeed => i::SLIDERS,
+        EffectKind::BulletTime => i::ARROWS_CLOCKWISE,
     }
 }
 
@@ -116,6 +117,10 @@ fn row_is_open(app: &AppState, effect: EffectKind) -> bool {
             matches!(app.popups.instance, Some(Instance::Lut(_)))
                 && app.popups.is_open(crate::app::Popup::Instance)
         }
+        EffectKind::BulletTime => {
+            matches!(app.popups.instance, Some(Instance::Bullet(_)))
+                && app.popups.is_open(crate::app::Popup::Instance)
+        }
         e => app.popups.is_open(e.popup()),
     }
 }
@@ -125,8 +130,14 @@ pub fn effects_panel(ui: &mut Ui, app: &AppState, cmds: &mut Vec<Command>) {
     new_object_row(ui, app, cmds);
     for (effect, name) in rows() {
         let popup = effect.popup();
+        // an effect of one 360 clip is greyed out, with the reason, when the clip it would
+        // go to cannot have it (REQ-378)
+        let blocked = (effect == EffectKind::BulletTime)
+            .then(|| app.bullet_target(Target::Selected).err())
+            .flatten();
         let r = ui
-            .add(
+            .add_enabled(
+                blocked.is_none(),
                 Button::selectable(
                     row_is_open(app, effect),
                     super::icons::label(effect_icon(effect), name),
@@ -134,6 +145,7 @@ pub fn effects_panel(ui: &mut Ui, app: &AppState, cmds: &mut Vec<Command>) {
                 .min_size(egui::vec2(w, 0.0))
                 .sense(egui::Sense::click_and_drag()),
             )
+            .on_disabled_hover_text(blocked.unwrap_or_default())
             .on_hover_text(if effect == EffectKind::ChangeAspect {
                 ASPECT_TOOLTIP
             } else {
@@ -158,6 +170,11 @@ pub fn effects_panel(ui: &mut Ui, app: &AppState, cmds: &mut Vec<Command>) {
             cmds.push(Command::ApplyEffect {
                 effect,
                 target: Target::WholeVideo,
+            });
+        } else if r.clicked() && effect == EffectKind::BulletTime {
+            cmds.push(Command::ApplyEffect {
+                effect,
+                target: Target::Selected,
             });
         } else if r.clicked() {
             cmds.push(if effect.is_frame() {
@@ -283,6 +300,7 @@ pub fn fades_body(ui: &mut Ui, app: &AppState, cmds: &mut Vec<Command>) {
             cmds,
         );
     });
+    super::clip_popups::video_colour(ui, app, cmds);
     ui.separator();
     ui.strong(count(fade_count(app), "fade", "fades"));
     if !tl.has_any_fade() {
@@ -720,6 +738,7 @@ pub fn clip_volume_body(
         ui.add(egui::Label::new(format!("Clip: {name}")).truncate());
     }
     audio_track_choice(ui, app, clip, cmds);
+    super::clip_popups::added_tracks(ui, app, clip, cmds);
     ui.weak("The video's volume (Volume, whole video) multiplies this level.");
     let tl = &app.project.timeline;
     let keys = tl.volume_keys(clip);
@@ -1021,6 +1040,7 @@ pub fn edge_fade_body(ui: &mut Ui, app: &AppState, edge: Edge, cmds: &mut Vec<Co
     ui.weak(
         "It stays at the edge of the video whatever is edited. Picture and sound fade together.",
     );
+    super::clip_popups::edge_colour(ui, app, edge == Edge::Start, cmds);
     button(
         ui,
         app,

@@ -69,6 +69,11 @@ pub enum RenderError {
     #[error("This ffmpeg cannot make the chosen format")]
     NoEncoder,
     #[error(
+        "The {0} format cannot hold separate audio tracks. Choose MP4, MOV, MKV or WebM, \
+         or mix the tracks."
+    )]
+    SeparateTracks(String),
+    #[error(
         "A 360 video needs every clip to be a 360° video. Choose the flat camera view instead."
     )]
     MixedSphere,

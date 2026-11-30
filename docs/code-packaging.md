@@ -2,46 +2,51 @@
 
 ## Release assets
 
-Every release gets thirteen files: the five below for the editor, the same four installers for videolore player
-(`videolore-player-<ver>-...`, since 1.6.0, [code-player.md](code-player.md)) and for videolore screen spy
-(`videolore-screen-spy-<ver>-...`, since 3.1.2). Names are checked by a test against
-`scripts/package.sh` and the workflow. The editor's files:
+Since 3.3.0 (REQ-388, REQ-389) a release has sixteen files: one installer of the three programs per system, each program on
+its own, and the third-party sources. `packaging::release_assets` lists them; a test checks the names against
+`scripts/package.sh` and the workflow. `<name>` is `videolore`, `videolore-player` or `videolore-screen-spy`.
 
-| File | Made by |
+| File | Made by (`scripts/package.sh <target> ...`) |
 |---|---|
-| `videolore-<ver>-windows-x86_64-setup.exe` | cargo-packager 0.11.8, NSIS, per-user install (no admin), Start-menu entry, uninstall from Apps settings, `.vlproj` association, licence page = notices |
-| `videolore-<ver>-macos-aarch64.dmg` | cargo-packager (`.app` with `.vlproj` document type), ad-hoc `codesign --force --deep -s -`, then `hdiutil` (drag to Applications) |
-| `videolore-<ver>-linux-x86_64.AppImage` | Hand-built AppDir + appimagetool 1.9.1 with the pinned static type2 runtime (needs `fusermount3`, not libfuse2) |
-| `videolore-<ver>-linux-x86_64.tar.gz` | `tar`: folder with `videolore` (0755), `ffmpeg`, `ffprobe`, `fonts/`, `notices/`, `videolore.png`, `README.txt`, marker `.videolore-bundle` |
-| `videolore-<ver>-third-party-source.tar.xz` | FFmpeg sources of the bundled builds, the build scripts at the pinned commits, font reference and licence, README |
+| `videolore-setup-<ver>-windows-x86_64.exe` | `setup`: NSIS 3.09 (`packaging/windows-installer.nsi`), per user in `%LOCALAPPDATA%\Programs\videolore`, component page (all selected), Start-menu entries, `.vlproj` association, "Open with" entries of the player, uninstall from Apps settings |
+| `videolore-setup-<ver>-macos-aarch64.pkg` | `setup`: `pkgbuild` per app and for ffmpeg, `productbuild` with `packaging/macos/distribution.xml` (one choice per program); system install, administrator password |
+| `videolore-setup-<ver>-linux-x86_64.AppImage` | `setup`: the installer of `installer/` with `payload/` and its `manifest.sha256` |
+| `<name>-<ver>-windows-x86_64.zip` | the program's folder with its own ffmpeg and DLLs |
+| `<name>-<ver>-macos-aarch64.zip` | the `.app` made by cargo-packager 0.11.8 (ffmpeg inside), ad-hoc `codesign`, `ditto` |
+| `<name>-<ver>-linux-x86_64.AppImage` | hand-built AppDir + appimagetool 1.9.1 with the pinned static type2 runtime (needs `fusermount3`, not libfuse2) |
+| `<name>-<ver>-linux-x86_64.tar.gz` | folder with the program (0755), `ffmpeg`, `ffprobe`, notices, icon, launcher, desktop entry, `README.txt` (the editor's has the marker `.videolore-bundle`) |
+| `videolore-<ver>-third-party-source.tar.xz` | `sources`: FFmpeg sources of the bundled builds, the build scripts at the pinned commits, font reference and licence, README |
 
-The installers are not code-signed (Gatekeeper / SmartScreen show a warning the first time).
+Nothing is code-signed (Gatekeeper / SmartScreen show a warning the first time).
 
-### cargo-packager configuration (Windows and macOS)
+### Order of the packaging
+The programs come first: each also stages `dist/payload-<target>/` (Linux and Windows: `<name>/` with executable, notices,
+fonts, icon; macOS: `<display name>.app` without ffmpeg). `setup` then adds `payload/ffmpeg` and builds the installer.
+On Windows `package.sh` writes one NSIS include to copy and one to delete the files of each payload folder, so that
+uninstalling removes exactly what was installed (no recursive removal).
 
-`scripts/package.sh` writes `dist/stage-<target>/Packager.toml` and runs
-`cargo packager --release --config` on it. Rules for that file (cargo-packager 0.11.8 rejects
-unknown keys and wrong enum spellings):
+### The installers' ffmpeg
+Lookup order (`ffmpeg::locate`): setting, `VIDEOLORE_FFMPEG`, the program's own folder (and the macOS `Resources`), the
+shared folder of the installer (`ffmpeg::shared_dir`: `%LOCALAPPDATA%\Programs\videolore\ffmpeg`,
+`~/.local/share/videolore/ffmpeg`, `/Library/Application Support/videolore/ffmpeg`), `PATH`.
 
-- Every path is absolute: cargo-packager reads relative paths from the folder of the
-  configuration file, not from the repository. Under Git Bash on Windows the paths are written
-  as `D:/...` (`cygpath -m`).
-- `name = "videolore"` must be present; without it cargo-packager stops with "Not a directory".
-- Enum values are camelCase: `role = "editor"`, `installMode = "currentUser"` (the NSIS key is
-  `installMode`; `install-mode` is not accepted).
+### The Linux installer (`installer/`, crate `videolore-setup`)
+`videolore-setup [--payload DIR] [--target DIR] [--install all|editor,player,screen-spy | --uninstall]`; without an action
+a window (choose, progress, done; Uninstall when something is installed). It checks every file against the manifest
+before the first copy, accepts relative plain paths only, never overwrites a folder that is not empty and lacks its
+marker `.videolore-setup`, records what it wrote in `videolore/install.json` and removes only that. The marker differs
+from `.videolore-bundle` so that the installed editor does not rewrite the menu entry at start-up.
 
-`scripts/package.sh windows-x86_64 --config-only` (or `macos-aarch64`) only writes the
-configuration, with no ffmpeg and no build. A unit test
-(`packager_config_is_valid_for_cargo_packager` in `src/packaging.rs`) generates both and checks keys, enum values and
-paths. To check a configuration with the real tool on Linux, stage stub files in
-`dist/stage-<target>/bin` and `res/` and run `cargo packager --config <file> -f app`
-(it also builds on Linux; `-f nsis` needs `makensis`). There is no `.deb` package.
+### cargo-packager configuration (macOS)
 
-`scripts/package.sh linux-x86_64 [player] --stub` (2.0.2, QG-10) builds the AppImage from stub
-programs (empty shell scripts for the executable, `ffmpeg` and `ffprobe`) with the pinned
-appimagetool and its runtime, in `dist/stub/`; it skips the ffmpeg download, the smoke test,
-the glibc check and the tar.gz. The CI job `package-config` runs it, with `--config-only` for
-Windows and macOS, on every push and pull request, and checks the files of the AppDir.
+`scripts/package.sh macos-aarch64 [product]` writes `dist/stage-.../Packager.toml` and runs
+`cargo packager --release --config` on it. Rules (cargo-packager 0.11.8 rejects unknown keys and wrong enum spellings):
+every path is absolute; `name` must be present; enum values are camelCase (`role = "editor"`).
+
+`--config-only` (`macos-aarch64 <product>|setup`, `windows-x86_64 setup`) writes only the configuration files; a unit test
+(`packager_config_is_valid_for_cargo_packager`) checks them. `linux-x86_64 <product>|setup --stub` builds the AppImages
+from stub programs with the pinned appimagetool in `dist/stub/`. The CI job `package-config` runs both on every push and
+pull request.
 
 ## Bundled ffmpeg
 
@@ -67,7 +72,7 @@ Windows and macOS, on every push and pull request, and checks the files of the A
 
 ### videolore screen spy (3.1.2)
 `scripts/package.sh <target> screen-spy`: identifier `io.github.andrealorenzani.videolore-screen-spy`, no file association, the
-default NSIS template, no subtitle fonts, `packaging/linux/screen-spy.desktop` in the AppImage, the macOS minimum 11.0 like the
+no subtitle fonts, `packaging/linux/screen-spy.desktop` in the AppImage, the macOS minimum 11.0 like the
 others (older Macs open it and read why they cannot record) with `packaging/macos/screen-spy-info.plist` (microphone and
 system-audio usage texts, `info-plist-path`), notices `third-party-screen-spy.txt` and `rust-crates-screen-spy.txt`. The smoke
 test also requires the system's capture devices (`x11grab` and `pulse`, `gdigrab`, `avfoundation`) and `aac`, `pcm_s16le`.
@@ -75,9 +80,9 @@ test also requires the system's capture devices (`x11grab` and `pulse`, `gdigrab
 ## Notices
 
 - `packaging/notices/third-party.txt`: components, licences, sources, written offer, H.264/HEVC
-  patent note (shown in the About screen and the Windows installer).
+  patent note (shown in the About screen; the Windows installer shows those of the three programs).
 - `packaging/notices/third-party-player.txt`, `third-party-screen-spy.txt`: the same for the other two programs.
-- `packaging/notices/rust-crates*.txt` (three): generated by `scripts/notices.sh` (cargo-about with
+- `packaging/notices/rust-crates*.txt` (four, one per program and the Linux installer): generated by `scripts/notices.sh` (cargo-about with
   `about.toml` / `about.hbs`); regenerate after any dependency change, CI checks it.
 - `deny.toml`: licence allow-list, advisories, sources (cargo-deny).
 - `assets/fonts/`: Noto Sans Bold 2.015 with `OFL.txt` and `SOURCE.txt` (URL and SHA-256).
@@ -104,7 +109,7 @@ test also requires the system's capture devices (`x11grab` and `pulse`, `gdigrab
 - CI and packaging checks of 2.0.4: `installer-config.yml` (also on pull requests that touch the
   packaging; the executables and installers wait for it), `advisories.yml` (weekly `cargo deny
   check advisories`), the named `cpu_message` test step, `packaging/tools.lock` `[nsis]` (the
-  Windows installer checks the NSIS zip's SHA-256 first) and the Windows licence file written
+  Windows installer checks the NSIS zip's SHA-256 first, `7z` extracts it and its `makensis` is used) and the Windows licence file written
   with a UTF-8 byte-order mark.
 
 ## Manual checklist per OS (before publishing a release)
@@ -112,8 +117,9 @@ test also requires the system's capture devices (`x11grab` and `pulse`, `gdigrab
 Things CI cannot check. For each of Windows 11, macOS (Apple Silicon), Ubuntu LTS and Fedora:
 
 1. Download the installer from the release page; install it by double-click (Windows wizard
-   without admin rights; drag to Applications on macOS; on Linux mark the AppImage executable,
-   or extract the tar.gz).
+   without admin rights; macOS package: right-click, Open, administrator password; on Linux mark
+   the AppImage executable). Choose only one program once and check that only it appears; also
+   try one program's own download.
 2. First launch: confirm the SmartScreen ("More info → Run anyway") or Gatekeeper ("Open
    Anyway" in Privacy & Security) step works as the README describes; the window opens in about
    a second and "checking ffmpeg…" disappears without an ffmpeg installed on the machine.
@@ -127,8 +133,8 @@ Things CI cannot check. For each of Windows 11, macOS (Apple Silicon), Ubuntu LT
    unsaved-changes question when needed.
 6. The menu entry / Start-menu entry has the icon (Linux: after the first start).
 7. Close the window and quit with Cmd/Ctrl+Q with unsaved changes: the question appears.
-8. Uninstall (Windows Apps settings; delete the app on macOS; "Remove from application menu" and
-   delete the file on Linux): the projects are still there.
+8. Uninstall (Windows Apps settings; delete the apps on macOS; run the Linux installer again and
+   choose Uninstall): the projects and recordings are still there.
 
 ## Known limitations
 

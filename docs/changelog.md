@@ -2,6 +2,31 @@
 
 Changes since the last release, newest first. Each entry: version and date-time. On release the entries become `releases/<version> - <name>/RELEASE_NOTES.md` and this file is cleaned.
 
+## 3.3.0 — 2026-11-29 21:50 +0000
+### Added
+- Reverse bullet time on 360 videos: one per clip, written into the 360 export; it lengthens the clip.
+- Added audio tracks with **Mix** or **Separate**; separate tracks add entries to the player's Audio menu.
+- Cross dissolve transition between two clips, and a fade colour for the fades.
+- One installer for the editor, the player and the screen spy: `videolore-setup-<version>-windows-x86_64.exe`, `videolore-setup-<version>-macos-aarch64.pkg` and `videolore-setup-<version>-linux-x86_64.AppImage`; per-program downloads are zips for Windows and macOS, and an AppImage and a tar.gz for Linux.
+- Code of REQ-378 to REQ-389: reverse bullet time, cross dissolve, fade colour, added tracks and the one installer, each with a test (feature coverage 367/367, line coverage 95.0%).
+- Business definition of the reverse bullet time effect, one per clip, written into the 360 export (REQ-378 to REQ-382, planned); see `docs/business-bullet-time.md`.
+- Business definition of the cross dissolve transition (REQ-383, REQ-384) and the fade colour (REQ-385); see `docs/business-transitions.md`.
+- Business definition of the Mix and Separate track actions (REQ-386) and of exporting separate audio streams (REQ-387); see `docs/business-effects-frame.md`.
+- Business definition of one installer for the editor, the player and the screen spy, with a macOS .pkg component page, a Linux graphical installer with a choice page and a Windows wizard component page (REQ-388, REQ-389); see `docs/business-install.md`.
+### Changed
+- REQ-340 amended in `docs/business-effects-frame.md`.
+- The per-program installer links are planned to disappear with this version (replaced by the single installer).
+- Manual checks 51 to 57 added to `docs/business-verification.md`, to run after the build.
+- Architecture of the bullet time, transitions and installer (decisions ADR-285 to ADR-298, planned): new `docs/architecture-bullet-time.md`, `docs/architecture-transitions.md` and `docs/architecture-installer.md`; `docs/architecture-decisions.md`, `docs/architecture-effects.md` (added tracks, project format 17) and `docs/architecture-packaging.md` updated.
+- Architecture of the components: `src/bullet.rs`, the `installer/` folder and a shared ffmpeg folder listed in `docs/architecture-components.md`; `docs/architecture.md` updated.
+- Per-program Windows and macOS downloads become zips and the macOS .pkg installs to /Applications with the administrator prompt (business change, see `docs/business-install.md`).
+- Project format 17 is refused by programs 3.2.x and older; this goes in the release notes.
+- Bullet time is one per clip and lengthens it; a cross dissolve shortens the timeline.
+- Separate tracks add entries to the player's Audio menu.
+- The per-program installer links of earlier versions disappear, replaced by the one installer and the per-program downloads.
+### Workflow
+- The clone-workflow templates were reviewed (unchanged); `docs/workflow.md` updated for the installer.
+
 ## 3.2.0 — 2026-11-28 15:22 +0000
 ### Added
 - Business definition of the timeline ruler marks by zoom, the vertical pointer line, the picture strip on clips and the setting to disable it (REQ-367 to REQ-370); see `docs/business-timeline.md`.

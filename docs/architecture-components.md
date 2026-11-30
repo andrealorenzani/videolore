@@ -72,6 +72,11 @@ Part of [Architecture](architecture.md). The module graph, threads, channels and
 - The cycle check (seven tests) runs in about 1.7 s (estimate 1 to 3 s in debug; measured in CI).
 - Platform-specific code (Unix permission bits, Linux and macOS non-blocking open, Windows lock behaviour) moved with its bodies; no new platform code. `#![deny(unsafe_code)]` stays ([security](architecture-security.md#unsafe-code)).
 
+## Modules planned for 3.3.0
+- `src/bullet.rs` (new, pure): the time map and camera turn of reverse bullet time; used by `timeline`, `camera` and `render`. [bullet time](architecture-bullet-time.md).
+- `installer/` (new workspace member, GUI, Linux only; Windows and macOS installers are packaging files): the unique installer's pages, copy, install record and uninstall. [installer](architecture-installer.md).
+- `ffmpeg::bundled_dirs` gains the shared ffmpeg folder. `timeline`, `render`, `export::choice` and `project` (format 17) gain the new clip fields. [effects](architecture-effects.md#planned-for-330).
+
 ## Modules built in 3.2.0
 - `src/strips.rs` (new): picture strips of the timeline (planner, memory cache, background job). Above render and export, not pure.
 - `src/nested.rs` (new): project as media (load of the source, reference walk, key, intermediate render through `export`). Above export and project.

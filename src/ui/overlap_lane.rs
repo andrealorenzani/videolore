@@ -53,8 +53,7 @@ pub struct Bar {
 pub fn bars(app: &AppState) -> Vec<Bar> {
     let tl = &app.project.timeline;
     let mut out = Vec::new();
-    let mut at = Micros::ZERO;
-    for c in &tl.clips {
+    for (_, c, at, _) in tl.spans() {
         for o in tl.overlaps_of(c.id) {
             out.push(Bar {
                 id: o.id,
@@ -67,7 +66,6 @@ pub fn bars(app: &AppState) -> Vec<Bar> {
                 row: 0,
             });
         }
-        at = at + c.len();
     }
     let rows = sub_rows(&out.iter().map(|b| (b.start, b.end)).collect::<Vec<_>>());
     for (b, r) in out.iter_mut().zip(rows) {

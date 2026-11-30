@@ -102,7 +102,7 @@ Project skills go in `.claude/skills/<name>/SKILL.md`.
 | `clone-workflow` | `/clone-workflow <dir>`: copies the workflow into another project |
 
 ## CI
-`.github/workflows/build.yml`: on push to `main`, PRs and `v*` tags. Job `check` (latest stable Rust) runs fmt, clippy (default, no and all features), tests, version consistency, coverage ≥ 85%, feature coverage, release guard; job `msrv` builds all targets with the `rust-version` read from `Cargo.toml` (the tests run in `check`); job `build` runs only if both pass and makes release executables of the three programs (editor, player, screen recorder) for Linux x86_64, macOS arm64, Windows x86_64 and uploads them as artifacts; on a `v*` tag job `package` builds the installers and creates the GitHub release with them and with `releases/<version> - <name>/RELEASE_NOTES.md` as notes. Owned by the Principal Engineer.
+`.github/workflows/build.yml`: on push to `main`, PRs and `v*` tags. Job `check` (latest stable Rust) runs fmt, clippy (default, no and all features), tests, version consistency, coverage ≥ 85%, feature coverage, release guard; job `msrv` builds all targets with the `rust-version` read from `Cargo.toml` (the tests run in `check`); job `build` runs only if both pass and makes release executables of the three programs (editor, player, screen recorder) for Linux x86_64, macOS arm64, Windows x86_64 and uploads them as artifacts; on a `v*` tag job `package` builds the one installer of the three programs and the per-program downloads (installing and removing it silently where possible) and creates the GitHub release with them and with `releases/<version> - <name>/RELEASE_NOTES.md` as notes. Owned by the Principal Engineer.
 
 ## Scripts
 | Script | Purpose |
@@ -175,3 +175,4 @@ Never cloned: sources, `Cargo.*`, `README.md`, release snapshots, sub-documents,
 - 2026-11-26 — cloning moved into the `clone-workflow` skill (manifest, generic templates, placeholders, `clone.sh`, `check.sh`), replacing the command; `/change-workflow` keeps it complete (rule 6b).
 - 2026-11-26 — v3.1.2: CI, the version, coverage, feature coverage and code lookup scripts cover the screen recorder (`screen-spy/`); clone templates reviewed, unchanged because these changes are specific to this project.
 - 2026-11-26 — v3.1.3: the clone skill manifest skips the community templates (issue forms and pull request template, specific to this project); the community files are project files, not workflow files.
+- 2026-11-30 — v3.3.0: CI builds and checks the one installer; the version, coverage and feature coverage scripts cover the Linux installer (`installer/`); clone templates reviewed, unchanged because these changes are specific to this project.

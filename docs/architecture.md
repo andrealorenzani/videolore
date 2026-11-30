@@ -5,7 +5,7 @@ Index of the architecture. Each topic is in its own document; read only the one 
 ## Overview
 `videolore` is a desktop video editor with a native window (Linux, macOS, Windows). It does not decode or encode video itself: it drives `ffmpeg` and `ffprobe`, which are **bundled with the installers** and run as separate programs. The edit (clips, cuts, fades, music, effects, Scale and Move, LUTs, texts, subtitles, pictures and overlays) is kept in memory, previewed, and exported with a single `ffmpeg` run. The preview and the export come from the same graph builder, so what is seen is what is exported. The separate player (`videolore-player`) uses the same preview engine for one video, with no editing and no export.
 
-Last release: 2.3.0. Versions 3.0.0 to 3.2.0 are in the [changelog](changelog.md), not released yet. 3.2.0 (built, see [timeline](architecture-timeline.md) and [decisions](architecture-decisions.md#built-in-320-adr-276-to-284)): ruler marks, pointer line, picture strips, project as media (format 16), player playlist menu and screenshot, recorder noise filter. The 3.1.0 items (planned: audio tracks per clip, Enlarge word from its base, "As subtitle track", blurred fill fix, Overlap media row, player audio menu; see the sections marked 3.1.0 planned and [decisions](architecture-decisions.md#planned-for-310-adr-244-to-254)). 3.1.2 (built): a third program, the screen recorder `videolore-screen-spy` (its own installers), and the player's several videos from File > Open… and Add to playlist (see [screen recorder](architecture-screen-spy.md) and [decisions](architecture-decisions.md#built-in-312-adr-255-to-270)).
+Last release: 2.3.0. Versions 3.0.0 to 3.2.0 are in the [changelog](changelog.md), not released yet. 3.3.0 is planned (reverse bullet time, cross dissolve and fade colour, added audio tracks, the unique installer; ADR-285 to 298, [bullet time](architecture-bullet-time.md), [transitions](architecture-transitions.md), [installer](architecture-installer.md)). 3.2.0 (built, see [timeline](architecture-timeline.md) and [decisions](architecture-decisions.md#built-in-320-adr-276-to-284)): ruler marks, pointer line, picture strips, project as media (format 16), player playlist menu and screenshot, recorder noise filter. The 3.1.0 items (planned: audio tracks per clip, Enlarge word from its base, "As subtitle track", blurred fill fix, Overlap media row, player audio menu; see the sections marked 3.1.0 planned and [decisions](architecture-decisions.md#planned-for-310-adr-244-to-254)). 3.1.2 (built): a third program, the screen recorder `videolore-screen-spy` (its own installers), and the player's several videos from File > Open… and Add to playlist (see [screen recorder](architecture-screen-spy.md) and [decisions](architecture-decisions.md#built-in-312-adr-255-to-270)).
 
 ## Sub-documents
 | Topic | Document |
@@ -24,11 +24,14 @@ Last release: 2.3.0. Versions 3.0.0 to 3.2.0 are in the [changelog](changelog.md
 | Videolore player | [player](architecture-player.md) |
 | Screen recorder (3.1.2; noise filter added in 3.2.0) | [screen recorder](architecture-screen-spy.md) |
 | Timeline ruler, pointer line, picture strips, project as media (3.2.0, built) | [timeline](architecture-timeline.md) |
+| Reverse bullet time, 360 only (3.3.0, planned) | [bullet time](architecture-bullet-time.md) |
+| Cross dissolve and fade colour (3.3.0, planned) | [transitions](architecture-transitions.md) |
 | Project files and settings | [projects](architecture-projects.md) |
 | Security | [security](architecture-security.md) |
 | Non-functional targets, limits and measurements | [NFR](architecture-nfr.md) |
 | Build, CI, tests and verification | [build](architecture-build.md) |
 | Installers and release pipeline | [packaging](architecture-packaging.md) |
+| The unique installer with a choice of programs (3.3.0, planned) | [installer](architecture-installer.md) |
 | Dependencies and tools | [dependencies](architecture-dependencies.md) |
 | Open risks and open decisions | [risks](architecture-risks.md) |
 | Module architecture (dependencies, threads, flows, mermaid diagrams) | [code-architecture](code-architecture.md) |

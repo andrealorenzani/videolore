@@ -278,6 +278,8 @@ impl Popup {
 /// One fade or one subtitle line on the timeline (what a marker stands for).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Instance {
+    /// Reverse bullet time of one 360 clip (REQ-378).
+    Bullet(ClipId),
     /// The fade between these two adjacent clips.
     Fade(ClipId, ClipId),
     /// A subtitle line as shown in this clip.
@@ -1391,7 +1393,7 @@ impl AppState {
                 let last = tl.clips.last().filter(|_| tl.end_fade())?;
                 Some(tl.duration() - last.fade_len_of(tl.fade_len()))
             }
-            Instance::ClipVolume(c) | Instance::CleanAudio(c) => {
+            Instance::ClipVolume(c) | Instance::CleanAudio(c) | Instance::Bullet(c) => {
                 tl.index_of(c).map(|i| tl.start_of(i))
             }
             Instance::Pov(m, t) => self.pov_position(m, t),
@@ -1932,6 +1934,7 @@ fn preview_config(
 }
 
 mod applied;
+pub mod clip_effects;
 mod command;
 mod dispatch_effects;
 mod dispatch_interface;
@@ -2001,3 +2004,5 @@ mod text_tests;
 mod ux_tests;
 #[cfg(test)]
 mod v31_tests;
+#[cfg(test)]
+mod v33_tests;

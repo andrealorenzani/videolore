@@ -1,16 +1,16 @@
 # Code — module architecture
 
-Back to the [index](code.md). How the modules of the editor (`src/`), of videolore player (`player/src/`) and of the screen recorder (`screen-spy/src/`) depend on each other and how data and threads flow between them. Every box is a real module; the arrows are real `use crate::…` dependencies (checked with `scripts/module-deps.sh`, which prints the full list, the users of a module with `-r`, or the whole graph with `--mermaid`). Where a feature is: [code-index.md](code-index.md); the patterns: [code-modules.md](code-modules.md).
+Back to the [index](code.md). How the modules of the editor (`src/`), of videolore player (`player/src/`), of the screen recorder (`screen-spy/src/`) and of the Linux installer (`installer/src/`) depend on each other and how data and threads flow between them. Every box is a real module; the arrows are real `use crate::…` dependencies (checked with `scripts/module-deps.sh`, which prints the full list, the users of a module with `-r`, or the whole graph with `--mermaid`). Where a feature is: [code-index.md](code-index.md); the patterns: [code-modules.md](code-modules.md).
 
 ## Layers
 | Layer | Modules |
 |---|---|
-| Programs | `src/main.rs` → `lib.rs` (`real_app`, `native_options`, `prepare_desktop`); `player/src/main.rs` → `player/src/lib.rs` |
+| Programs | `src/main.rs` → `lib.rs` (`real_app`, `native_options`, `prepare_desktop`); `player/src/main.rs` → `player/src/lib.rs`; `installer/src/main.rs` → `installer/src/lib.rs` (`cli`, `install`, `payload`, `ui`) |
 | Interface | `ui` (sub-modules per area: `actions`, `menu`, `toolbar`, `keymap`, `effects`, `popups`, `frame_popups`, `text_popup`, `lut_popup`, `applied_effects`, `timeline`, `overlap_lane`, `overlap_box`, `picture`, `boxes`, `placement`, `layout`, `place`, `theme`, `strings`, `splash_window`…), `dialogs`; the player's `ui`, `fullscreen` |
-| Application | `app`: `AppState`, `Command` (`command`), the effect table (`effect_kind`), the dispatcher and its areas (`dispatch_project`, `dispatch_subtitles`, `dispatch_settings`, `dispatch_interface`, `dispatch_playback`, `dispatch_view`, `dispatch_effects`, `dispatch_objects`), `enabled`, `tick`, and the behaviour files (`effects`, `frame`, `lut`, `overlap`, `applied`, `texts`, `placing`, `sphere`, `stops`, `subs_create`, `subs_import`, `export_flow`, `recovery`); the player's `app`, `subs` |
+| Application | `app`: `AppState`, `Command` (`command`), the effect table (`effect_kind`), the dispatcher and its areas (`dispatch_project`, `dispatch_subtitles`, `dispatch_settings`, `dispatch_interface`, `dispatch_playback`, `dispatch_view`, `dispatch_effects`, `dispatch_objects`), `enabled`, `tick`, and the behaviour files (`clip_effects`, `effects`, `frame`, `lut`, `overlap`, `applied`, `texts`, `placing`, `sphere`, `stops`, `subs_create`, `subs_import`, `export_flow`, `recovery`); the player's `app`, `subs` |
 | Engine (threads, processes) | `export` (+ `choice`), `outcheck`, `hwenc`, `hwdec`, `preview`, `proxy`, `stt`, `jobs`, `ffmpeg`, `scratch`, `autosave`, `instance` (one window), `desktop`, `siblings` |
 | Rendering (pure) | `render` (`segments`, `inputs`, `graph`, `plan`, `args`, `overlay`, `steps`), `spatial`, `format`, `ass`, `word_styles`, `word_layout`, `camera`, `frame`, `keyframes`, `lut` (`parse`, `store`), `spherical`, `mp4tracks`, `picture` |
-| Model (pure) | `project` (+ `v9`, `v13`, `order`), `timeline`, `overlap`, `effect_order`, `order_chain`, `music`, `subtitles`, `text` (+ `timing`, `layout`, `events`), `selection`, `history`, `media`, `srt`, `align`, `speech_regions`, `measure`, `placement` |
+| Model (pure) | `project` (+ `v9`, `v13`, `order`), `timeline`, `bullet`, `added`, `overlap`, `effect_order`, `order_chain`, `music`, `subtitles`, `text` (+ `timing`, `layout`, `events`), `selection`, `history`, `media`, `srt`, `align`, `speech_regions`, `measure`, `placement` |
 | Configuration and notices | `settings` (+ `interface`), `fonts`, `notices`, `packaging`, `splash`, `machine` |
 | Shared helpers | `base` (`io`, `private`, `pos`, `names`, `language`, `shadow`, `font`, `testing`): uses no other module, so it is in no cycle; `time` |
 
@@ -46,7 +46,11 @@ flowchart TD
   render --> project & timeline & music & subtitles & text & overlap & effect_order & picture
   render --> camera & frame & keyframes & lut & format & ass & hwenc & proxy & spatial & srt & fonts
   project --> timeline & music & subtitles & text & overlap & effect_order & order_chain & camera & frame & keyframes & lut & media
-  timeline --> frame & keyframes & media & overlap & effect_order
+  timeline --> frame & keyframes & media & overlap & effect_order & bullet & added
+  bullet --> time
+  render --> bullet & added
+  app --> bullet & added
+  ui --> bullet & added
   order_chain --> effect_order
   overlap --> picture
   text --> subtitles & ass & fonts & measure & picture
@@ -154,6 +158,16 @@ flowchart LR
 ```
 
 The player builds its own `Project` of one clip in memory (never saved) and reuses the editor's engine; it is built without the `stt` feature, so it has no speech engine and no network code (checked in CI with `cargo tree`).
+
+## videolore setup (the Linux installer)
+```mermaid
+flowchart LR
+  ICLI["cli (arguments)"] --> INST["install (record, desktop entries)"]
+  ICLI --> IUI["ui::Setup (window)"]
+  IUI -->|"copy thread, progress channel"| INST
+  INST --> PAY["payload (manifest, safe paths)"]
+  INST --> DESK["videolore::desktop"]
+```
 
 ## videolore screen spy
 ```mermaid

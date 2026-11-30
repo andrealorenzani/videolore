@@ -1,6 +1,6 @@
 # Code
 
-videolore is a Rust desktop application (edition 2024, MSRV 1.100) built on egui/eframe 0.37. It never decodes video itself: every read and render is done by the `ffmpeg` and `ffprobe` programs, started as child processes (at most three at a time by default, up to six at "Maximum speed"). The installers ship their own copy of ffmpeg; speech recognition for subtitles is compiled in (whisper.cpp). The repository is a Cargo workspace with two more programs that share the editor's library and have no speech engine and no network code: **videolore player** (`player/`) and **videolore screen spy** (`screen-spy/`, the screen recorder).
+videolore is a Rust desktop application (edition 2024, MSRV 1.100) built on egui/eframe 0.37. It never decodes video itself: every read and render is done by the `ffmpeg` and `ffprobe` programs, started as child processes (at most three at a time by default, up to six at "Maximum speed"). The installers ship their own copy of ffmpeg; speech recognition for subtitles is compiled in (whisper.cpp). The repository is a Cargo workspace with more programs that share the editor's library and have no speech engine and no network code: **videolore player** (`player/`), **videolore screen spy** (`screen-spy/`, the screen recorder) and the Linux installer **videolore setup** (`installer/`).
 
 | Document | Contents |
 |---|---|
@@ -19,6 +19,7 @@ videolore is a Rust desktop application (edition 2024, MSRV 1.100) built on egui
 | [code-layers.md](code-layers.md) | 2.1.0 to 2.3.0: large LUTs, text and subtitle styles, whole video as copies, the order of the effects (overlay stage, step builder), overlap media, project formats 12 to 14 |
 | [code-audio-tracks.md](code-audio-tracks.md) | 3.1.0: audio tracks (model, popups, render, player), Enlarge word from its base (`word_layout`), As subtitle track, the blurred fill fix, the Overlap media row, project format 15 |
 | [code-timeline-project.md](code-timeline-project.md) | 3.2.0: ruler marks, pointer line, picture strips, projects imported as media, project format 16 |
+| [code-clip-effects.md](code-clip-effects.md) | 3.3.0: Reverse bullet time, cross dissolve, fade colour, added audio tracks, project format 17, the one installer |
 | [code-measurements.md](code-measurements.md) | Every measurement: blur, order spikes, overlap memory, LUT start times, Faster on integrated graphics, speech regions, spatial pre-pass |
 | [code-splash-icons.md](code-splash-icons.md) | Splash screens and icons (Phosphor) |
 | [code-player.md](code-player.md) | The workspace and videolore player |
@@ -46,9 +47,9 @@ Read-only helper scripts that print code facts (module map, where a requirement 
 | Feature coverage (100%) | `scripts/feature-coverage.sh` |
 | CI failure annotations | `scripts/test-annotations.sh <saved cargo test output>` |
 | Licences and advisories | `cargo deny check` (cargo-deny 0.20.2, `deny.toml`) |
-| Rust crate notices | `scripts/notices.sh` (rewrites `rust-crates.txt`, `rust-crates-player.txt`, `rust-crates-screen-spy.txt`) / `--check` (CI); needs `cargo install --locked cargo-about --version 0.9.3 --features cli`; rerun after any `Cargo.lock` change |
+| Rust crate notices | `scripts/notices.sh` (rewrites `rust-crates.txt`, `rust-crates-player.txt`, `rust-crates-screen-spy.txt`, `rust-crates-setup.txt`) / `--check` (CI); needs `cargo install --locked cargo-about --version 0.9.3 --features cli`; rerun after any `Cargo.lock` change |
 | Icons | `scripts/icons.sh` (after changing `assets/icon/videolore.svg`) |
-| Installers | `scripts/fetch-ffmpeg.sh <target> <dir>`, `scripts/package.sh <target> [player\|screen-spy]` ([code-packaging.md](code-packaging.md)) |
+| Installers | `scripts/fetch-ffmpeg.sh <target> <dir>`, `scripts/package.sh <target> [player\|screen-spy]`, then `... setup` for the installer of the three ([code-packaging.md](code-packaging.md)) |
 
 ### System requirements for building
 - **Linux:** `sudo apt install libasound2-dev libxcb-randr0-dev pkg-config cmake libclang-dev` (ALSA for the preview sound; XCB RandR for the recorder's screen list; cmake, a C++ compiler and libclang for whisper.cpp).

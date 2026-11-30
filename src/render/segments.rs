@@ -100,6 +100,19 @@ pub struct Segment {
     /// The rows of a clip whose order needs the step builder (REQ-320, ADR-224), bottom to top;
     /// empty for every other clip. `Step::Over(n)` is `overlay[n]`.
     pub steps: Vec<steps::Step>,
+    /// Reverse bullet time of this clip (REQ-379): the map between its source and its time.
+    pub bullet: Option<crate::bullet::Map>,
+    /// The camera turn of the bullet time is applied to the whole sphere (a 360 export,
+    /// REQ-382).
+    pub turn_sphere: bool,
+    /// The colours of the fade in and of the fade out (REQ-385).
+    pub fade_colours: (frame::Rgb, frame::Rgb),
+    /// The audio tracks played besides the main one (REQ-386, REQ-387).
+    pub added: crate::added::AddedTracks,
+    /// How long the cross dissolve with the clip before lasts (REQ-383); zero: none.
+    pub dissolve: Micros,
+    /// How long after the first rendered instant this clip starts (zero when it has).
+    pub starts_in: Micros,
 }
 
 /// The LUT of `target` for a render: `None` without one; a file that cannot be used is an
@@ -140,16 +153,22 @@ pub struct SegFrame {
 }
 
 impl Segment {
-    /// A length of timeline time as source time.
+    /// The source offset played at the offset `t` from the clip's start.
     pub fn to_src(&self, t: Micros) -> Micros {
+        if let Some(m) = &self.bullet {
+            return m.to_src(t);
+        }
         if self.speed == crate::timeline::NORMAL_SPEED {
             return t;
         }
         Micros((i128::from(t.0) * i128::from(self.speed) / 1000) as i64)
     }
 
-    /// A length of source time as timeline time.
+    /// Where a source offset from the clip's start is played.
     pub fn to_timeline(&self, t: Micros) -> Micros {
+        if let Some(m) = &self.bullet {
+            return m.to_out(t);
+        }
         if self.speed == crate::timeline::NORMAL_SPEED {
             return t;
         }
@@ -186,7 +205,7 @@ impl Segment {
 
     /// [`Self::lead`] in source time.
     pub fn lead_src(&self) -> Micros {
-        let (Some(f), None) = (self.grid, &self.sphere) else {
+        let (Some(f), None, None) = (self.grid, &self.sphere, &self.bullet) else {
             return Micros::ZERO;
         };
         if self.skip <= Micros::ZERO {
@@ -202,6 +221,12 @@ impl Segment {
     /// How much earlier than the first rendered instant the picture is read: the lead plus
     /// a millisecond so that rounding cannot drop the frame again.
     pub(super) fn read_back(&self) -> Micros {
+        // a bullet time clip entered in the middle reads one frame more: the held frame
+        // starts before its instant
+        if self.bullet.is_some() && self.skip > Micros::ZERO {
+            let frame = self.grid.map_or(Micros(100_000), |f| f.frame_duration());
+            return (frame + Micros(1_000)).min(self.src_from());
+        }
         match self.lead_src() {
             Micros(0) => Micros::ZERO,
             l => l + Micros(1_000),
@@ -216,9 +241,7 @@ pub fn segments(project: &Project, from: Micros, src: Source) -> Result<Vec<Segm
         return Err(RenderError::Empty);
     }
     let mut out = Vec::new();
-    let mut start = Micros::ZERO;
-    for (i, c) in tl.clips.iter().enumerate() {
-        let end = start + c.len();
+    for (i, c, start, end) in tl.spans() {
         if end > from {
             let m = project.media(c.media).ok_or(RenderError::UnknownMedia)?;
             if m.missing {
@@ -233,6 +256,12 @@ pub fn segments(project: &Project, from: Micros, src: Source) -> Result<Vec<Segm
             let (fade_in, fade_out) = tl.fades_of(i);
             let lut_clip = lut_for(tl, crate::timeline::FrameTarget::Clip(c.id), src)?;
             out.push(Segment {
+                bullet: c.bullet_map(),
+                turn_sphere: false,
+                fade_colours: (c.fade_in_colour, c.fade_out_colour),
+                added: c.added_tracks,
+                dissolve: i.checked_sub(1).map_or(Micros::ZERO, |b| tl.dissolve_at(b)),
+                starts_in: (start - from).max(Micros::ZERO),
                 clip: c.id,
                 overlay: Vec::new(),
                 steps: Vec::new(),
@@ -282,7 +311,6 @@ pub fn segments(project: &Project, from: Micros, src: Source) -> Result<Vec<Segm
                 },
             });
         }
-        start = end;
     }
     if out.is_empty() {
         return Err(RenderError::Empty);
@@ -405,16 +433,12 @@ pub(super) fn flat_windows(project: &Project) -> Option<Vec<(Micros, Micros)>> {
     if !tl.clips.iter().any(is_360) {
         return None;
     }
-    let mut v = Vec::new();
-    let mut start = Micros::ZERO;
-    for c in &tl.clips {
-        let end = start + c.len();
-        if !is_360(c) {
-            v.push((start, end));
-        }
-        start = end;
-    }
-    Some(v)
+    Some(
+        tl.spans()
+            .filter(|(_, c, ..)| !is_360(c))
+            .map(|(.., start, end)| (start, end))
+            .collect(),
+    )
 }
 
 /// Media items of the timeline clips, in timeline order.

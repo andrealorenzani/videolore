@@ -71,3 +71,12 @@ Hardware export on real graphics cards stays with QG-05 (see [Settings, performa
 48. **Picture and sound in sync by ear** (REQ-349, REQ-377): record a clap or a clock in front of the screen and the microphone; the sound lines up with the picture within one frame. The last 25 ms of sound are lost by design (filter delay). Result: pending.
 49. **Effect on computer sound and music** (REQ-377): play music on the computer while speaking into the microphone; the file keeps the music and the voice, not thinned or muffled beyond what a listener accepts. Result: pending.
 50. **Strip responsiveness on a slow computer** (REQ-369, REQ-032): on an older or slow computer, open a large source (for example a long 4K clip) and keep the window in use while the strips are made in the background; the first snapshots appear and the window does not freeze. Result: pending.
+
+## Manual checks of 3.3.0 (items 51-57; not a blocker)
+51. **Reverse bullet time on a real 360 file** (REQ-378 to REQ-381): a 360 clip of a few seconds, a frame in the middle, Horizontal and then Vertical, 1 s before and after: play the preview and the flat export. Expected: the picture slows to a stop on the frame, the camera turns once and the time starts again. Result: pending.
+52. **Cross dissolve by eye** (REQ-383, REQ-384): two clips with a picture each and sound, a cross dissolve at their boundary: the picture and the sound blend without a dark moment. Result: pending.
+53. **Fade colour by eye** (REQ-385): a fade in from white and a fade out into red, in the preview and in the export. Result: pending.
+54. **Added tracks in a player** (REQ-386, REQ-387): a file with two audio tracks: Mix one and Separate the other; open the export in a player: the separate track is listed and plays. Result: pending.
+55. **One installer on each system** (REQ-388, REQ-389): run the unique installer on Windows, macOS and Linux with one, two and three programs chosen; each chosen program starts from its entry; the release page lists three installers. Result: pending.
+56. **Uninstall keeps the projects** (REQ-388): install the three programs, make a project and a recording, then uninstall from each system's uninstall entry. Expected: the programs are removed and the project and the recording remain. Result: pending.
+57. **Linux installer first run** (REQ-388): on Linux, make the installer AppImage executable as the README says, run it, choose the editor only, and start the editor from the application menu. Expected: no terminal is needed and the editor starts. Result: pending.
