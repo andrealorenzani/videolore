@@ -107,6 +107,9 @@ Why: unsigned installers and platform gaps add friction.
 - **macOS shared ffmpeg after the Trash** — the shared ffmpeg stays after the programs are dragged to the Trash. (source: 3.3.0)
 - **Linux installer and XDG_DATA_HOME** — the Linux installer ignores XDG_DATA_HOME. (source: 3.3.0)
 - **Pinned ffmpeg daily build** — the pinned Linux and Windows ffmpeg build is expected to disappear around mid December 2026; re-pin soon. (source: 3.2.0, ffmpeg pin)
+- **Native builds of 3.3.x** — the Windows and macOS executables and installers of 3.3.x have never been built on native CI runners; run the Build workflow manually before the next release. (source: 3.3.1)
+- **glibc limit for the Linux setup executable** — the packaging script does not check the glibc limit for the Linux videolore-setup executable. (source: 3.3.1)
+- **Broken pipe in the ffmpeg version check** — `ffmpeg -version | head -1` can fail under pipefail with a broken pipe. (source: 3.3.1)
 
 ## Priority 8 — Interface
 Why: comfort and discoverability; none blocks a task.

@@ -2,6 +2,12 @@
 
 Changes since the last release, newest first. Each entry: version and date-time. On release the entries become `releases/<version> - <name>/RELEASE_NOTES.md` and this file is cleaned.
 
+## 3.3.1 — 2026-11-30 00:38 +0000
+### Fixed
+- The installer configuration check in CI now fails when the screen recorder has a file association, as it should; before, this check could never fail.
+### Workflow
+- The installer configuration check no longer needs xmllint: a Python check verifies that the XML is well formed.
+
 ## 3.3.0 — 2026-11-29 21:50 +0000
 ### Added
 - Reverse bullet time on 360 videos: one per clip, written into the 360 export; it lengthens the clip.

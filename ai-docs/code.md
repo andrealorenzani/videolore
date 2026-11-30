@@ -14,6 +14,7 @@
 - Timeline starts only through `Timeline::spans`; never sum `Clip::len`. `locate` = incoming clip in an overlap.
 - Mid-dissolve preview: custom `xfade` expr + `volume`/`adelay`/`amix` (acrossfade cannot start half way); still_args keeps every clip whose `starts_in == 0` and dissolves.
 - A mono source re-encoded is upmixed at -3 dB per channel: compare tone levels between re-encoded exports only.
+- CI shell (3.3.1): the ubuntu-24.04 runner has no `xmllint` (XML is checked with `python3 -I` minidom); `! cmd` never fails a `bash -e` step (use `if cmd; then exit 1`); macOS bash 3.2 does not stop on a failed `[[ ]]` (write `|| exit 1`). The installer-config steps can be replayed in `docker run -i ubuntu:24.04` (tar over stdin: snap docker cannot mount `/tmp`).
 - A new packaged file: `release_assets` + `package.sh` + build.yml globs + packaging tests (they read the scripts). A command with `rm -rf "$a/$b"` in a heredoc is refused by the harness: write `${a:?}`.
 
 ### Requirement -> test (3.3.0)

@@ -42,10 +42,14 @@ jobs:
           spy=dist/stage-macos-aarch64-screen-spy/Packager.toml
           grep -q '^info-plist-path = .*screen-spy-info.plist' "$spy"
           grep -q '^minimum-system-version = "11.0"' "$spy"
-          ! grep -q 'file-associations' "$spy"
+          # (not "! grep": bash -e ignores the status of a negated command)
+          if grep -q 'file-associations' "$spy"; then
+            echo "$spy: the screen recorder must have no file association" >&2; exit 1
+          fi
           # the macOS installer: one choice per program, all selected
           dist=dist/stage-macos-aarch64-setup/distribution.xml
-          xmllint --noout "$dist"
+          # well formed: the XML parser of the runner's Python (the image has no xmllint)
+          python3 -I -c 'import sys, xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])' "$dist"
           [[ "$(grep -c 'selected="true"' "$dist")" == 3 ]]
           for pkg in videolore videolore-player videolore-screen-spy videolore-ffmpeg; do
             grep -q ">$pkg.pkg<" "$dist"
