@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://github.com; style-src 'self' 'sha256-0ptmRb4f6NdGOPGLqTwet0pEyt8GCbQUUVtQ+ZQcw9E='; script-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>videolore — offline video editor and 360° video player</title>
-<meta name="description" content="videolore 2.3.0: a free, offline desktop video editor for short social media clips, with overlays, subtitles, LUT colour looks, 360° video and a separate video player, for Windows, macOS and Linux.">
+<title>videolore — offline video editor, 360° video player and screen recorder</title>
+<meta name="description" content="videolore 3.3.1: a free, offline desktop video editor for short social media clips, with subtitles, effects, LUT colour looks, 360° video and reverse bullet time, a video player and a screen recorder, for Windows, macOS and Linux.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="theme-color" content="#2456c7">
 <link rel="canonical" href="https://andrealorenzani.github.io/videolore/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="videolore">
 <meta property="og:locale" content="en_GB">
-<meta property="og:title" content="videolore — offline video editor and 360° video player">
-<meta property="og:description" content="A free, offline desktop video editor for short clips made for social media, with subtitles made on your computer, 360° video and a separate video player.">
+<meta property="og:title" content="videolore — offline video editor, 360° video player and screen recorder">
+<meta property="og:description" content="A free, offline desktop video editor for short clips made for social media, with subtitles made on your computer, 360° video, a video player and a screen recorder.">
 <meta property="og:url" content="https://andrealorenzani.github.io/videolore/">
 <meta property="og:image" content="https://andrealorenzani.github.io/videolore/images/og-card.png">
 <meta property="og:image:type" content="image/png">
@@ -21,8 +21,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="videolore, an offline video editor and 360° video player, with a film director holding a clapperboard">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="videolore — offline video editor and 360° video player">
-<meta name="twitter:description" content="A free, offline desktop video editor for short social media clips, with subtitles, 360° video and a video player.">
+<meta name="twitter:title" content="videolore — offline video editor, 360° video player and screen recorder">
+<meta name="twitter:description" content="A free, offline desktop video editor for short social media clips, with subtitles, 360° video, a video player and a screen recorder.">
 <meta name="twitter:image" content="https://andrealorenzani.github.io/videolore/images/og-card.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232456c7'/%3E%3Cpath d='M6 4l6 4-6 4z' fill='%23fff'/%3E%3C/svg%3E">
 <script type="application/ld+json">
@@ -31,13 +31,13 @@
   "@type": "SoftwareApplication",
   "name": "videolore",
   "url": "https://andrealorenzani.github.io/videolore/",
-  "description": "An offline desktop video editor for short clips made for social media, with subtitles made on the computer, 360° video and a separate video player.",
+  "description": "An offline desktop video editor for short clips made for social media, with subtitles made on the computer, 360° video, a separate video player and a screen recorder.",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Windows (x86_64), macOS (Apple silicon), Linux (x86_64)",
-  "softwareVersion": "2.3.0",
-  "datePublished": "2026-11-22",
-  "dateModified": "2026-11-22",
-  "downloadUrl": "https://github.com/andrealorenzani/videolore/releases/tag/v2.3.0",
+  "softwareVersion": "3.3.1",
+  "datePublished": "2026-12-01",
+  "dateModified": "2026-12-01",
+  "downloadUrl": "https://github.com/andrealorenzani/videolore/releases/tag/v3.3.1",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "author": { "@type": "Person", "name": "Andrea Lorenzani", "url": "https://andrealorenzani.github.io" }
 }
@@ -159,9 +159,9 @@
   <header>
     <h1>videolore — offline video editor</h1>
     <a class="download-link" href="#downloads">Download</a>
-    <span class="badge">version 2.3.0</span>
+    <span class="badge">version 3.3.1</span>
     <p class="links">
-      <span>Latest release:</span> <a href="https://github.com/andrealorenzani/videolore/releases/tag/v2.3.0">videolore 2.3.0 — Multiple overlays and effect stack and order</a> (22 November 2026)<br>
+      <span>Latest release:</span> <a href="https://github.com/andrealorenzani/videolore/releases/tag/v3.3.1">videolore 3.3.1 — screen-spy + timeline and reverse bullet time</a> (1 December 2026)<br>
       <span>Source:</span> <a href="https://github.com/andrealorenzani/videolore">github.com/andrealorenzani/videolore</a><br>
       <span>Latest build:</span> <a href="https://github.com/andrealorenzani/videolore/actions/workflows/build.yml?query=branch%3Amain" aria-label="Latest build on main">build status <img src="https://github.com/andrealorenzani/videolore/actions/workflows/build.yml/badge.svg?branch=main" alt="Build status of the latest build on main" class="badge-img"></a>
     </p>
@@ -169,7 +169,7 @@
 
   <section class="intro" aria-label="Introduction">
     <div class="text">
-      <p>An easy-to-use, offline desktop video editor for short clips made for social media, with an eye to 360° video. Everything it needs comes in its installer, ffmpeg included, no account is needed, nothing is uploaded and the source files are never changed. A separate video player, <strong>videolore player</strong>, plays videos with sound, subtitles and 360° look-around (<a href="#player-title">see below</a>).</p>
+      <p>An easy-to-use, offline desktop video editor for short clips made for social media, with an eye to 360° video. Everything it needs comes in its installer, ffmpeg included, no account is needed, nothing is uploaded and the source files are never changed. Two more programs come with it: a video player, <strong>videolore player</strong>, plays videos with sound, subtitles and 360° look-around (<a href="#player-title">see below</a>), and a screen recorder, <strong>videolore screen spy</strong>, records a screen to a video file (<a href="#spy-title">see below</a>). One installer per system holds all three, and you choose which to install.</p>
     </div>
     <figure>
       <picture><source media="(prefers-reduced-motion: reduce)" srcset="images/director-still.png"><img src="images/director.gif" width="363" height="505" alt="Illustration of a film director with a clapperboard and a megaphone"></picture>
@@ -178,7 +178,7 @@
 
   <section aria-labelledby="story-title">
     <h2 id="story-title">Evolution of this project</h2>
-    <p class="hint">From the first commit on 13 November 2026 to the latest release, 2.3.0. Every version, with its date and time (UTC).</p>
+    <p class="hint">From the first commit on 13 November 2026 to the latest release, 3.3.1. Every version, with its date and time (UTC).</p>
     <div class="timeline-wrap" tabindex="0" role="region" aria-label="Timeline of versions">
       <ol class="timeline">
         <li class="event start">
@@ -475,11 +475,67 @@
             <p>The Applied effects column, where the effects of a clip can be reordered; whole-video effects become a copy on each clip; a text's size follows its box; LUTs are prepared in the background with progress.</p>
           </div>
         </li>
-        <li class="event today">
+        <li class="event">
           <div class="card">
-            <div class="version">2.3.0 · latest release</div>
+            <div class="version">2.3.0 · release</div>
             <div class="when">2026-11-22 11:17 +0000</div>
             <p>The release <a href="https://github.com/andrealorenzani/videolore/releases/tag/v2.3.0">Multiple overlays and effect stack and order</a>: overlap media (PNG, GIF and MOV with transparency), Change speed and keyframed Volume as effects, Fit and empty space for each clip; Crop is removed.</p>
+          </div>
+        </li>
+        <li class="event">
+          <div class="card">
+            <div class="version">3.0.0</div>
+            <div class="when">2026-11-22 17:22 +0000</div>
+            <p>The third major version opens after release 2.3.0. It changes nothing by itself.</p>
+          </div>
+        </li>
+        <li class="event">
+          <div class="card">
+            <div class="version">3.1.0</div>
+            <div class="when">2026-11-24 19:37 +0000</div>
+            <p>Subtitles as a separate switchable track, an Audio menu in the player, the choice of the audio track for the sound and the subtitles of a clip, and Enlarge word that no longer overlaps the other words. This version uses a newer project format.</p>
+          </div>
+        </li>
+        <li class="event">
+          <div class="card">
+            <div class="version">3.1.1</div>
+            <div class="when">2026-11-26 00:20 +0000</div>
+            <p>Project maintenance only. The app is unchanged.</p>
+          </div>
+        </li>
+        <li class="event">
+          <div class="card">
+            <div class="version">3.1.2</div>
+            <div class="when">2026-11-26 19:03 +0000</div>
+            <p>A new program, videolore screen spy, records one screen to a video file with a live preview, the computer sound and the microphone; the player opens several videos at once as a playlist.</p>
+          </div>
+        </li>
+        <li class="event">
+          <div class="card">
+            <div class="version">3.1.3</div>
+            <div class="when">2026-11-26 21:01 +0000</div>
+            <p>A code of conduct, a contributing guide, a security policy, support notes and issue forms for the project; two timing checks no longer fail on a busy computer.</p>
+          </div>
+        </li>
+        <li class="event">
+          <div class="card">
+            <div class="version">3.2.0</div>
+            <div class="when">2026-11-28 15:22 +0000</div>
+            <p>A timeline with ruler marks that follow the zoom, a pointer line and a picture strip on each clip; a project can be imported as media into another; a Playlist menu and screenshots in the player; less noise in screen recordings. This version uses a newer project format.</p>
+          </div>
+        </li>
+        <li class="event">
+          <div class="card">
+            <div class="version">3.3.0</div>
+            <div class="when">2026-11-29 21:50 +0000</div>
+            <p>Reverse bullet time on 360° videos, cross dissolve and fades in any colour, added audio tracks mixed or kept separate, and one installer for the editor, the player and the screen spy. This version uses a newer project format.</p>
+          </div>
+        </li>
+        <li class="event today">
+          <div class="card">
+            <div class="version">3.3.1 · latest release</div>
+            <div class="when">2026-11-30 00:38 +0000</div>
+            <p>The release <a href="https://github.com/andrealorenzani/videolore/releases/tag/v3.3.1">screen-spy + timeline and reverse bullet time</a>: the screen recorder, the new timeline, reverse bullet time, transitions, added audio tracks and the one installer of 3.1.0 to 3.3.0, with installer and download fixes.</p>
           </div>
         </li>
       </ol>
@@ -502,7 +558,7 @@
     <article class="feature image-right">
       <div class="text">
         <h3>360° videos</h3>
-        <p>A 360° video (a single picture, in the usual equirectangular format) is shown through a camera you turn by dragging, and you can set points of view that the camera moves between. Texts and subtitle lines added on it stay at their point of the sphere. For a project made of 360 clips, Export makes either a 360 video that keeps the whole sphere, or a flat video that follows the camera.</p>
+        <p>A 360° video (a single picture, in the usual equirectangular format) is shown through a camera you turn by dragging, and you can set points of view that the camera moves between. Texts and subtitle lines added on it stay at their point of the sphere. Reverse bullet time stops the picture on a frame, turns the camera and restarts the time. For a project made of 360 clips, Export makes either a 360 video that keeps the whole sphere, or a flat video that follows the camera.</p>
       </div>
       <figure>
         <picture><source media="(prefers-reduced-motion: reduce)" srcset="images/360-still.png"><img src="images/360.gif" width="424" height="486" loading="lazy" decoding="async" alt="Illustration of a man with a camera in front of a wireframe sphere marked 360 degrees"></picture>
@@ -522,7 +578,7 @@
     <article class="feature image-right">
       <div class="text">
         <h3>Clearer audio</h3>
-        <p>Clean audio reduces background noise in a video's sound, such as wind, music or people talking, on one clip or on the whole video, in the preview and in the export. It reduces the noise but does not remove it completely. The music track has its own volume and mute, separate from the video's sound.</p>
+        <p>Clean audio reduces background noise in a video's sound, such as wind, music or people talking, on one clip or on the whole video, in the preview and in the export. It reduces the noise but does not remove it completely. The music track has its own volume and mute, separate from the video's sound, and added audio tracks can be mixed into one or kept as separate tracks.</p>
       </div>
       <figure>
         <picture><source media="(prefers-reduced-motion: reduce)" srcset="images/audio-still.png"><img src="images/audio.gif" width="432" height="511" loading="lazy" decoding="async" alt="Illustration of a man on a stepladder holding a boom microphone and headphones"></picture>
@@ -542,16 +598,16 @@
       <div class="text">
         <h3>More in this release</h3>
         <ul class="facts">
-          <li><strong>Overlap media</strong>: PNG, GIF and MOV files with transparency placed over a clip, for logos, stickers and short animations, each with its own start, end and box; a GIF or MOV plays once and then stays transparent. The overlaps share one lane on the timeline.</li>
-          <li><strong>Effect order</strong>: the Applied effects column lists the effects of the selected clip in the order they are applied, and they can be reordered inside the picture and sound groups; the preview and the export use the same order.</li>
-          <li><strong>Frame and picture</strong>: Change aspect to 4:3, 16:9 or 9:16, for the whole video or for each clip, fitted on the width or the height, with the empty space as a colour or a blurred copy; Scale and Move with keyframes.</li>
-          <li><strong>Speed and sound</strong>: Change speed from 50% to 200% for one clip or every clip; Volume with keyframes; Clean audio; fades through black between clips and one music track with its own volume.</li>
-          <li><strong>Apply LUT</strong>: a colour look from a .cube, .3dl or .csp file (up to 256 points), with a strength and favourites, prepared in the background with progress.</li>
-          <li><strong>Texts and subtitles</strong>: titles and captions with Fade IN, Fade OUT, Blink and Slide in, a size that follows the box, an outline or a background box, and shadows; subtitles in five styles (Classic, Box, Word highlight, Enlarge word, Typewriter), saved as .srt.</li>
-          <li><strong>Export</strong>: the full video, only the audio or only the subtitles; the same format as the source or one of 12 presets (H.264 or HEVC, MP4 or MOV); streams are copied unchanged when possible; Faster with the computer's video hardware, checked, with an automatic fallback.</li>
-          <li><strong>Interface</strong>: resizable and dockable sections, workspaces, menus with shortcuts, F1 for the shortcut list, and undo and redo for every edit.</li>
+          <li><strong>Timeline</strong>: one timeline that closes its own gaps; cut, copy, paste, merge, trim and move pieces; ruler marks that change with the zoom, a vertical pointer line and a picture strip on each clip to find frames (a setting turns the strips off).</li>
+          <li><strong>Projects as media</strong>: File &gt; Import project as media… adds another videolore project as one media item, rebuilt when that project is reopened.</li>
+          <li><strong>Reverse bullet time</strong>: on a 360° clip the picture stops on a frame, the camera turns and the time restarts; one per clip, it lengthens the clip and is written into the 360 export.</li>
+          <li><strong>Transitions</strong>: fades through black or in any colour, and a cross dissolve between two clips, which shortens the timeline.</li>
+          <li><strong>Audio tracks</strong>: Volume and track chooses the audio track of a clip and adds audio tracks, mixed into one or kept separate; separate tracks appear in the player's Audio menu.</li>
+          <li><strong>Frame and picture</strong>: Change aspect to 4:3, 16:9 or 9:16 with a colour or blurred fill; Scale and Move with keyframes; Change speed from 50% to 200%; Apply LUT from a .cube, .3dl or .csp file; overlap media (PNG, GIF and MOV with transparency).</li>
+          <li><strong>Texts and subtitles</strong>: titles and captions with Fade IN, Fade OUT, Blink and Slide; subtitles in the styles Classic, Box, Word highlight, Enlarge word, Typewriter and As subtitle track (a separate track that can be switched on and off), saved as .srt, .vtt or .ass.</li>
+          <li><strong>Export</strong>: the full video, only the sound or only the subtitles; streams are copied unchanged when possible, otherwise encoded once; Faster with the computer's video hardware, checked after each export, with the normal method as fallback.</li>
         </ul>
-        <p class="hint">Crop of a clip has been removed in 2.3.0: a crop in an older project is dropped when it opens. Projects saved by 2.3.0 use a newer project format that older versions refuse, leaving the file untouched.</p>
+        <p class="hint">Projects saved by 3.3.0 and later use project format 17, which versions up to 3.2.x refuse, leaving the file untouched.</p>
       </div>
     </article>
   </section>
@@ -561,7 +617,7 @@
     <article class="feature image-right">
       <div class="text">
         <h3>videolore player: for watching, not editing</h3>
-        <p>videolore player (<code>videolore-player</code>) is a separate program, built from the same code as the editor, with its own download. It opens one video at a time, with File &gt; Open… or by dropping a video onto its window, and plays it with sound and volume. The Subtitles menu shows the video's own text and picture subtitle tracks, or a .srt file you open. View &gt; Full screen, F11 or F switches full screen on and off, and a 360° video is turned by dragging. It keeps a playlist (File &gt; Add to playlist, File &gt; Open folder…) and remembers its volume, mute, last folder and full-screen start.</p>
+        <p>videolore player (<code>videolore-player</code>) is a separate program, built from the same code as the editor. It opens videos with File &gt; Open… (several at once make a playlist) or by dropping them onto its window, and plays them with sound and volume. The Audio menu chooses the audio track, and the Subtitles menu shows the video's own text and picture subtitle tracks, or a .srt file you open. The Playlist menu moves and removes videos and shows the total length, and Take screenshot saves the picture as PNG. View &gt; Full screen, F11 or F switches full screen on and off, and a 360° video is turned by dragging.</p>
       </div>
       <figure>
         <img src="images/videolore-player.png" width="1536" height="1024" loading="lazy" decoding="async" alt="Illustration of a man relaxing on a sofa with popcorn in front of a TV showing videolore player">
@@ -573,65 +629,76 @@
         <ul class="facts">
           <li>It never edits a video: there is no timeline, no effects and no export.</li>
           <li>It has no speech engine and no network code: it makes no download at all.</li>
-          <li>The installers add it to "Open with" for MP4, MOV, MKV, WebM, M4V and AVI files; it becomes the default only if you choose it.</li>
           <li>File &gt; Open in editor in the player, and File &gt; Open in player in the editor, move a file between the two programs.</li>
           <li>It carries its own copy of ffmpeg 9.0.2, like the editor, so nothing else has to be installed.</li>
         </ul>
       </div>
     </article>
+  </section>
+
+  <section aria-labelledby="spy-title">
+    <h2 id="spy-title">The screen recorder</h2>
     <article class="feature">
       <div class="text">
-        <h3>Download the player</h3>
+        <h3>videolore screen spy: record a screen</h3>
+        <p>videolore screen spy (<code>videolore-screen-spy</code>) records one screen to a video file, with a live preview, and mixes the computer sound and the microphone into one track, with a noise reduction filter on the sound. It saves MP4 for AAC and MP3 sound, and MKV for WAV. Before recording it checks the permissions, the screen, the file and the sound sources.</p>
         <ul class="facts">
-          <li>Windows (x86_64): <a href="https://github.com/andrealorenzani/videolore/releases/download/v2.3.0/videolore-player-2.3.0-windows-x86_64-setup.exe">videolore-player-2.3.0-windows-x86_64-setup.exe</a> (60.2 MB)</li>
-          <li>macOS (Apple silicon): <a href="https://github.com/andrealorenzani/videolore/releases/download/v2.3.0/videolore-player-2.3.0-macos-aarch64.dmg">videolore-player-2.3.0-macos-aarch64.dmg</a> (68.1 MB)</li>
-          <li>Linux (x86_64): <a href="https://github.com/andrealorenzani/videolore/releases/download/v2.3.0/videolore-player-2.3.0-linux-x86_64.AppImage">videolore-player-2.3.0-linux-x86_64.AppImage</a> (134.4 MB) or <a href="https://github.com/andrealorenzani/videolore/releases/download/v2.3.0/videolore-player-2.3.0-linux-x86_64.tar.gz">videolore-player-2.3.0-linux-x86_64.tar.gz</a> (144.8 MB)</li>
+          <li>On Linux it records on X11 and XWayland; a native Wayland session gets a message before recording starts.</li>
+          <li>On macOS the computer sound needs macOS 14.6 or newer.</li>
+          <li>Like the player, it has no speech engine and no network code.</li>
         </ul>
-        <p class="hint">All the files of the release, editor and player, are listed in <a href="#downloads">Downloads</a>.</p>
       </div>
     </article>
   </section>
 
   <section aria-labelledby="downloads">
     <h2 id="downloads">Downloads</h2>
-    <p class="platforms"><strong>Latest release: <a href="https://github.com/andrealorenzani/videolore/releases/tag/v2.3.0">videolore 2.3.0 — Multiple overlays and effect stack and order</a></strong>, published on 22 November 2026. Two programs, each with its own download: the editor <strong>videolore</strong> and the video player <strong>videolore-player</strong>. Every installer includes ffmpeg 9.0.2, pinned and checked by checksum; nothing else has to be installed.</p>
+    <p class="platforms"><strong>Latest release: <a href="https://github.com/andrealorenzani/videolore/releases/tag/v3.3.1">videolore 3.3.1 — screen-spy + timeline and reverse bullet time</a></strong>, published on 1 December 2026. One installer per system holds the three programs, the editor <strong>videolore</strong>, the video player <strong>videolore-player</strong> and the screen recorder <strong>videolore-screen-spy</strong>, and lets you choose which to install; each program can also be downloaded on its own. Every download includes ffmpeg 9.0.2, pinned and checked by checksum; nothing else has to be installed.</p>
     <div class="table-wrap">
     <table class="libs">
       <thead>
         <tr><th scope="col">Program</th><th scope="col">Platform</th><th scope="col">File</th><th scope="col">Size</th></tr>
       </thead>
       <tbody>
-        <tr><td>Editor</td><td>Windows (x86_64)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v2.3.0/videolore-2.3.0-windows-x86_64-setup.exe">videolore-2.3.0-windows-x86_64-setup.exe</a><br><span class="small">Installer, for the current user only, no administrator rights</span></td><td class="size">61.6 MB</td></tr>
-        <tr><td>Editor</td><td>macOS (Apple silicon)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v2.3.0/videolore-2.3.0-macos-aarch64.dmg">videolore-2.3.0-macos-aarch64.dmg</a><br><span class="small">Disk image: drag to Applications</span></td><td class="size">71.3 MB</td></tr>
-        <tr><td>Editor</td><td>Linux (x86_64)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v2.3.0/videolore-2.3.0-linux-x86_64.AppImage">videolore-2.3.0-linux-x86_64.AppImage</a><br><span class="small">AppImage: one file, runs without installing</span></td><td class="size">137.3 MB</td></tr>
-        <tr><td>Editor</td><td>Linux (x86_64)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v2.3.0/videolore-2.3.0-linux-x86_64.tar.gz">videolore-2.3.0-linux-x86_64.tar.gz</a><br><span class="small">Archive with the executable</span></td><td class="size">147.9 MB</td></tr>
-        <tr><td>Player</td><td>Windows (x86_64)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v2.3.0/videolore-player-2.3.0-windows-x86_64-setup.exe">videolore-player-2.3.0-windows-x86_64-setup.exe</a><br><span class="small">Installer, for the current user only, no administrator rights</span></td><td class="size">60.2 MB</td></tr>
-        <tr><td>Player</td><td>macOS (Apple silicon)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v2.3.0/videolore-player-2.3.0-macos-aarch64.dmg">videolore-player-2.3.0-macos-aarch64.dmg</a><br><span class="small">Disk image: drag to Applications</span></td><td class="size">68.1 MB</td></tr>
-        <tr><td>Player</td><td>Linux (x86_64)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v2.3.0/videolore-player-2.3.0-linux-x86_64.AppImage">videolore-player-2.3.0-linux-x86_64.AppImage</a><br><span class="small">AppImage: one file, runs without installing</span></td><td class="size">134.4 MB</td></tr>
-        <tr><td>Player</td><td>Linux (x86_64)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v2.3.0/videolore-player-2.3.0-linux-x86_64.tar.gz">videolore-player-2.3.0-linux-x86_64.tar.gz</a><br><span class="small">Archive with the executable</span></td><td class="size">144.8 MB</td></tr>
-        <tr><td>Sources</td><td>All</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v2.3.0/videolore-2.3.0-third-party-source.tar.xz">videolore-2.3.0-third-party-source.tar.xz</a><br><span class="small">Source code of the bundled ffmpeg</span></td><td class="size">32.0 MB</td></tr>
+        <tr><td>Installer (all three)</td><td>Windows (x86_64)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v3.3.1/videolore-setup-3.3.1-windows-x86_64.exe">videolore-setup-3.3.1-windows-x86_64.exe</a><br><span class="small">Setup wizard with a choice of programs</span></td><td class="size">68.5 MB</td></tr>
+        <tr><td>Installer (all three)</td><td>macOS (Apple silicon)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v3.3.1/videolore-setup-3.3.1-macos-aarch64.pkg">videolore-setup-3.3.1-macos-aarch64.pkg</a><br><span class="small">Package with a choice of programs, installs to Applications</span></td><td class="size">74.6 MB</td></tr>
+        <tr><td>Installer (all three)</td><td>Linux (x86_64)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v3.3.1/videolore-setup-3.3.1-linux-x86_64.AppImage">videolore-setup-3.3.1-linux-x86_64.AppImage</a><br><span class="small">Graphical installer with a choice of programs</span></td><td class="size">160.0 MB</td></tr>
+        <tr><td>Editor</td><td>Windows (x86_64)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v3.3.1/videolore-3.3.1-windows-x86_64.zip">videolore-3.3.1-windows-x86_64.zip</a><br><span class="small">Zip with the program</span></td><td class="size">81.7 MB</td></tr>
+        <tr><td>Editor</td><td>macOS (Apple silicon)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v3.3.1/videolore-3.3.1-macos-aarch64.zip">videolore-3.3.1-macos-aarch64.zip</a><br><span class="small">Zip with the app</span></td><td class="size">65.3 MB</td></tr>
+        <tr><td>Editor</td><td>Linux (x86_64)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v3.3.1/videolore-3.3.1-linux-x86_64.AppImage">videolore-3.3.1-linux-x86_64.AppImage</a><br><span class="small">AppImage: one file, runs without installing</span></td><td class="size">140.3 MB</td></tr>
+        <tr><td>Editor</td><td>Linux (x86_64)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v3.3.1/videolore-3.3.1-linux-x86_64.tar.gz">videolore-3.3.1-linux-x86_64.tar.gz</a><br><span class="small">Archive with the executable</span></td><td class="size">151.1 MB</td></tr>
+        <tr><td>Player</td><td>Windows (x86_64)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v3.3.1/videolore-player-3.3.1-windows-x86_64.zip">videolore-player-3.3.1-windows-x86_64.zip</a><br><span class="small">Zip with the program</span></td><td class="size">79.7 MB</td></tr>
+        <tr><td>Player</td><td>macOS (Apple silicon)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v3.3.1/videolore-player-3.3.1-macos-aarch64.zip">videolore-player-3.3.1-macos-aarch64.zip</a><br><span class="small">Zip with the app</span></td><td class="size">62.4 MB</td></tr>
+        <tr><td>Player</td><td>Linux (x86_64)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v3.3.1/videolore-player-3.3.1-linux-x86_64.AppImage">videolore-player-3.3.1-linux-x86_64.AppImage</a><br><span class="small">AppImage: one file, runs without installing</span></td><td class="size">137.4 MB</td></tr>
+        <tr><td>Player</td><td>Linux (x86_64)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v3.3.1/videolore-player-3.3.1-linux-x86_64.tar.gz">videolore-player-3.3.1-linux-x86_64.tar.gz</a><br><span class="small">Archive with the executable</span></td><td class="size">147.9 MB</td></tr>
+        <tr><td>Screen spy</td><td>Windows (x86_64)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v3.3.1/videolore-screen-spy-3.3.1-windows-x86_64.zip">videolore-screen-spy-3.3.1-windows-x86_64.zip</a><br><span class="small">Zip with the program</span></td><td class="size">78.0 MB</td></tr>
+        <tr><td>Screen spy</td><td>macOS (Apple silicon)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v3.3.1/videolore-screen-spy-3.3.1-macos-aarch64.zip">videolore-screen-spy-3.3.1-macos-aarch64.zip</a><br><span class="small">Zip with the app</span></td><td class="size">60.6 MB</td></tr>
+        <tr><td>Screen spy</td><td>Linux (x86_64)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v3.3.1/videolore-screen-spy-3.3.1-linux-x86_64.AppImage">videolore-screen-spy-3.3.1-linux-x86_64.AppImage</a><br><span class="small">AppImage: one file, runs without installing</span></td><td class="size">135.4 MB</td></tr>
+        <tr><td>Screen spy</td><td>Linux (x86_64)</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v3.3.1/videolore-screen-spy-3.3.1-linux-x86_64.tar.gz">videolore-screen-spy-3.3.1-linux-x86_64.tar.gz</a><br><span class="small">Archive with the executable</span></td><td class="size">145.8 MB</td></tr>
+        <tr><td>Sources</td><td>All</td><td><a href="https://github.com/andrealorenzani/videolore/releases/download/v3.3.1/videolore-3.3.1-third-party-source.tar.xz">videolore-3.3.1-third-party-source.tar.xz</a><br><span class="small">Source code of the bundled ffmpeg</span></td><td class="size">32.1 MB</td></tr>
       </tbody>
     </table>
     </div>
     <ul class="facts hint">
-      <li>The installers are not code-signed yet, so Windows (SmartScreen) and macOS (Open Anyway in System Settings &gt; Privacy &amp; Security) ask for a one-time confirmation the first time a program is opened; the README explains the steps.</li>
-      <li>The Linux files are made for x86_64 Ubuntu LTS and Fedora.</li>
+      <li>The installers are not code-signed, so Windows (SmartScreen) and macOS (Open Anyway in System Settings &gt; Privacy &amp; Security) ask for a one-time confirmation the first time a program is opened; the README explains the steps.</li>
+      <li>Supported: Linux x86_64 (Ubuntu 24.04 LTS and current Fedora), macOS on Apple silicon (macOS 11.0 or newer) and Windows x86_64. Not supported: Intel Macs, Windows on ARM and Linux on ARM.</li>
       <li>Subtitles are made on the computer; the speech files (Fast 32 MB, Balanced 190 MB or Most accurate 574 MB) are downloaded once, only after you agree, and checked by checksum. On Windows and Linux this needs a processor with AVX2 (Intel Haswell 2013, AMD Excavator or newer); on an older processor a message says so and everything else works.</li>
-      <li>Older versions are on the <a href="https://github.com/andrealorenzani/videolore/releases">Releases</a> page; the latest build on main, with its installers, is on the <a href="https://github.com/andrealorenzani/videolore/actions/workflows/build.yml?query=branch%3Amain">build page</a>. From source: Rust 1.100 or newer, <code>cargo build --release --locked</code> (the player with <code>-p videolore-player</code>).</li>
+      <li>Older versions are on the <a href="https://github.com/andrealorenzani/videolore/releases">Releases</a> page; the latest build on main is on the <a href="https://github.com/andrealorenzani/videolore/actions/workflows/build.yml?query=branch%3Amain">build page</a>. From source: Rust 1.100 or newer, <code>cargo build --release --locked</code> (the player with <code>-p videolore-player</code>).</li>
     </ul>
   </section>
 
   <section aria-labelledby="privacy-title">
     <h2 id="privacy-title">Privacy and quality</h2>
     <ul class="facts">
-      <li>No account, no telemetry and no update check. The only network use is the speech model download for subtitles, after your consent, over HTTPS and checked by its checksum before use.</li>
-      <li>ffmpeg is started with argument lists, never through a shell. Media files, projects, settings, downloads and typed text are treated as untrusted: size limits, strict checks and tests with hostile files; source files are never written.</li>
+      <li>No account, no telemetry and no update check. The only network use is the speech model download for subtitles, after your consent, over HTTPS and checked by its SHA-256 checksum before use.</li>
+      <li>ffmpeg is started with argument lists, never through a shell, and reads only files. Media files, projects, settings, downloads and typed text are treated as untrusted: size limits, strict checks and tests with hostile files; source files are never written.</li>
       <li>Temporary files stay in a folder readable only by you and are removed when a job ends or, after a crash, at the next start.</li>
-      <li>The preview and the export are built by the same code from the same project, so what you see is what is exported; exports of older projects are compared with recorded command lines, so a project keeps exporting the same video after an update.</li>
-      <li>About 1,170 automated tests (997 library tests, 118 that run the real ffmpeg, 48 for the player, plus structure and page checks); the whole suite runs in about two minutes; line coverage 95.1%, and each of the 320 implemented requirements is checked by at least one test.</li>
-      <li>Every change is built and checked automatically for Linux, macOS and Windows; the release files are built by the same automatic process.</li>
-      <li>At most 3 ffmpeg processes run at a time by default (up to 6 at "Maximum speed").</li>
-      <li>Measured: the blurred background of Change aspect costs about 2 ms a frame at 1080p and at 4K (a frame at 25 fps lasts 40 ms); 360 spatial sound is prepared about 69 times faster than real time; a 144-point LUT (80 MB file) is ready in the preview in about 2.3 s; memory does not grow with the length of the source.</li>
+      <li>The preview and the export are built by the same code from the same project, so what you see is what is exported.</li>
+      <li>1,370 automatic tests at release 3.3.1: 1,091 for the editor's library, 134 that export and preview real videos with ffmpeg, 65 for the player, 57 for the screen spy, 6 for the installer, and checks of the module structure, this page and the community files. Line coverage 94.6% (at least 85% is required on every change), and each of the 367 implemented requirements is checked by at least one test.</li>
+      <li>Every change is built and checked automatically for Linux, macOS and Windows: formatting, lints, tests, the licences and security advisories of all libraries, and the bundled third-party notices; a version tag builds the installers and publishes the release.</li>
+      <li>3 to 6 ffmpeg processes run at a time, by the chosen "How hard videolore works" level.</li>
+      <li>Measured: a still picture is drawn only when the picture at the playhead changes, so a burst of edits renders once; the blurred background of Change aspect takes 2.9 to 3.1 s on a 4K test; 360 spatial sound is prepared about 69 times faster than real time; a 256-point LUT is ready after about 12 s, with the picture shown without it meanwhile; the window stays responsive while an export and speech recognition run together.</li>
+      <li>Not met yet: subtitle timing on real speech (43% of words within 0.3 s, the target is 90%); Faster export is not always quicker than the normal method; a moving-camera 360 export runs at about a third of real time at 1080p.</li>
     </ul>
   </section>
 
@@ -644,16 +711,19 @@
       </thead>
       <tbody>
         <tr><td>eframe 0.37</td><td>The window and its controls (egui)</td><td>(authors: Emil Ernerfeldt, MIT OR Apache-2.0)</td></tr>
-        <tr><td>cpal 0.18</td><td>Sound playback in the preview</td><td>(RustAudio project, Apache-2.0)</td></tr>
+        <tr><td>cpal 0.18</td><td>Sound playback in the preview, and sound capture in the screen recorder</td><td>(RustAudio project, Apache-2.0)</td></tr>
+        <tr><td>display-info 0.5</td><td>Lists the screens in the screen recorder</td><td>(Apache-2.0)</td></tr>
         <tr><td>rfd 0.18</td><td>The file open and save dialogs</td><td>(Copyright (c) 2022 Bartłomiej Maryńczak, MIT)</td></tr>
-        <tr><td>whisper-rs 0.16</td><td>Speech recognition for subtitles</td><td>(tazz4843, Unlicense)</td></tr>
+        <tr><td>whisper-rs 0.16</td><td>Speech recognition for subtitles (whisper.cpp, compiled in)</td><td>(tazz4843, Unlicense)</td></tr>
         <tr><td>ureq 3.5</td><td>Downloads the speech model you approve</td><td>(Copyright (c) 2019 Martin Algesten, MIT OR Apache-2.0)</td></tr>
+        <tr><td>sha2 0.11</td><td>Checks downloads by their SHA-256 checksum</td><td>(The RustCrypto Project Developers, MIT OR Apache-2.0)</td></tr>
+        <tr><td>sysinfo 0.40</td><td>Reads the computer's cores and memory to choose the settings</td><td>(MIT)</td></tr>
         <tr><td>serde 1</td><td>Reads and writes project files</td><td>(authors: Erick Tryzelaar and David Tolnay, MIT OR Apache-2.0)</td></tr>
         <tr><td>image 0.25</td><td>Reads the splash screen pictures</td><td>(the image-rs developers, MIT OR Apache-2.0)</td></tr>
         <tr><td>fontdb 0.24</td><td>Finds the fonts installed on the computer for texts</td><td>(authors: Yevhenii Reizner, MIT)</td></tr>
         <tr><td>harfrust 0.12</td><td>Shapes the text to measure titles and subtitles</td><td>(MIT)</td></tr>
         <tr><td>skrifa 0.44</td><td>Reads the font files to measure texts</td><td>(MIT OR Apache-2.0)</td></tr>
-        <tr><td>ffmpeg 9.0.2</td><td>Reads, encodes and renders video, sound and subtitles (bundled in the installers)</td><td>(the FFmpeg developers, GPL-3.0-or-later builds)</td></tr>
+        <tr><td>ffmpeg 9.0.2</td><td>Reads, encodes and renders video, sound and subtitles (bundled: the BtbN build on Linux and Windows, Martin Riedl's arm64 build on macOS)</td><td>(the FFmpeg developers, GPL-3.0-or-later builds)</td></tr>
         <tr><td>Phosphor Icons</td><td>The icons of buttons, menus and lists (bundled as a font)</td><td>(Phosphor Icons, MIT)</td></tr>
         <tr><td>Noto Sans Bold</td><td>The subtitle font (bundled)</td><td>(SIL Open Font License 1.1)</td></tr>
       </tbody>
@@ -661,7 +731,7 @@
   </section>
 
   <footer>
-    <p class="small">Page updated on 22 November 2026 for release 2.3.0.</p>
+    <p class="small">Page updated on 1 December 2026 for release 3.3.1.</p>
     <p class="small">Copyright (C) 2026 <a href="https://andrealorenzani.github.io">Andrea Lorenzani</a>.</p>
     <p class="small">Released under the GNU General Public License v3.0. See <a href="https://github.com/andrealorenzani/videolore/blob/main/LICENSE">LICENSE</a>, and the <a href="https://github.com/andrealorenzani/videolore">source code on GitHub</a>.</p>
   </footer>
