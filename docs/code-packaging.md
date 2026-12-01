@@ -62,6 +62,9 @@ pull request.
   or the 9.1 branch. Check a new pin against the release's `checksums.sha256`.
 - `scripts/fetch-ffmpeg.sh <target> <dir>` downloads, checks the SHA-256 and extracts only
   `ffmpeg`, `ffprobe` (and the DLLs on Windows).
+- Every download (these scripts and the speech files in `build.yml`) uses
+  `curl --retry 3 --retry-delay 5 --retry-all-errors -o <file>`: any failed request is tried
+  again, curl empties the file first, and the SHA-256 check follows.
 - `scripts/package.sh` refuses a copy without the encoders libx264, libx265, libvpx-vp9, libopus,
   the video hardware encoders of its system (Linux: `h264/hevc_nvenc`, `_qsv`, `_vaapi`; Windows:
   `_nvenc`, `_qsv`, `_amf`; macOS: `_videotoolbox`) and the filters subtitles, amix, alimiter,

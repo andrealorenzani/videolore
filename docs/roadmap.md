@@ -226,6 +226,7 @@ Why: presentation items; they matter when the page or the start screen changes.
 - **Smaller project page images** — about 341 KB of GIFs. (source: 1.4.1)
 - **Content-Security-Policy hashes on the project page.** (source: 2.0.4)
 - **Package list for the player on crates.io** — only if published. (source: 1.6.2)
+- **Retry for the packaging tools and sources** — `cargo install cargo-packager` and the `git clone` in `scripts/package.sh` have no retry, unlike the other downloads (retry on any error since 3.3.1). (source: 3.3.1, retry after HTTP 618 on the build server)
 
 ## Accepted limits (explained, not planned)
 - **Installers are not code-signed** — each system asks for a one-time confirmation; signing is not planned. (source: 2.0.2, decision)

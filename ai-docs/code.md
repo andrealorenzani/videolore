@@ -9,6 +9,9 @@
 - Libraries: lock updated (cc 1.12, sha2 0.11.3, sysinfo 0.40.5, zerocopy 0.8.66, toml_edit, walkdir…; dirs-sys now pulls windows-sys 0.101 on Windows). HELD: ahash 0.8.12 (0.8.15 drops getrandom and changes egui hash order: `every_menu_item_and_toolbar_button_shows_its_icon`, `menus_list_every_item_with_shortcut_and_availability` find "Save as…" for "Save"; two `clarity_ux_tests` keyframe click/arrow tests fail) — re-check with `cargo update -p ahash` and those 4 tests. harfrust 0.16/skrifa 0.50 stay with egui's epaint; syn 3 (dev) not now (second syn in the tree).
 - ffmpeg pin check 2026-12-01: every URL of packaging/ffmpeg.lock answers 200. BtbN keeps dailies ~2 weeks (oldest listed 2026-11-17) and month-ends; autobuild-2026-11-27 goes ~2026-12-11. Month-end 2026-11-30 exists but is 9.1-7 (`ffmpeg-n9.1-7-gb19b76de55-*-9.1`); month-end 2026-10-31 is 9.0.2-39 (`ffmpeg-n9.0.2-39-g7adfbe40dc-{linux64-gpl,win64-gpl-shared}-9.0`). Re-pin needs Andrea's choice (9.0.2-39 = no version change for tests; 9.1 = new major, CONTRIBUTING + assert_pinned + docs).
 
+## 3.3.1 CI fix: downloads
+- Every curl download (fetch-ffmpeg.sh, package.sh x3, build.yml speech files): `--retry 3 --retry-delay 5 --retry-all-errors` into `-o` (guard `packaging.rs:every_download_retries_all_errors_into_a_file`; needs curl >= 7.71). A CI run got status 618 once. A templated workflow change needs `check.sh --ack`.
+
 ## Deviations from the plans (kept for the architect and later work)
 - 3.3.0: ADR-286 setpts formulas wrong, used out(u)=2D-2*sqrt(D(D-u)) and 2*sqrt(L*u); one `setpts` over the clip, `fps` holds the frame, `tpad` after it (no ramp pieces, no per-piece `sendcmd`). `AddedTracks` inline `[_;8]` (Clip stays Copy). Mixed tracks summed AFTER main track volume/Clean/speech, before clip fades (ADR-293 said before). Clip mute/volume act on the main track only. `Bullet.off` (serde skip) when the file is no longer 360. Installer marker `.videolore-setup`. Download names `videolore-setup-<v>-{windows-x86_64.exe,macos-aarch64.pkg,linux-x86_64.AppImage}`; macOS app names keep the display name. cargo-packager only macOS; NSIS with the pinned makensis. REQ-384 "gap" case does not exist. Popup refusals: message under the fields + status line. Bullet time Effects row = click/double-click on the target clip.
 - 3.2.0: no `MediaKind::Project` (`MediaItem.from`, JSON `from_abs`/`from_rel`); imports in `<work_root>/imports/<key>.mkv`; key = version tag + source path + bytes + used files' size/mtime + child keys; `MAX_PROJECT_BYTES` 96 MiB; walk capped at 64 projects; recorder delay removed from the audio (`atrim=start_sample=1200`); strips batch up to 2 s source step; player lengths cached by path; import check also synchronous before the popup.
@@ -55,7 +58,6 @@
 - 3.2.0: old videos in `imports/` never removed; rebuild check reads and hashes projects at each open; cancel of a rebuild leaves the item until reopen; strips of a re-analysed changed file stay until reload.
 - 3.1.0: Subtitles popup lists the tracks of the selected/first clip's file for a whole-video creation; a clip with track ≠ 0 is always re-encoded (ADR-246); a proxy holds every audio stream; "As subtitle track" preview is Classic; Effects section scrolls at 800 px. 3.1.2 limits: docs/code-screen-spy.md § Known limits.
 - Timing gate not `best_of`: `lut_tests::a_lut_is_prepared_in_the_background_...`. Not met: REQ-315 (8.7 % of 20 %), REQ-177 (43 % of 90 %); docs/code-measurements.md.
-- clone-workflow templates are stale for build.yml and scripts code-map, coverage, feature-coverage, req-code, symbol, version (`check.sh` fails): /change-workflow territory.
 - Shared file `ai-docs/roadmap-2_0-checkpoint.md` (header: delete after 2.0.4) still holds my stale sections "Principal Engineer", "… 2.1.0", "… 2.2.0".
 
 ## Index of docs/code*.md
@@ -202,12 +204,12 @@
 - docs/code-packaging.md § The installers' ffmpeg — L28-32 (5 lines)
 - docs/code-packaging.md § The Linux installer (`installer/`, crate `videolore-setup`) — L33-39 (7 lines)
 - docs/code-packaging.md § cargo-packager configuration (macOS) — L40-50 (11 lines)
-- docs/code-packaging.md § Bundled ffmpeg — L51-72 (22 lines)
-- docs/code-packaging.md § videolore screen spy (3.1.2) — L73-79 (7 lines)
-- docs/code-packaging.md § Notices — L80-91 (12 lines)
-- docs/code-packaging.md § Desktop integration — L92-114 (23 lines)
-- docs/code-packaging.md § Manual checklist per OS (before publishing a release) — L115-138 (24 lines)
-- docs/code-packaging.md § Known limitations — L139-156 (18 lines)
+- docs/code-packaging.md § Bundled ffmpeg — L51-75 (25 lines)
+- docs/code-packaging.md § videolore screen spy (3.1.2) — L76-82 (7 lines)
+- docs/code-packaging.md § Notices — L83-94 (12 lines)
+- docs/code-packaging.md § Desktop integration — L95-117 (23 lines)
+- docs/code-packaging.md § Manual checklist per OS (before publishing a release) — L118-141 (24 lines)
+- docs/code-packaging.md § Known limitations — L142-159 (18 lines)
 - docs/code-player.md § Code — videolore player and the workspace (1.6.0, start screen 1.6.2) — L1-4 (4 lines)
 - docs/code-player.md § Workspace — L5-20 (16 lines)
 - docs/code-player.md § Modules of `player/src` — L21-34 (14 lines)

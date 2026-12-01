@@ -406,6 +406,35 @@ mod tests {
         assert!(check < compile);
     }
 
+    /// A server error that `curl --retry` alone does not repeat (such as 618) must not
+    /// fail a build; the download goes to `-o`, which curl empties before a new attempt
+    /// (a pipe or `>` would keep the partial data).
+    #[test]
+    fn every_download_retries_all_errors_into_a_file() {
+        for (name, text, downloads) in [
+            ("package.sh", include_str!("../scripts/package.sh"), 3),
+            (
+                "fetch-ffmpeg.sh",
+                include_str!("../scripts/fetch-ffmpeg.sh"),
+                1,
+            ),
+            ("build.yml", BUILD_YML, 1),
+        ] {
+            let calls: Vec<_> = text
+                .lines()
+                .map(str::trim)
+                .filter(|l| l.starts_with("curl -"))
+                .collect();
+            assert_eq!(calls.len(), downloads, "{name}");
+            for call in calls {
+                assert!(
+                    call.starts_with("curl -fsSL --retry 3 --retry-delay 5 --retry-all-errors -o "),
+                    "{name}: {call}"
+                );
+            }
+        }
+    }
+
     /// A pinned tool whose file changed fails (a wrong hash in a lock file that points at a
     /// local file), and the right hash passes: the same function checks the NSIS toolchain.
     // covers: REQ-228

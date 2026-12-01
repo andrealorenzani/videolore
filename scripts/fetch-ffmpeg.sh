@@ -28,8 +28,10 @@ sha256() {
 }
 
 # download URL SHA FILE
+# --retry-all-errors: also retries statuses curl does not call transient; with -o, curl
+# empties the file before a new attempt, and the checksum is checked after the last one.
 download() {
-    curl -fsSL --retry 3 --retry-delay 5 -o "$3" "$1"
+    curl -fsSL --retry 3 --retry-delay 5 --retry-all-errors -o "$3" "$1"
     local got; got=$(sha256 "$3")
     if [[ "$got" != "$2" ]]; then
         echo "checksum mismatch for $1: expected $2, got $got" >&2

@@ -5,6 +5,8 @@ Changes since the last release, newest first. Each entry: version and date-time.
 ## 3.3.1 — 2026-11-30 00:38 +0000
 ### Fixed
 - The installer configuration check in CI now fails when the screen recorder has a file association, as it should; before, this check could never fail.
+- Downloads retry on any error: a pinned tool download failed with an HTTP 618 error on the build server, so every download in the packaging scripts and the build workflow now retries on any error (curl `--retry-all-errors`), and a test checks it.
+- A failed signature download no longer leaves a partial file in the source archive.
 ### Changed
 - Code reorganised with no behaviour change: the timeline is split into modules, the tests moved to their own files, and a shared skip helper is used; the tests run faster.
 - Compatible library updates: sha2 0.11.3 and sysinfo 0.40.5; lock file refreshed; third-party notices regenerated.
@@ -12,6 +14,7 @@ Changes since the last release, newest first. Each entry: version and date-time.
 - Verification run of 2026-12-01: the coverage run passed (94.6%); two time-limit tests failed on a loaded machine (v22 blurred fill cost, REQ-314; hw real hardware check, REQ-061) and both pass when run alone. Added to the roadmap, Priority 1.
 ### Workflow
 - The installer configuration check no longer needs xmllint: a Python check verifies that the XML is well formed.
+- The clone manifest hash for `.github/workflows/build.yml` was re-acknowledged; no template content changed.
 
 ## 3.3.0 — 2026-11-29 21:50 +0000
 ### Added

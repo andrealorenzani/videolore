@@ -101,12 +101,14 @@ sha256() {
 }
 
 # fetch_tool NAME FILE: downloads a pinned tool from packaging/tools.lock and checks it.
+# --retry-all-errors (every curl here): also retries statuses curl does not call transient;
+# with -o, curl empties the file before a new attempt.
 fetch_tool() {
     local url sha
     url=$(lockval "$toolslock" "$1" url)
     sha=$(lockval "$toolslock" "$1" sha256)
     [[ -n "$url" && -n "$sha" ]] || { echo "no pinned tool $1 in $toolslock" >&2; exit 1; }
-    curl -fsSL --retry 3 -o "$2" "$url"
+    curl -fsSL --retry 3 --retry-delay 5 --retry-all-errors -o "$2" "$url"
     [[ "$(sha256 "$2")" == "$sha" ]] || { echo "checksum mismatch for $1" >&2; exit 1; }
 }
 
@@ -604,14 +606,14 @@ sources)
         url=$(lockval packaging/ffmpeg.lock "$t" source)
         file="$src/ffmpeg-source-$(basename "$url")"
         if [[ ! -f "$file" ]]; then
-            curl -fsSL --retry 3 -o "$file" "$url"
+            curl -fsSL --retry 3 --retry-delay 5 --retry-all-errors -o "$file" "$url"
             want=$(lockval packaging/ffmpeg.lock "$t" source_sha256)
             if [[ -n "$want" && "$(sha256 "$file")" != "$want" ]]; then
                 echo "checksum mismatch for $url" >&2
                 exit 1
             fi
             if [[ "$url" == https://ffmpeg.org/* ]]; then
-                curl -fsSL --retry 3 -o "$file.asc" "$url.asc" || true
+                curl -fsSL --retry 3 --retry-delay 5 --retry-all-errors -o "$file.asc" "$url.asc" || rm -f "$file.asc"
             fi
         fi
         repo=$(lockval packaging/ffmpeg.lock "$t" build_scripts)

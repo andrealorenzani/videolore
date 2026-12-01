@@ -83,7 +83,7 @@ jobs:
           mkdir -p .stt-model
           base=https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1
           for f in ggml-tiny-q5_1.bin ggml-small-q5_1.bin ggml-large-v3-turbo-q5_0.bin; do
-            curl -fsSL --retry 3 -o ".stt-model/$f" "$base/$f"
+            curl -fsSL --retry 3 --retry-delay 5 --retry-all-errors -o ".stt-model/$f" "$base/$f"
           done
           sha256sum -c - <<'SUMS'
           818710568da3ca15689e31a743197b520007872ff9576237bda97bd1b469c3d7  .stt-model/ggml-tiny-q5_1.bin
