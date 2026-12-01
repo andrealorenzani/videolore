@@ -1,0 +1,418 @@
+# ai-notes: business (owner: product-manager)
+
+AI-only notes. Only the product-manager edits this file and its sub-documents. Dense format.
+
+## Index (human docs, one line per heading; read a range with sed -n 'A,Bp')
+- docs/business.md § title — L1-2 (2 lines)
+- docs/business.md § Purpose — L3-7 (5 lines)
+- docs/business.md § Users — L8-14 (7 lines)
+- docs/business.md § Constraints — L15-21 (7 lines)
+- docs/business.md § Key decisions — L22-42 (21 lines)
+- docs/business.md § Documents — L43-45 (3 lines)
+- docs/business.md § Editing and projects — L46-53 (8 lines)
+- docs/business.md § Effects and frame — L54-63 (10 lines)
+- docs/business.md § Text and subtitles — L64-70 (7 lines)
+- docs/business.md § Picture, 360 and LUT — L71-77 (7 lines)
+- docs/business.md § Export, audio and performance — L78-84 (7 lines)
+- docs/business.md § Player and installation — L85-91 (7 lines)
+- docs/business.md § Community — L92-94 (3 lines)
+- docs/business.md § Versions 3.1.0 to 3.3.0 — L95-102 (8 lines)
+- docs/business.md § Known limitations — L103-105 (3 lines)
+- docs/business.md § Out of scope — L106-112 (7 lines)
+- docs/business-editing.md § intro — L1-4 (4 lines)
+- docs/business-editing.md § Features — L5-13 (9 lines)
+- docs/business-editing.md § Requirements — L14-15 (2 lines)
+- docs/business-editing.md § Media and projects (REQ-001..004, 026..029, 094, 105, 113, 123, 149, 324) — L16-31 (16 lines)
+- docs/business-editing.md § Timeline (REQ-005..012, 083) — L32-42 (11 lines)
+- docs/business-editing.md § Project as media (3.2.0, REQ-371..373) — L43-47 (5 lines)
+- docs/business-editing.md § Preview (REQ-013, 034, 035, 144, 155) — L48-54 (7 lines)
+- docs/business-editing.md § Responsiveness and performance (REQ-032, 033, 038, 039) — L55-60 (6 lines)
+- docs/business-editing.md § Key decisions — L61-69 (9 lines)
+- docs/business-editing.md § Project format history — L70-72 (3 lines)
+- docs/business-editing.md § Known limitations — L73-81 (9 lines)
+- docs/business-editing.md § Out of scope — L82-83 (2 lines)
+- docs/business-timeline.md § intro — L1-6 (6 lines)
+- docs/business-timeline.md § Features (3.2.0) — L7-11 (5 lines)
+- docs/business-timeline.md § Requirements — L12-13 (2 lines)
+- docs/business-timeline.md § Ruler marks (REQ-367) — L14-16 (3 lines)
+- docs/business-timeline.md § Pointer line (REQ-368) — L17-19 (3 lines)
+- docs/business-timeline.md § Picture strip (REQ-369, 370) — L20-23 (4 lines)
+- docs/business-timeline.md § Key decisions (3.2.0) — L24-27 (4 lines)
+- docs/business-timeline.md § Out of scope — L28-31 (4 lines)
+- docs/business-timeline.md § Known limitations — L32-33 (2 lines)
+- docs/business-ui.md § intro — L1-6 (6 lines)
+- docs/business-ui.md § Features — L7-21 (15 lines)
+- docs/business-ui.md § Requirements — L22-23 (2 lines)
+- docs/business-ui.md § Layout (REQ-024, 066-068) — L24-29 (6 lines)
+- docs/business-ui.md § Menus, toolbar, shortcuts and status bar (REQ-025, 069-074) — L30-44 (15 lines)
+- docs/business-ui.md § Effects (pointer) — L45-48 (4 lines)
+- docs/business-ui.md § Timeline ruler (REQ-093) — L49-51 (3 lines)
+- docs/business-ui.md § Clips, context menus, recent projects, drag and drop (REQ-078..081) — L52-57 (6 lines)
+- docs/business-ui.md § Key decisions — L58-68 (11 lines)
+- docs/business-ui.md § Known limitations — L69-73 (5 lines)
+- docs/business-ui.md § Out of scope — L74-77 (4 lines)
+- docs/business-effects.md § intro — L1-6 (6 lines)
+- docs/business-effects.md § Requirements — L7-8 (2 lines)
+- docs/business-effects.md § Effects (REQ-075, 107, 082, 147, 076, 077) — L9-26 (18 lines)
+- docs/business-effects.md § Key decisions — L27-30 (4 lines)
+- docs/business-text.md § intro — L1-6 (6 lines)
+- docs/business-text.md § Features — L7-15 (9 lines)
+- docs/business-text.md § Requirements (REQ-108..111, 115, 116) — L16-17 (2 lines)
+- docs/business-text.md § Adding text (REQ-108) — L18-20 (3 lines)
+- docs/business-text.md § Text effects (REQ-109) — L21-23 (3 lines)
+- docs/business-text.md § On the timeline and on the picture (REQ-110, 111) — L24-27 (4 lines)
+- docs/business-text.md § Box, size and Context Menu (REQ-115, 116) — L28-31 (4 lines)
+- docs/business-text.md § Readable text (2.0.3) (REQ-156..167) — L32-46 (15 lines)
+- docs/business-text.md § Text box and size (2.2.0; REQ-318, 319, 323; vocabulary) — L47-57 (11 lines)
+- docs/business-text.md § Key decisions — L58-67 (10 lines)
+- docs/business-text.md § Known limitations — L68-74 (7 lines)
+- docs/business-text.md § Out of scope — L75-79 (5 lines)
+- docs/business-picture.md § intro — L1-4 (4 lines)
+- docs/business-picture.md § Features — L5-13 (9 lines)
+- docs/business-picture.md § Requirements — L14-15 (2 lines)
+- docs/business-picture.md § Boxes, size and Context Menu (REQ-096..099, 106, 117, 146) — L16-24 (9 lines)
+- docs/business-picture.md § 360 video (REQ-100..105, 112) — L25-33 (9 lines)
+- docs/business-picture.md § Key decisions — L34-42 (9 lines)
+- docs/business-picture.md § Known limitations — L43-53 (11 lines)
+- docs/business-picture.md § Out of scope — L54-57 (4 lines)
+- docs/business-frame.md § intro — L1-6 (6 lines)
+- docs/business-frame.md § Features — L7-13 (7 lines)
+- docs/business-frame.md § Requirements (intro) — L14-15 (2 lines)
+- docs/business-frame.md § Change aspect (REQ-124..126, 326, 335) — L16-22 (7 lines)
+- docs/business-frame.md § Scale and Move (REQ-127..129, 145, 148) — L23-29 (7 lines)
+- docs/business-frame.md § Effects list, menus and markers (REQ-130) — L30-32 (3 lines)
+- docs/business-frame.md § Picture rules and export (REQ-131) — L33-35 (3 lines)
+- docs/business-frame.md § Project file (REQ-132) — L36-38 (3 lines)
+- docs/business-frame.md § Key decisions — L39-49 (11 lines)
+- docs/business-frame.md § Known limitations — L50-61 (12 lines)
+- docs/business-frame.md § Out of scope — L62-64 (3 lines)
+- docs/business-subtitles.md § intro — L1-4 (4 lines)
+- docs/business-subtitles.md § Features — L5-16 (12 lines)
+- docs/business-subtitles.md § Requirements — L17-18 (2 lines)
+- docs/business-subtitles.md § Creating and editing (REQ-014..018, 044, 085) — L19-27 (9 lines)
+- docs/business-subtitles.md § Subtitles already in the video (REQ-086, 087, 095) — L28-38 (11 lines)
+- docs/business-subtitles.md § Subtitles from the clip's tracks (REQ-339) — L39-41 (3 lines)
+- docs/business-subtitles.md § Saving subtitles as a file (REQ-088) — L42-44 (3 lines)
+- docs/business-subtitles.md § Position on screen and selection (REQ-089..092) — L45-50 (6 lines)
+- docs/business-subtitles.md § Placement and selection (2.0.3) (REQ-168..176) — L51-62 (12 lines)
+- docs/business-subtitles.md § Key decisions — L63-73 (11 lines)
+- docs/business-subtitles.md § Known limitations — L74-81 (8 lines)
+- docs/business-subtitles.md § Out of scope — L82-88 (7 lines)
+- docs/business-subtitle-accuracy.md § intro — L1-4 (4 lines)
+- docs/business-subtitle-accuracy.md § Status of the accuracy target (REQ-177) — L5-11 (7 lines)
+- docs/business-subtitle-accuracy.md § Requirements (REQ-177 planned; 178, 179 implemented) — L12-16 (5 lines)
+- docs/business-subtitle-accuracy.md § Key decisions — L17-22 (6 lines)
+- docs/business-subtitle-accuracy.md § Known limitations — L23-26 (4 lines)
+- docs/business-subtitle-accuracy.md § Out of scope — L27-30 (4 lines)
+- docs/business-export.md § intro — L1-4 (4 lines)
+- docs/business-export.md § Features — L5-13 (9 lines)
+- docs/business-export.md § Requirements (REQ-021..023, 036, 037) — L14-20 (7 lines)
+- docs/business-export.md § Export dialog (1.4.0) (REQ-118..122) — L21-27 (7 lines)
+- docs/business-export.md § Faster export (0.4.0) (REQ-055, 060..065) — L28-38 (11 lines)
+- docs/business-export.md § Speed and format names (2.0.4; REQ-220..224) — L39-45 (7 lines)
+- docs/business-export.md § Key decisions — L46-60 (15 lines)
+- docs/business-export.md § Known limitations — L61-67 (7 lines)
+- docs/business-export.md § Out of scope — L68-72 (5 lines)
+- docs/business-music.md § intro — L1-4 (4 lines)
+- docs/business-music.md § Features — L5-10 (6 lines)
+- docs/business-music.md § Requirements (REQ-019, 020, 043, 084) — L11-16 (6 lines)
+- docs/business-music.md § Clean audio (REQ-114) — L17-19 (3 lines)
+- docs/business-music.md § Key decisions — L20-27 (8 lines)
+- docs/business-music.md § Known limitations — L28-32 (5 lines)
+- docs/business-music.md § Out of scope — L33-35 (3 lines)
+- docs/business-install.md § intro — L1-4 (4 lines)
+- docs/business-install.md § Features — L5-13 (9 lines)
+- docs/business-install.md § Requirements (REQ-030, 031, 040..042, 388, 389) — L14-22 (9 lines)
+- docs/business-install.md § Key decisions — L23-31 (9 lines)
+- docs/business-install.md § Known limitations — L32-38 (7 lines)
+- docs/business-install.md § Decided questions (3.3.0; Q-IN1) — L39-41 (3 lines)
+- docs/business-install.md § Out of scope — L42-44 (3 lines)
+- docs/business-performance.md § intro — L1-4 (4 lines)
+- docs/business-performance.md § Features — L5-18 (14 lines)
+- docs/business-performance.md § Requirements — L19-20 (2 lines)
+- docs/business-performance.md § Automatic setup (REQ-045..049) — L21-27 (7 lines)
+- docs/business-performance.md § Performance (REQ-050..053, 056) — L28-36 (9 lines)
+- docs/business-performance.md § Safety (REQ-057..059) — L37-41 (5 lines)
+- docs/business-performance.md § Code structure (2.0.1) (REQ-151..153) — L42-46 (5 lines)
+- docs/business-performance.md § Quality goals (QG-01..10, no covers) — L47-60 (14 lines)
+- docs/business-performance.md § Key decisions — L61-73 (13 lines)
+- docs/business-performance.md § Known limitations — L74-79 (6 lines)
+- docs/business-performance.md § Out of scope — L80-84 (5 lines)
+- docs/business-splash.md § intro — L1-6 (6 lines)
+- docs/business-splash.md § Features — L7-11 (5 lines)
+- docs/business-splash.md § Requirements — L12-13 (2 lines)
+- docs/business-splash.md § Splash screen (REQ-133, 134, 154) — L14-18 (5 lines)
+- docs/business-splash.md § Show option (REQ-295, "Never" removed 2.3.0) — L19-21 (3 lines)
+- docs/business-splash.md § Key decisions — L22-28 (7 lines)
+- docs/business-splash.md § Known limitations — L29-34 (6 lines)
+- docs/business-splash.md § Out of scope — L35-36 (2 lines)
+- docs/business-lut.md § intro — L1-6 (6 lines)
+- docs/business-lut.md § Features — L7-13 (7 lines)
+- docs/business-lut.md § Requirements — L14-15 (2 lines)
+- docs/business-lut.md § Apply LUT (REQ-135) — L16-18 (3 lines)
+- docs/business-lut.md § LUT files and export (REQ-136) — L19-21 (3 lines)
+- docs/business-lut.md § Project file (REQ-137) — L22-24 (3 lines)
+- docs/business-lut.md § Importing the user's LUT files (2.1.0; REQ-300, 301) — L25-29 (5 lines)
+- docs/business-lut.md § Key decisions — L30-35 (6 lines)
+- docs/business-lut.md § Known limitations — L36-40 (5 lines)
+- docs/business-lut.md § Out of scope — L41-43 (3 lines)
+- docs/business-player.md § intro — L1-6 (6 lines)
+- docs/business-player.md § Features — L7-15 (9 lines)
+- docs/business-player.md § Requirements — L16-17 (2 lines)
+- docs/business-player.md § The program (REQ-138) — L18-20 (3 lines)
+- docs/business-player.md § 360 video (REQ-139) — L21-23 (3 lines)
+- docs/business-player.md § Subtitles (REQ-140) — L24-26 (3 lines)
+- docs/business-player.md § Audio track (REQ-338) — L27-29 (3 lines)
+- docs/business-player.md § Full screen (REQ-141) — L30-32 (3 lines)
+- docs/business-player.md § Start screen (REQ-150) — L33-35 (3 lines)
+- docs/business-player.md § Opening, preferences and playlist (REQ-248..256, 355, 356) — L36-48 (13 lines)
+- docs/business-player.md § Playlist and picture (REQ-374..376, 3.2.0) — L49-53 (5 lines)
+- docs/business-player.md § Key decisions — L54-59 (6 lines)
+- docs/business-player.md § Known limitations — L60-67 (8 lines)
+- docs/business-player.md § Out of scope — L68-71 (4 lines)
+- docs/business-screen-spy.md § intro — L1-6 (6 lines)
+- docs/business-screen-spy.md § Features (3.1.2) — L7-15 (9 lines)
+- docs/business-screen-spy.md § Requirements (intro) — L16-17 (2 lines)
+- docs/business-screen-spy.md § The program (REQ-341) — L18-20 (3 lines)
+- docs/business-screen-spy.md § Window and preview (REQ-342, 343) — L21-24 (4 lines)
+- docs/business-screen-spy.md § Screen (REQ-344) — L25-27 (3 lines)
+- docs/business-screen-spy.md § Output file (REQ-345, 346) — L28-31 (4 lines)
+- docs/business-screen-spy.md § Formats (REQ-347, 348) — L32-35 (4 lines)
+- docs/business-screen-spy.md § Sound (REQ-357, 377) — L36-39 (4 lines)
+- docs/business-screen-spy.md § Platforms (REQ-358) — L40-42 (3 lines)
+- docs/business-screen-spy.md § Recording (REQ-349..351) — L43-47 (5 lines)
+- docs/business-screen-spy.md § Settings (REQ-352) — L48-50 (3 lines)
+- docs/business-screen-spy.md § Key decisions (3.1.2) — L51-59 (9 lines)
+- docs/business-screen-spy.md § Known limitations — L60-74 (15 lines)
+- docs/business-screen-spy.md § Out of scope — L75-80 (6 lines)
+- docs/business-icons.md § intro — L1-6 (6 lines)
+- docs/business-icons.md § Features — L7-13 (7 lines)
+- docs/business-icons.md § Requirements — L14-15 (2 lines)
+- docs/business-icons.md § Icons (REQ-142, 143) — L16-19 (4 lines)
+- docs/business-icons.md § Key decisions — L20-24 (5 lines)
+- docs/business-icons.md § Known limitations — L25-27 (3 lines)
+- docs/business-icons.md § Out of scope — L28-29 (2 lines)
+- docs/business-verification.md § intro — L1-6 (6 lines)
+- docs/business-verification.md § Automated (2.0.2 and later) — L7-12 (6 lines)
+- docs/business-verification.md § Manual checklist (2.0.2; items 1-8) — L13-24 (12 lines)
+- docs/business-verification.md § Manual checks 2.0.4 (items 9-35; not a blocker) — L25-53 (29 lines)
+- docs/business-verification.md § Manual checks of 3.1.0 (items 36-37; not a blocker) — L54-57 (4 lines)
+- docs/business-verification.md § Manual checks of 3.1.2 (items 38-41; not a blocker) — L58-62 (5 lines)
+- docs/business-verification.md § Manual checks of 3.2.0 (items 42-50; not a blocker) — L64-74 (11 lines)
+- docs/business-verification.md § Manual checks of 3.3.0 (items 51-57; high priority, open) — L75-82 (8 lines)
+- docs/business-bullet-time.md § intro — L1-4 (4 lines)
+- docs/business-bullet-time.md § Features (3.3.0) — L5-9 (5 lines)
+- docs/business-bullet-time.md § Requirements (REQ-378..382) — L10-16 (7 lines)
+- docs/business-bullet-time.md § Decisions (Q-BT1, decided; options kept) — L17-19 (3 lines)
+- docs/business-bullet-time.md § Key decisions (3.3.0) — L20-24 (5 lines)
+- docs/business-bullet-time.md § Known limitations — L25-27 (3 lines)
+- docs/business-bullet-time.md § Out of scope — L28-29 (2 lines)
+- docs/business-transitions.md § intro — L1-4 (4 lines)
+- docs/business-transitions.md § Features (3.3.0) — L5-9 (5 lines)
+- docs/business-transitions.md § Requirements (REQ-383..385) — L10-14 (5 lines)
+- docs/business-transitions.md § Key decisions (3.3.0) — L15-21 (7 lines)
+- docs/business-transitions.md § Known limitations — L22-24 (3 lines)
+- docs/business-transitions.md § Out of scope — L25-26 (2 lines)
+- docs/business-subtitle-files.md § intro — L1-4 (4 lines)
+- docs/business-subtitle-files.md § Requirements (REQ-180..188) — L5-15 (11 lines)
+- docs/business-subtitle-files.md § Key decisions — L16-21 (6 lines)
+- docs/business-subtitle-files.md § Known limitations — L22-24 (3 lines)
+- docs/business-subtitle-files.md § Out of scope — L25-27 (3 lines)
+- docs/business-editing-gestures.md § intro — L1-4 (4 lines)
+- docs/business-editing-gestures.md § Autosave and recovery (REQ-189, 190) — L5-8 (4 lines)
+- docs/business-editing-gestures.md § Timeline gestures (REQ-191..195) — L9-15 (7 lines)
+- docs/business-editing-gestures.md § Undo and selection (REQ-196, 197) — L16-19 (4 lines)
+- docs/business-editing-gestures.md § Guides (REQ-198, 199) — L20-23 (4 lines)
+- docs/business-editing-gestures.md § Key decisions — L24-29 (6 lines)
+- docs/business-editing-gestures.md § Out of scope — L30-31 (2 lines)
+- docs/business-keyframes.md § intro — L1-4 (4 lines)
+- docs/business-keyframes.md § Requirements (REQ-200..205) — L5-12 (8 lines)
+- docs/business-keyframes.md § Key decisions — L13-16 (4 lines)
+- docs/business-hardware-export.md § intro — L1-4 (4 lines)
+- docs/business-hardware-export.md § Faster is quicker (REQ-206..211) — L5-12 (8 lines)
+- docs/business-hardware-export.md § Hardware reach (REQ-212..219) — L13-22 (10 lines)
+- docs/business-hardware-export.md § Key decisions — L23-27 (5 lines)
+- docs/business-hardware-export.md § Out of scope — L28-29 (2 lines)
+- docs/business-platforms.md § intro — L1-4 (4 lines)
+- docs/business-platforms.md § CI checks (REQ-225..228) — L5-10 (6 lines)
+- docs/business-platforms.md § Installers and file managers (REQ-229, 231) — L11-14 (4 lines)
+- docs/business-platforms.md § Windows and Linux: one window (REQ-230) — L15-17 (3 lines)
+- docs/business-platforms.md § macOS and Wayland (REQ-232, 233) — L18-21 (4 lines)
+- docs/business-platforms.md § Key decisions — L22-27 (6 lines)
+- docs/business-platforms.md § Out of scope — L28-30 (3 lines)
+- docs/business-interface.md § intro — L1-4 (4 lines)
+- docs/business-interface.md § Window and popups (REQ-234..239) — L5-12 (8 lines)
+- docs/business-interface.md § Toolbar and shortcuts (REQ-240..242, 247) — L13-18 (6 lines)
+- docs/business-interface.md § Look and text (REQ-243..246) — L19-24 (6 lines)
+- docs/business-interface.md § Key decisions — L25-29 (5 lines)
+- docs/business-interface.md § Out of scope — L30-32 (3 lines)
+- docs/business-360-video.md § intro — L1-4 (4 lines)
+- docs/business-360-video.md § Subtitles and texts on the sphere (REQ-257..260) — L5-10 (6 lines)
+- docs/business-360-video.md § Export and files (REQ-261..266) — L11-18 (8 lines)
+- docs/business-360-video.md § Camera (REQ-267..273) — L19-27 (9 lines)
+- docs/business-360-video.md § Key decisions — L28-34 (7 lines)
+- docs/business-360-video.md § Out of scope — L35-37 (3 lines)
+- docs/business-effects-frame.md § intro — L1-4 (4 lines)
+- docs/business-effects-frame.md § Fades, music and sound (REQ-274..280, 340, 386, 387) — L5-16 (12 lines)
+- docs/business-effects-frame.md § Clip timing and picture (REQ-281, 282, 283, 284..286, 287, 332) — L17-26 (10 lines)
+- docs/business-effects-frame.md § Effects list and Change aspect (REQ-288) — L27-29 (3 lines)
+- docs/business-effects-frame.md § LUT options (REQ-289..294) — L30-37 (8 lines)
+- docs/business-effects-frame.md § Key decisions — L38-46 (9 lines)
+- docs/business-effects-frame.md § Out of scope — L47-49 (3 lines)
+- docs/business-quality.md § intro — L1-4 (4 lines)
+- docs/business-quality.md § Preview copies and cache (REQ-296, 297) — L5-8 (4 lines)
+- docs/business-quality.md § Project page (REQ-298, 299) — L9-12 (4 lines)
+- docs/business-quality.md § Quality goals and engineering items (QG-11..18; no covers) — L13-22 (10 lines)
+- docs/business-quality.md § Key decisions — L23-26 (4 lines)
+- docs/business-quality.md § Out of scope — L27-28 (2 lines)
+- docs/business-applied-effects.md § intro — L1-6 (6 lines)
+- docs/business-applied-effects.md § Features — L7-12 (6 lines)
+- docs/business-applied-effects.md § Requirements (intro) — L13-14 (2 lines)
+- docs/business-applied-effects.md § Applied effects widget (REQ-302, 303) — L15-18 (4 lines)
+- docs/business-applied-effects.md § Order and reorder (REQ-304, 305) — L19-22 (4 lines)
+- docs/business-applied-effects.md § Project file (REQ-311) — L23-25 (3 lines)
+- docs/business-applied-effects.md § Edge cases and rules for the builders — L26-34 (9 lines)
+- docs/business-applied-effects.md § Layout and the order of all effects (REQ-317, 320..322) — L35-44 (10 lines)
+- docs/business-applied-effects.md § Key decisions — L45-50 (6 lines)
+- docs/business-applied-effects.md § Known limitations — L51-57 (7 lines)
+- docs/business-applied-effects.md § Out of scope — L58-60 (3 lines)
+- docs/business-subtitle-styles.md § intro — L1-6 (6 lines)
+- docs/business-subtitle-styles.md § Features — L7-13 (7 lines)
+- docs/business-subtitle-styles.md § Requirements (intro) — L14-15 (2 lines)
+- docs/business-subtitle-styles.md § Shadow (REQ-306, 307) — L16-19 (4 lines)
+- docs/business-subtitle-styles.md § Word highlight colours (REQ-308) — L20-22 (3 lines)
+- docs/business-subtitle-styles.md § Enlarge word and Typewriter (REQ-309, 310, 333, 334) — L23-28 (6 lines)
+- docs/business-subtitle-styles.md § As subtitle track (REQ-337) — L29-31 (3 lines)
+- docs/business-subtitle-styles.md § Edge cases and rules for the builders — L32-40 (9 lines)
+- docs/business-subtitle-styles.md § Key decisions (2.1.0) — L41-45 (5 lines)
+- docs/business-subtitle-styles.md § Known limitations — L46-51 (6 lines)
+- docs/business-subtitle-styles.md § Out of scope — L52-54 (3 lines)
+- docs/business-speed.md § title and intro — L1-6 (6 lines)
+- docs/business-speed.md § Features — L7-13 (7 lines)
+- docs/business-speed.md § Requirements (intro) — L14-15 (2 lines)
+- docs/business-speed.md § Large LUTs in the preview (REQ-312, D63) — L16-18 (3 lines)
+- docs/business-speed.md § Applied effects column (REQ-313) — L19-21 (3 lines)
+- docs/business-speed.md § Blurred fill in playback (REQ-314) — L22-24 (3 lines)
+- docs/business-speed.md § Faster export on integrated graphics (REQ-315, planned) — L25-27 (3 lines)
+- docs/business-speed.md § Picture items (REQ-316) — L28-30 (3 lines)
+- docs/business-speed.md § Reused subtitles (REQ-177 pointer) — L31-33 (3 lines)
+- docs/business-speed.md § Key decisions — L34-39 (6 lines)
+- docs/business-speed.md § Scope — L40-43 (4 lines)
+- docs/business-speed.md § Known limitations — L44-48 (5 lines)
+- docs/business-overlap.md § intro — L1-4 (4 lines)
+- docs/business-overlap.md § Features — L5-13 (9 lines)
+- docs/business-overlap.md § Requirements (REQ-325, 327..331, 336) — L14-22 (9 lines)
+- docs/business-overlap.md § Key decisions — L23-27 (5 lines)
+- docs/business-overlap.md § Out of scope — L28-31 (4 lines)
+- docs/business-overlap.md § Known limitations — L32-34 (3 lines)
+- docs/business-community.md § title — L1-2 (2 lines)
+- docs/business-community.md § Purpose — L3-5 (3 lines)
+- docs/business-community.md § Users — L6-10 (5 lines)
+- docs/business-community.md § Features (implemented, 3.1.3) — L11-19 (9 lines)
+- docs/business-community.md § Requirements (REQ-359..366) — L20-29 (10 lines)
+- docs/business-community.md § Key decisions — L30-37 (8 lines)
+- docs/business-community.md § Repository settings to set by hand on github.com — L38-46 (9 lines)
+- docs/business-community.md § Out of scope — L47-49 (3 lines)
+- docs/business-community.md § Known limitations — L50-53 (4 lines)
+
+Line range convention: heading to the line before the next heading. Re-check after any edit (grep -n '^#'). Refreshed at RELEASE 3.3.1 by hand (no shell tool): docs/business.md and the verification and bullet-time headings only; other ranges unchanged.
+
+## Sub-documents (owner: product-manager)
+- ai-docs/business-requirements.md — REQ map by document, status, amendments, early requirements 001-044.
+  - § Status and map — L5-13 (9 lines)
+  - § REQ -> human doc — L14-43 (30 lines)
+  - § Coverage rule — L44-46 (3 lines)
+  - § Early requirements — L47-67 (21 lines)
+- ai-docs/business-decisions.md — standing rules, closed questions, MINOR defaults in force, rejected or considered ideas (all versions), pointers to the current risks and assumptions.
+  - § Standing rules (C, D numbers kept) — L5-23 (19 lines)
+  - § Closed questions — L24-33 (10 lines)
+  - § MINOR defaults in force — L34-41 (8 lines)
+  - § Rejected or considered — L42-64 (23 lines)
+  - § Product risks — L65-67 (3 lines)
+  - § Assumptions — L68-71 (4 lines)
+
+## Status (STATUS 3.3.0, updated at RELEASE 3.3.1)
+- Implemented: all REQ-001..389 except REQ-177 and REQ-315 (planned); REQ-333 reads "(implemented; replaced by REQ-334)". Planned (not met, measured result in the text): REQ-177 (accuracy target: 43% speech-region, 82% Fast) and REQ-315 (integrated graphics, about 9% against 20%). Unassigned: REQ-353, 354. Removed: REQ-283 (line kept). Next free ID: REQ-390.
+- Latest STATUS per version: 3.1.0 (2026-11-24), 3.1.2 (2026-11-26; 16 requirements), 3.1.3 (2026-11-26; 8), 3.2.0 (2026-11-28; 11), 3.3.0 (2026-11-30; 12; pending STATUS amendments of REQ-011, 040, 041, 042, 341, 388, 389 applied). The texts of each version are in docs/business.md "Versions 3.1.0 to 3.3.0" and the owning documents.
+- Open questions: none.
+- Open for Andrea (roadmap, not blocking): the second speech clip and the decisions REQ-177 and REQ-315; manual checks 36-37, 38-41, 42-50 and 51-57 (docs/business-verification.md); assumptions A-3.3-2, A-3.3-3, A-3.3-5, A-3.3-6 (not confirmed at STATUS 3.3.0); manual steps of 3.1.3 on github.com and the mailbox community@andrealorenzani.name.
+
+## RELEASE 3.3.1 consolidation (step 2, 2026-11-30)
+- docs/roadmap.md rewritten as 14 prioritised bands plus accepted limits and Not planned; docs/roadmap_tasks.md rewritten as batches 4.0.1 to 4.0.14 (next major 4.0.0 opens the series). Old batches 3.0.x are gone.
+- Manual checks 51-57: released without them (Andrea, 2026-11-30); kept as high priority open items (roadmap Priority 1; verification heading changed). The roadmap line that said to run them before the release is reworded.
+- Check of the 1.3.0 limitation "Video edits do not move text items": still true at 3.3.1 (text items keep their timeline time when the video is edited, as music does, REQ-043; docs/business-text.md key decisions; absolute-time items keep time when a cross dissolve moves clips). Kept as roadmap Priority 3 item "Text that follows video edits" (decision). Not written in the README (documenter's call).
+- URGENT ffmpeg pin: still true (BtbN 2026-11-27 build expected to disappear around mid December 2026); kept as roadmap Priority 1 first item and batch 4.0.1.
+- Duplicated roadmap items merged (pinned daily build = URGENT item). Accepted limits extended with the Documenter's cleaned list (not code-signed, subtitle lines not following Scale or Move, texts before 2.0.3, track "Track 1", Subtitles popup audio choice).
+- Compacted: docs/business.md 3.1.0 to 3.3.0 version blocks merged into one section (all REQ ids, accepted deviations and the installer names kept); business-bullet-time and business-verification wording "not a blocker" changed for 3.3.0 checks.
+- github_page/after release.md: Product Manager section appended.
+- Process: no shell tool in this session; scripts/doc-index.sh was not run; ranges counted by grep -n and by hand. Next session with a shell: run scripts/doc-index.sh.
+
+## Decisions in force (3.1.0 to 3.3.0)
+- [MINOR] 3.1.0 Enlarge word: the line box grows upwards; the line's centre stays; old projects with Enlarge word change layout on opening (release note).
+- [MINOR] 3.1.0 As subtitle track: editor preview keeps drawing the lines (the one exception to REQ-131 parity); the track has text and times only (no shadow, colours, Enlarge word, Typewriter); 360 export writes the track; Export dialog's Subtitles choice is locked to the track while this style is set.
+- [MINOR] 3.1.0 Overlap media row: after Add Text, same look as the other rows.
+- [MINOR] 3.1.0 Player: menu named "Audio"; first track by default; choice kept in the session only (as REQ-251); not saved.
+- [MINOR] 3.1.0 Subtitles effect keeps the REQ-087 question (Use or Recognise) and adds the Audio track choice (REQ-340 list).
+- [MINOR] 3.1.0 Volume and track: one audio track per clip reaches the preview and the export (no mix); a clip without the effect uses the first track (old projects keep their sound); Merge also needs the same track (REQ-008). Names "Volume and track" and "Audio" final, checked by manual checks 36-37.
+- [MINOR] 3.1.0 Analysis of media records every audio track like REQ-086; media analysed before is analysed again like REQ-186.
+- [MINOR] Project format: the new settings change the file; the architect chose the number; older versions refuse with their message (REQ-029).
+- Accepted by Andrea 2026-11-24 (3.1.0): Subtitles audio choice is popup state; the REQ-335 defect was in the preview; "As subtitle track" preview uses Classic look; "Track 1" for a file not yet analysed.
+- 3.1.2 (REFINE 2026-11-25/26, Andrea): Q-SS1 (c) computer sound and microphone mixed into one track (REQ-357); Open… replaces the list (REQ-355); four video formats: 1280x720 30 fps MP4, 1920x1080 30 fps MP4 (default), 1920x1080 60 fps MP4, 3840x2160 30 fps MP4 (REQ-347); audio AAC (default), MP3, WAV; WAV saved as .mkv (option A; REQ-348, 347, 345); other pairs unchanged; no pair refused. Linux: X11 and XWayland only; native Wayland shows a message before Start and records nothing (REQ-358). macOS: computer sound needs 14.6 or later; older Macs get a message at Start (REQ-357); recorder installer minimum therefore not 14.6.
+- 3.1.2 [MINOR]: default folder = the system's video folder (Movies on macOS; Andrea 2026-11-26), default name "screen-recording" plus date and time (REQ-345); existing file: Replace or Cancel popup, Cancel starts nothing (REQ-346); preview low fps, not in the file (REQ-343); window four parts, File menu with Quit and About (REQ-342); failure keeps the written part and names the cause (REQ-350); Close while recording asks Stop and close or Cancel (REQ-351); settings remembered outside the recording folder (REQ-352); no start screen for the recorder; a missing source (no microphone, computer sound not available or not permitted) stops the start with a message (REQ-357); Cancel start during checks stops nothing and unlocks the choices (REQ-349); recording length: no maximum, disk space is the limit.
+- 3.1.2 player: Open… replaces the current list with the selected videos (REQ-355); Add to playlist appends several files at any time without stopping playback; title shows "n of N" (REQ-356).
+- 3.1.3 (decisions 2026-11-26): conduct reports to community@andrealorenzani.name (Q-C1, Andrea; security only via GitHub private reporting); Contributor Covenant 2.1 (CC BY 4.0, attribution kept, copied from the official source); internal workflow files kept as they are (Q-C2 a; REQ-366 scope: community files, README, LICENSE); owner default accepted: documenter writes community files, principal-engineer writes presence and forbidden-term tests. [MINOR] contributions welcome, Andrea reviews, no merge promise, no CLA, GPL-3.0 inbound = outbound; support GitHub issues only, Discussions off; supported version: latest release only; issue forms: blank issues off, chooser links support and private reporting; bug form asks version, OS, steps, expected and actual result.
+- 3.2.0 [MINOR]: project as media is a link, rebuilt from the source file when this project is reopened (popup "when you reload"); "at that moment" = the timeline at import time; no snapshot semantics. New media kind (format 16). Picture strip default ON; source frames only, no effects; background generation (REQ-032 style); uses preview copies (REQ-038). Ruler steps: frame, second, minute, 10 minutes, hour; REQ-093 labels stay. Playlist total only for two or more videos; removing the playing video plays the next; the last removed stops. Take screenshot: PNG through a save dialog, Pictures folder, name "video name" plus time; no shortcut; shows the frame as on screen (subtitle lines, 360 view); nothing written next to the video. REQ-377: noise reduction of the mixed track on all platforms, no switch; 10 dB target is an assumption checked on a fixture.
+- 3.3.0 [MINOR] reverse bullet time: 360 clips only (flat clips greyed with the reason); one per clip; frame = playhead by default; initial length 0-10 s (default 1 s); rotation Horizontal or Vertical (default Horizontal); rotation duration 0.5-30 s (default 4 s); final length 0-10 s (default 1 s); lengths in timeline seconds; footage limits (slowing needs footage before the frame, speeding after it); sound muted during the effect; clip grows by the rotation and the extra slowing and speeding time; turn right for Horizontal, up for Vertical; camera path continues from the frame's view. Confirmed at STATUS: A-3.3-1 bullet time needs speed 100%.
+- 3.3.0 [MINOR] cross dissolve: only at a boundary with a fade on both sides between adjacent clips; length = REQ-274 fade length; uses the clips' own ends; linear sound crossfade; out-only and in-only fades keep fade through colour (choice greyed). Q-XD1 (a, REFINE 2026-11-29): the clips overlap by the dissolve length; the timeline gets shorter; later clips move earlier; all footage kept.
+- 3.3.0 [MINOR] fade colour: default black; any colour from the editor's colour control; picture only (sound fade unchanged); whole-video copies carry the colour; boundary with both fades has one colour per side.
+- 3.3.0 [MINOR] added tracks: Add track lists only other tracks of a multi-track file; Mix sums into the clip's sound; Separate track is its own stream in the export and the player's Audio menu, not in the editor preview; own volume 0-100% default 100%; keyframed volume on the main track only; Merge needs the same tracks; a clip with a separate track is never stream copied; containers that cannot hold several audio streams are refused for such a project. Accepted 2026-11-30: added tracks mixed after the main track's volume, mute, Clean audio and Normalise speech (REQ-386).
+- 3.3.0 installer: all three programs ticked by default; Windows component page (REQ-040); the executables of each program keep being published (REQ-389: per-program zips for Windows and macOS, Linux AppImage and tar.gz); uninstall removes only installed programs, never user data. Q-IN1 (a, REFINE 2026-11-28): macOS .pkg with component page, unsigned, installs to /Applications after the administrator prompt (A-3.3-6); Linux graphical AppImage installer with choice page, no terminal; names videolore-setup-<version>-windows-x86_64.exe, -macos-aarch64.pkg, -linux-x86_64.AppImage.
+- 3.3.0 Q-BT1 (a): the camera turn is written into the 360 export (REQ-382).
+- Architecture plan 3.3.0: ADR-285..298 (architecture-plan-3.3.0.md; the architect's assumptions A-3.3-1..6 as above).
+
+## Decisions in force (2.0.x to 2.3.0, kept)
+- Overlap is bound to one clip (one-clip rule); several overlaps per clip allowed (MINOR); no free overlay on the picture.
+- Ctrl/Command only for the aspect-stretch of an overlap; normal edge drag keeps the media's ratio (REQ-327). Ctrl or Command: MOV cropped, GIF and PNG stretched (MINOR).
+- Add Picture replaced by Overlap media; old Add Picture items become overlaps on the clip under their start, else stay picture items (REQ-330). Add media = File > Import media… (label "Add media", REQ-324).
+- Overlap GIF/MOV plays once then transparent; PNG still (REQ-328). MOV sound not played; MOV without alpha drawn opaque; a 360 export does not draw overlaps; overlay placed at the playhead, refused with a status line when no clip is under it; default length 3 s cut to the clip; overlay above 1920 x 1080 previewed at half size, export full size (REQ-331); 16 MP limit for overlay files.
+- Edits with overlaps (REQ-329): cut overlap keeps its part; an edit that removes overlaps shows one warning with the count (OK removes, Cancel cancels the edit; one undo restores). Split keeps each part on its half, no popup (accepted). Change speed rescales overlap times.
+- Overlap lane: one shared lane, sub-rows, at most three visible, wheel scroll (REQ-325; lane shown only while overlaps exist).
+- Volume is keyframable as its own effect (Q3, REQ-280); one Volume effect per clip; 2.2.0 volume keys migrate unchanged (REQ-332); Clip details "Volume keys" row removed; volume gain = (percent/100)^2 (D12).
+- Crop removed (Q4, REQ-283); old crops dropped on opening with one status line (REQ-332). Opening status line: "Opening: N clip(s) changed by the conversion (M crop(s) dropped, K picture(s) made overlaps)" (confirmed).
+- Change speed kept as its own effect (Q5, REQ-281): 50-200%, not keyframed; one clip or all clips (one copy per clip, REQ-147 rule); fixed first in the order (MINOR).
+- Clip Change aspect: Fit and empty space as the whole video (Q1 both, Q2, REQ-326); default of a new clip: Fit on width and black (MINOR). Change aspect applies to the whole video or to a clip (REQ-326).
+- Stored "Never" splash value read as "Once for each version" (Q9, REQ-295).
+- Enlarge word (2.3.0 REQ-333) replaced by REQ-334 in 3.1.0 (keeps its base).
+- 2.2.0: whole-video effects are a copy on each clip (REQ-147, REQ-148); whole-video Fade IN/OUT first/last only (REQ-083); whole-video popup and whole-video mark removed (REQ-303); Change aspect not copied (double-click sets the project frame); picture rows take their default place, not the top (REQ-321); picture item limit 16,000,000 px for PNG only (REQ-316, ADR-192 count and size rejected).
+- 2.2.0 REQ-312 (D63): `.cube` route kept, background preparation with progress; binary HALD, .m3d and smaller preview table rejected. REQ-318/323 (D64): the text box governs size; optional per-text maximum 2-50%, empty = 10% cap.
+- 2.2.0 REQ-320: order reorderable inside Picture and Sound groups; Speed fixed first (later: Crop out, Overlap media in, Change speed fixed).
+- 2.1.0 REQ-301 option C (D62): LUT copies only above 20 MB (path only); REQ-292 choices. REQ-305 accepted: old projects keep stacking; new LUT or picture on top.
+- 2.0.4 decisions D57-D61: CJK fonts are system fonts (D61, installer size); Enhance speech is normalisation without a model (D61); English only (D60); feature coverage 100%, line coverage 85%.
+- 2.0.2: installers not code-signed (Andrea). 360 export prioritises speed (Andrea, 2026-11-20).
+- 2.3.0 Andrea decisions (closed): Q2 Fit plus empty space as the whole video; Q6 overlap GIF/MOV plays once; Q7 one warning for overlap removal; Q8 Add Picture items become overlaps; Q9 "Never" read as "Once for each version".
+- Format history: project format 17 (3.3.0), 16 (3.2.0), 15 (3.1.0), 14 (2.3.0), 13 (2.2.0), 12 (2.1.0), 11 (2.0.4). Older versions refuse newer files with a message and leave them untouched (REQ-029).
+
+## Product risks (current, after 3.3.0)
+- R1 alpha video: MOV with alpha and GIF transparency may be decoded opaque by hardware decoders; software path used where needed (roadmap 4.0.7, 4.0.8).
+- R2 project formats 14 to 17 are refused by older versions; release notes say so (roadmap Priority 1).
+- R5 migration of 2.2.0 projects (volume keys, speed, crop): covered by REQ-332 tests; a real 2.2.0 file check is advisable (not confirmed in the docs).
+- R6 the clip Fit default (width or height) changes a clip's picture only when the user picks again. R8 Change speed "all clips" is a new use of the copy rule for a non-keyframed effect.
+- Measured limits users may meet: REQ-315 (about 9% against 20% on one Intel computer); REQ-177 (43-82% against 90%); overlays above 1920x1080 at half size in preview; a 4000x4000 PNG overlay about 830 MB in export.
+- 3.1.0: R9 "As subtitle track" preview and export differ on purpose (stated in the popup and release notes); R10 Enlarge word layout change for old projects (release note); R11 a track's look depends on the player; R12 one audio track per export (out of scope).
+- 3.1.2: R-SS1 macOS screen capture permission may fail at first use (message must say so); R-SS2 computer sound on macOS needs 14.6 and may need an extra system driver (refused with a message); R-SS3 Open… replacing the list may surprise (release notes); R-SS4 the four formats confirmed, other sizes may be asked; R-SS5 Replace overwrites a file (only guard: the popup); R-SS6 a mix can drown the voice or the computer sound (no level control; separate tracks out of scope); R-SS7 WAV in MKV may open less readily in some players (state it); R-SS8 native Wayland gets no recording (message, REQ-358).
+- 3.1.3: R-GH1 public files show internal workflow (Q-C2 accepted); R-GH2 no conduct channel until the mailbox is live; R-GH3 private reporting is off by default on github.com; R-GH4 covenant text must be exact.
+- 3.2.0: R-T1 project as media rebuild slow and changes when the source changes (popup, release note); R-T2 a moved source gives a missing-source refusal; R-T3 picture strips cost CPU and disk (REQ-370 turns them off); R-T4 noise reduction may thin quiet speech (3 dB acceptance); R-T5 screenshots include the drawn subtitle lines (state it); R-T6 the playlist total shows dashes until every length is known (ADR-281); R-T7 format 16 refused by 3.1.x and older (release note); R-T8 the 96 MiB file limit and the 64-project import cap may block a large project.
+- 3.3.0: R-BT1 the 360 export of bullet time writes the turn (Q-BT1); R-BT2 a long slowed part makes a clip much longer (the popup shows the new length); R-BT3 one per clip may disappoint (release notes). R-CD1 a short clip limits the dissolve (half of the shorter clip); R-CD2 users may expect a dissolve to add time (popup states it). R-MX1 mixed tracks can clip (no limiter); R-MX2 a player may play only the first audio stream (release note); R-MX3 Separate track in MKV/MP4 depends on the player. R-IN1 one installer is larger, and one broken installer blocks all three; R-IN2 macOS and Linux installer forms decided (Q-IN1); R-IN3 old per-program download links disappear (release note); R-IN4 the editor's sound and the recorder share one ffmpeg install (architect).
+- Unsigned installers: a one-time confirmation on first launch. Wayland drops do not work where the library does not report them. Autosave writes to the cache every 2 minutes. Accessibility support may cost frame time.
+
+## Assumptions
+- Measured on the developer's computers only: 1% dropped frames for 60 s at 1080p (REQ-314 gate), the 4K blur step, Iris Plus G7 target as the low end of the QG-05 estimate (REQ-315); a 256-point LUT preview takes about 12 s (measured, not gated).
+- Speech-recognition alignment tests run on the development machine only; the CI version is to confirm. The fixture for REQ-177 needs the second clip from Andrea.
+- Enlarge word: the base is the baseline of the line; the box grows upwards.
+- 3.1.2: the recorder works on Windows, macOS and Linux like the other programs (MINOR); recording to the system's video folder is what most users expect (MINOR); no maximum length (MINOR).
+- 3.2.0: 10 dB noise target (checked on a fixture); Pictures folder exists on the three systems; ruler breakpoints within the stated steps are the architect's.
+- 3.3.0: A-3.3-1 confirmed (bullet time needs speed 100%); A-3.3-2 lengths are source footage, A-3.3-3 clip volume law in REQ-386 (gain 0.25 at 50%), A-3.3-5 per-program zips and Linux AppImage and tar.gz, A-3.3-6 macOS .pkg installs to /Applications: not confirmed at STATUS, kept as written. Mixed tracks are summed without a limiter.
+- Project format numbers as assigned by the code (17 at 3.3.0).
+
+## Open questions
+- none. Decisions Andrea needs are in the roadmap ("Decisions Andrea needs to make" in docs/roadmap_tasks.md).

@@ -1,0 +1,273 @@
+# ai-notes: code
+
+<!-- AI-only. Owner: principal-engineer. Find a paragraph: grep -n here, then sed -n 'A,Bp' <doc>. Regenerate the index: scripts/doc-index.sh docs/code*.md. Code facts: scripts/code-map.sh, req-code.sh, symbol.sh, module-deps.sh (docs/scripts.md). Earlier versions: git and releases/. -->
+
+## State (3.3.1 release consolidation)
+- Suite green on pin 9.0.2-982: fmt; clippy default / no-default (all-features = default); `cargo test --workspace` 1091 lib (3 ignored) + 134 integration (5 ignored) + 7 module_cycles + 2 page + 9 community + player 61+4 + recorder 49+7+1 + installer 1+5; line 94.6 % (95.0 at 3.3.0); feature 367/367; deny, notices, version ok.
+- Suite time (built, load ~12, 8 threads): before 271 s wall (lib 55 s, integration 140 s), after 257 s (lib 51 s, integration 121 s; the before run stopped at the player, full ~290 s). Slowest now: see docs/code-testing.md § Suite size and time.
+- Release changes (no behaviour change): inline tests of timeline, stt, project, camera, media, text, preview moved to `<module>/tests.rs` (raw lines kept, `"../tests/` include paths now `"../../tests/`); `timeline/frames.rs` = LUT/keys/aspect `impl Timeline` (`put_lut`, `keys_of` are `pub(super)`); `base::skip::{is_false, is_default}` replaced 8 copies; 3 redundant clones; tests: AV1/VP9 hw test runs best/fast/green exports concurrently, v13 sphere tests run their two exports concurrently, LUT generators (`lut::parse::tests::Gen`, v16 `big_cube`) build lines from per-value tables (same bytes).
+- Libraries: lock updated (cc 1.12, sha2 0.11.3, sysinfo 0.40.5, zerocopy 0.8.66, toml_edit, walkdir…; dirs-sys now pulls windows-sys 0.101 on Windows). HELD: ahash 0.8.12 (0.8.15 drops getrandom and changes egui hash order: `every_menu_item_and_toolbar_button_shows_its_icon`, `menus_list_every_item_with_shortcut_and_availability` find "Save as…" for "Save"; two `clarity_ux_tests` keyframe click/arrow tests fail) — re-check with `cargo update -p ahash` and those 4 tests. harfrust 0.16/skrifa 0.50 stay with egui's epaint; syn 3 (dev) not now (second syn in the tree).
+- ffmpeg pin check 2026-12-01: every URL of packaging/ffmpeg.lock answers 200. BtbN keeps dailies ~2 weeks (oldest listed 2026-11-17) and month-ends; autobuild-2026-11-27 goes ~2026-12-11. Month-end 2026-11-30 exists but is 9.1-7 (`ffmpeg-n9.1-7-gb19b76de55-*-9.1`); month-end 2026-10-31 is 9.0.2-39 (`ffmpeg-n9.0.2-39-g7adfbe40dc-{linux64-gpl,win64-gpl-shared}-9.0`). Re-pin needs Andrea's choice (9.0.2-39 = no version change for tests; 9.1 = new major, CONTRIBUTING + assert_pinned + docs).
+
+## 3.3.1 CI fix: downloads
+- Every curl download (fetch-ffmpeg.sh, package.sh x3, build.yml speech files): `--retry 3 --retry-delay 5 --retry-all-errors` into `-o` (guard `packaging.rs:every_download_retries_all_errors_into_a_file`; needs curl >= 7.71). A CI run got status 618 once. A templated workflow change needs `check.sh --ack`.
+
+## Deviations from the plans (kept for the architect and later work)
+- 3.3.0: ADR-286 setpts formulas wrong, used out(u)=2D-2*sqrt(D(D-u)) and 2*sqrt(L*u); one `setpts` over the clip, `fps` holds the frame, `tpad` after it (no ramp pieces, no per-piece `sendcmd`). `AddedTracks` inline `[_;8]` (Clip stays Copy). Mixed tracks summed AFTER main track volume/Clean/speech, before clip fades (ADR-293 said before). Clip mute/volume act on the main track only. `Bullet.off` (serde skip) when the file is no longer 360. Installer marker `.videolore-setup`. Download names `videolore-setup-<v>-{windows-x86_64.exe,macos-aarch64.pkg,linux-x86_64.AppImage}`; macOS app names keep the display name. cargo-packager only macOS; NSIS with the pinned makensis. REQ-384 "gap" case does not exist. Popup refusals: message under the fields + status line. Bullet time Effects row = click/double-click on the target clip.
+- 3.2.0: no `MediaKind::Project` (`MediaItem.from`, JSON `from_abs`/`from_rel`); imports in `<work_root>/imports/<key>.mkv`; key = version tag + source path + bytes + used files' size/mtime + child keys; `MAX_PROJECT_BYTES` 96 MiB; walk capped at 64 projects; recorder delay removed from the audio (`atrim=start_sample=1200`); strips batch up to 2 s source step; player lengths cached by path; import check also synchronous before the popup.
+- 3.1.2 recorder: depends on `videolore` with NO features; cpal only windows/macos; deps `jiff`, macOS `block2`, `objc2-core-audio`, `objc2-core-foundation`; macOS computer sound = own tap + private device (`macos::SystemTap`); sources opened first, screen last, `-isync <screen>` on pulse inputs; avfoundation input by name `Capture screen N`; TCP audio always stereo; weak CoreAudio via `.cargo/config.toml` `-weak_framework`, CI `nm -m`; all `unsafe` in `macos.rs`. Editor fix `AppState.probe_rejected`.
+
+## Requirement -> test (recent; older: scripts/req-code.sh)
+- 378..381 `bullet.rs`, `timeline/v33_tests.rs`, `app/v33_tests.rs`, `ui/clip_ux_tests.rs`, `v33.rs`; 382 `v33.rs:a_360_export_*`; 383/384 `timeline/v33_tests.rs`, `v33.rs:a_cross_dissolve_*`; 385 `v33.rs:fades_come_from_white_*`; 386 `added.rs`, `v33.rs:a_mixed_track_*`; 387 `v33.rs:separate_tracks_*`, `an_audio_only_*`, player `the_audio_menu_lists_every_track_*`; 388 `installer/tests/setup.rs`, `installer/src/payload.rs`, `ffmpeg.rs`, `packaging.rs`; 389 `packaging.rs:a_release_has_one_installer_*`.
+- 367 `ui/ruler.rs` marks_*, `timeline_aids_ux_tests` the_ruler_*; 368 `a_line_follows_the_pointer_*`; 369 `strips/tests.rs`, `each_clip_shows_snapshots_*`, `v32.rs` the_snapshots_*; 370 `the_settings_switch_*`, `imports_tests` the_strip_setting_*; 371..373 `nested/tests.rs`, `imports_tests.rs`, `v15_tests` format_16_*, `v32.rs`; 372 `every_import_asks_first_*`, `the_file_menu_imports_*`; 374 `playlist.rs` order_tests, player `next_and_previous_follow_*`, `the_playlist_menu_*`; 375 the_total_*; 376 `screenshot.rs`, a_screenshot_is_written_*, take_screenshot_*; 377 screen-spy `the_mixed_track_*`, `tests/ffmpeg.rs` steady_noise_*, the_noise_reduction_does_not_move_*.
+- 359..366 `tests/community.rs` (REQ-360 reads CONTRIBUTING.md: a toolchain or ffmpeg pin bump must update that guide).
+- `scripts/feature-coverage.sh` regex `REQ-N \(implemented\)` skips `(implemented; ...)`: grep `covers:` by hand for those.
+
+## Not verified (manual)
+- 3.3.0: the three installers on real systems (component choice, first launch, uninstall), upgrade over old per-program installs, bullet time in a real 360 player, NSIS install on Windows, pkgbuild/productbuild, ditto, CI YAML on runners. Verified locally: stub AppImages, manifest check, NSIS script compiles with makensis 3.09.
+- 3.2.0: screenshot on real displays (X11, Wayland, macOS, Windows, HiDPI crop), recorder microphone noise and A/V sync by ear, strips on a slow computer, import dialog, timeline look.
+- 3.1.2: anything running on Windows/macOS (only `cargo clippy --target`), installers, real `package.sh`, A/V offset on Windows/macOS.
+- Always: macOS/Windows packaging and menus, Wayland drops, real graphics of other vendors, splash look on a display.
+
+## Traps
+- Timeline starts only through `Timeline::spans`; never sum `Clip::len`. `locate` = incoming clip in an overlap. Mid-dissolve preview: custom `xfade` expr + `volume`/`adelay`/`amix`; still_args keeps every clip whose `starts_in == 0` and dissolves.
+- A mono source re-encoded is upmixed at -3 dB per channel: compare tone levels between re-encoded exports only. lavfi sine is 1/8 full scale.
+- v33.rs tests take turns (`turn_of`): in parallel they pushed load to 22 and failed `v22::the_blurred_fill_costs...` (timing gate). Never two suites at once (hw_tests timing gates). `align::tests::ten_thousand_cues_align_quickly` fails under heavy load.
+- CI shell: ubuntu-24.04 runner has no `xmllint` (`python3 -I` minidom); `! cmd` never fails a `bash -e` step; macOS bash 3.2 does not stop on a failed `[[ ]]` (`|| exit 1`). Installer-config steps replay in `docker run -i ubuntu:24.04` (tar over stdin).
+- A new packaged file: `release_assets` + `package.sh` + build.yml globs + packaging tests. `rm -rf "$a/$b"` in a heredoc is refused by the harness: write `${a:?}`.
+- Schema bump: `sed` over `schema_version` in tests also needs `TooNew(n)` in project*.rs.
+- egui 0.37: `App::ui`, `run_ui`, `Id::unique`; screenshot `Context::request_screenshot` (tests take `ViewportCommand::Screenshot` from `FullOutput::viewport_output`, call `complete`); FullOutput with texture deltas panics on drop (`drop_without_applying_deltas`); a drag starts a few px after the press; `RawInput` has no modifiers (`Event::ModifiersChanged`).
+- UI tests: AccessKit node order is not stable (pick row buttons by rect y, click exact labels, `popups::instance_label`); the Effects section holds 9-10 rows at 1280x800 (lower rows: 1000 px window); timeline zoom below "fit" is clamped (derive spacings from `app.zoom`); Settings "Appearance and start-up" needs a wheel scroll before and after opening; the player's Escape does not close a menu.
+- Test helpers: `app::imports_tests::runner`, `nested::tests::write_project`, `strips::tests::pictures`, `app_tests::{rig, rig_with, Options, World, Scripted}` (recorder; `ffmpeg::fake` is cfg(test) of the lib only). Fonts: unique nine-character family names, `fonts::install_patched`; `include!` of tests/support/patched_font.rs needs `extern crate self as videolore`. Test filters match module paths.
+- Methods in an app/ (or timeline/) child need `pub(super)`; `use super::*` sees the parent's imports. Dispatch areas keep `?`/`return` inside a closure + `pass`.
+- whisper-rs 0.16 `set_abort_callback_safe` is UB: own `abort_requested` + `set_cancel_flag` (guard test `abort_check_of_whisper_ignores_heap_garbage`). whisper flags in `.cargo/config.toml`; after a change `cargo clean -p whisper-rs-sys` and bump rust-cache `v2-rust-ggml-portable` (4 uses).
+- Integration tests share one process: memory tests re-exec the binary on the ignored `memory_peak_of_one_preview`. `Timeline.next_overlap_id` stays 0 until the first overlap. `AppState::edit` is the one place that sees lost overlaps.
+- Notices: regenerate after any Cargo.lock change (also a version bump changes `rust-crates-{player,screen-spy}.txt`); about.hbs prints no version; cargo-about ~40 s wall for the recorder graph.
+- Recorder: quick checks on the UI thread, then `Checks` on a thread, `Phase::Starting`, `poll_start`; `Sound` is Send + Sync; fake `FakeSound`; cpal streams live on the `audio::hold` thread; `wait_for` loop tests assert `message == None` after the wait too; display-info scaling per OS (`screens::physical`), Linux build needs `libxcb-randr0-dev`; `pulse` with only monitors = "no microphone" (`module-remap-source`). A big text replacement in recorder `app.rs` once cut the file (`Checks`/`RecorderState` share method names).
+- Python edits: `s.replace(old, new)` with an empty `old` inserts `new` between every character (happened to v16.rs in 3.3.1, restored with git): assert `old` is non-empty and found once.
+
+## Local env (dev box)
+- /home 87 % full (89 GB free); coverage with `CARGO_LLVM_COV_TARGET_DIR=<scratchpad>/cov-target`. Times at load ~12: `cargo test --workspace` (built) ~270 s, coverage ~340 s, `notices.sh` ~2 min.
+- Every cargo run through a scratchpad `run.sh` (`systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=0 timeout 2400`) with `env.sh`: `LIBCLANG_PATH=/usr/lib/llvm-18/lib`, pinned ffmpeg (`TMPDIR=<scratchpad> scripts/fetch-ffmpeg.sh linux-x86_64 <scratchpad>/ff9`) as `VIDEOLORE_FFMPEG/FFPROBE` + PATH, `VIDEOLORE_REQUIRE_FFMPEG=1`, `CARGO_INCREMENTAL=0`, `LIBRARY_PATH=<sysroot>/usr/lib/x86_64-linux-gnu` (`apt-get download libxcb-randr0-dev`, `dpkg-deb -x`, link `libxcb-randr.so` to the system `.so.0`). Xvfb/pulseaudio not installed (extract debs; private pulseaudio `-n --dl-search-path`, tcp 127.0.0.1:47999, `--disable-shm=true`; never the desktop server).
+- Per-test times: `RUSTC_BOOTSTRAP=1 <test binary> -Z unstable-options --report-time` (binaries: `cargo test --no-run --message-format=json`). Editing Cargo.toml while a suite runs fails the player's `cargo tree --locked` test.
+- cargo-deny 0.20.2, cargo-about 0.9.3 (`--features cli`). Cross clippy: `--target <t> --no-default-features`. The local ffmpeg 6.1.1 runs every integration test except the version-specific ones.
+
+## Debt
+- Code: `Command::AddPicture`/picture items stay for tests and clip-less items; MOV overlay size read at add only; overlap lane has no zoom, preview box draws no handles; dialogs.rs untested glue; macOS code compiled only on mac; proxy cache has no LRU beyond `enforce_limit`; whole-video popup shows the first clip only; app.rs ~1960 lines, timeline.rs ~1550 (+ frames 490), stt.rs ~1300 (split by topic when next touched); `Command`'s undo names, `is_enabled` and the dispatch arms are three places per command.
+- 3.3.0: `sendcmd`+`v360` 360 export slow; a bullet clip's whole 360 export passes through v360; old per-program Windows installs not removed; macOS shared ffmpeg stays after the Trash; Linux installer ignores XDG_DATA_HOME.
+- 3.2.0: old videos in `imports/` never removed; rebuild check reads and hashes projects at each open; cancel of a rebuild leaves the item until reopen; strips of a re-analysed changed file stay until reload.
+- 3.1.0: Subtitles popup lists the tracks of the selected/first clip's file for a whole-video creation; a clip with track ≠ 0 is always re-encoded (ADR-246); a proxy holds every audio stream; "As subtitle track" preview is Classic; Effects section scrolls at 800 px. 3.1.2 limits: docs/code-screen-spy.md § Known limits.
+- Timing gate not `best_of`: `lut_tests::a_lut_is_prepared_in_the_background_...`. Not met: REQ-315 (8.7 % of 20 %), REQ-177 (43 % of 90 %); docs/code-measurements.md.
+- Shared file `ai-docs/roadmap-2_0-checkpoint.md` (header: delete after 2.0.4) still holds my stale sections "Principal Engineer", "… 2.1.0", "… 2.2.0".
+
+## Index of docs/code*.md
+- docs/code-360.md § Code — boxes, text size and 360° video (1.2.6) — L1-5 (5 lines)
+- docs/code-360.md § Where things are — L6-20 (15 lines)
+- docs/code-360.md § How the camera reaches ffmpeg — L21-38 (18 lines)
+- docs/code-360.md § Spike results (milestone 0, measured with ffmpeg 6.1.1) — L39-57 (19 lines)
+- docs/code-360.md § Settled points — L58-76 (19 lines)
+- docs/code-360.md § Boxes, size and commands — L77-90 (14 lines)
+- docs/code-360.md § Tests and fixtures — L91-100 (10 lines)
+- docs/code-360.md § Known limits — L101-107 (7 lines)
+- docs/code-architecture.md § Code — module architecture — L1-4 (4 lines)
+- docs/code-architecture.md § Layers — L5-18 (14 lines)
+- docs/code-architecture.md § Module dependency graph — L19-74 (56 lines)
+- docs/code-architecture.md § Import → timeline → preview → export — L75-105 (31 lines)
+- docs/code-architecture.md § A command, from the click to the undo step — L106-118 (13 lines)
+- docs/code-architecture.md § Threads and channels — L119-148 (30 lines)
+- docs/code-architecture.md § videolore player — L149-168 (20 lines)
+- docs/code-architecture.md § videolore setup (the Linux installer) — L169-178 (10 lines)
+- docs/code-architecture.md § videolore screen spy — L179-197 (19 lines)
+- docs/code-audio-tracks.md § Code — 3.1.0: audio tracks, Enlarge word from its base, As subtitle track, project format 15 — L1-4 (4 lines)
+- docs/code-audio-tracks.md § Audio tracks (REQ-340, 339, 338) — L5-12 (8 lines)
+- docs/code-audio-tracks.md § Enlarge word from its base (REQ-334) — L13-16 (4 lines)
+- docs/code-audio-tracks.md § As subtitle track (REQ-337) — L17-19 (3 lines)
+- docs/code-audio-tracks.md § Blurred fill (REQ-335) — L20-22 (3 lines)
+- docs/code-audio-tracks.md § Overlap media row (REQ-336) — L23-25 (3 lines)
+- docs/code-audio-tracks.md § Project format 15 (REQ-029, 340, 337) — L26-28 (3 lines)
+- docs/code-audio-tracks.md § Tests — L29-31 (3 lines)
+- docs/code-clip-effects.md § Code — 3.3.0: Reverse bullet time, cross dissolve, fade colour, added tracks, one installer — L1-4 (4 lines)
+- docs/code-clip-effects.md § Where things are — L5-18 (14 lines)
+- docs/code-clip-effects.md § Time on the timeline — L19-24 (6 lines)
+- docs/code-clip-effects.md § Render — L25-31 (7 lines)
+- docs/code-clip-effects.md § The one installer — L32-38 (7 lines)
+- docs/code-clip-effects.md § Known limits — L39-45 (7 lines)
+- docs/code-effects.md § Code — effects on clips, the video's own subtitles, positions, SRT (1.2.0) — L1-4 (4 lines)
+- docs/code-effects.md § Applying an effect — L5-27 (23 lines)
+- docs/code-effects.md § Fades at the video's edges — L28-41 (14 lines)
+- docs/code-effects.md § Whole-video effects are copies on the clips (1.6.1, REQ-147, REQ-148) — L42-55 (14 lines)
+- docs/code-effects.md § Clip volume — L56-65 (10 lines)
+- docs/code-effects.md § Subtitles for a clip or the whole video — L66-87 (22 lines)
+- docs/code-effects.md § Reading a track — L88-95 (8 lines)
+- docs/code-effects.md § Matching words (`align`) — L96-116 (21 lines)
+- docs/code-effects.md § Subtitle positions — L117-138 (22 lines)
+- docs/code-effects.md § SRT export — L139-145 (7 lines)
+- docs/code-effects.md § Timeline ruler — L146-152 (7 lines)
+- docs/code-effects.md § Project format 3 — L153-162 (10 lines)
+- docs/code-effects.md § Project format 9 (1.6.1, REQ-149) — L163-176 (14 lines)
+- docs/code-export.md § Code — Export dialog, Clean audio and text boxes (1.4.0) — L1-6 (6 lines)
+- docs/code-export.md § Where things are — L7-17 (11 lines)
+- docs/code-export.md § Export dialog — L18-35 (18 lines)
+- docs/code-export.md § Formats — L36-53 (18 lines)
+- docs/code-export.md § Clean audio — L54-69 (16 lines)
+- docs/code-export.md § Text boxes (REQ-111, 115, 116, 117) — L70-89 (20 lines)
+- docs/code-export.md § Project format 6 — L90-100 (11 lines)
+- docs/code-export.md § Tests — L101-110 (10 lines)
+- docs/code-export.md § Known limits — L111-116 (6 lines)
+- docs/code-features.md § Code — feature notes (2.0.4) — L1-4 (4 lines)
+- docs/code-features.md § Subtitle files and fonts (REQ-180 to 188), project format 11 — L5-11 (7 lines)
+- docs/code-features.md § Editing gestures, autosave, safety (REQ-189 to 199) — L12-18 (7 lines)
+- docs/code-features.md § Hardware export and decoding (REQ-206 to 219) — L19-31 (13 lines)
+- docs/code-features.md § Export and preview speed (REQ-220 to 224) — L32-37 (6 lines)
+- docs/code-features.md § Platforms and installers (REQ-225 to 233) — L38-43 (6 lines)
+- docs/code-features.md § Interface (REQ-234 to 247) — L44-49 (6 lines)
+- docs/code-features.md § Video player (REQ-248 to 256) — L50-55 (6 lines)
+- docs/code-features.md § 360 video (REQ-257 to 273) — L56-63 (8 lines)
+- docs/code-features.md § Effects, frame, LUT (REQ-274 to 294) — L64-73 (10 lines)
+- docs/code-features.md § Quality, cache, page (REQ-295 to 299, QG-14 to 18) — L74-76 (3 lines)
+- docs/code-frame.md § Code — Change aspect, Scale, Move and keyframes (1.5.0) — L1-5 (5 lines)
+- docs/code-frame.md § Where things are — L6-19 (14 lines)
+- docs/code-frame.md § Storage and time (REQ-132) — L20-35 (16 lines)
+- docs/code-frame.md § The picture (REQ-125, 126, 131) — L36-63 (28 lines)
+- docs/code-frame.md § Interface (REQ-124, 127..130) — L64-80 (17 lines)
+- docs/code-frame.md § Tests — L81-88 (8 lines)
+- docs/code-frame.md § Known limits — L89-96 (8 lines)
+- docs/code-hardware.md § Code — hardware export ("Export: Faster") — L1-7 (7 lines)
+- docs/code-hardware.md § Modules — L8-19 (12 lines)
+- docs/code-hardware.md § Methods and arguments — L20-60 (41 lines)
+- docs/code-hardware.md § The hardware check (probe) — L61-104 (44 lines)
+- docs/code-hardware.md § Changes of 2.0.4 (REQ-206 to 219) — L105-108 (4 lines)
+- docs/code-hardware.md § The export — L109-139 (31 lines)
+- docs/code-hardware.md § Failure memory — L140-151 (12 lines)
+- docs/code-hardware.md § Tests — L152-158 (7 lines)
+- docs/code-hardware.md § Real-hardware verification — L159-163 (5 lines)
+- docs/code-hardware.md § Known limitations — L164-181 (18 lines)
+- docs/code-hardware-qg05.md § Code — hardware export: real-hardware verification (QG-05) — L1-5 (5 lines)
+- docs/code-hardware-qg05.md § Checklist — L6-32 (27 lines)
+- docs/code-hardware-qg05.md § Results — L33-59 (27 lines)
+- docs/code-index.md § Code — index — L1-4 (4 lines)
+- docs/code-index.md § Programs and start-up — L5-15 (11 lines)
+- docs/code-index.md § Application core — L16-25 (10 lines)
+- docs/code-index.md § Media and project model — L26-34 (9 lines)
+- docs/code-index.md § Effects — L35-45 (11 lines)
+- docs/code-index.md § Order of the effects and the Applied effects column — L46-50 (5 lines)
+- docs/code-index.md § Overlap media and picture items — L51-57 (7 lines)
+- docs/code-index.md § Subtitles and texts — L58-67 (10 lines)
+- docs/code-index.md § 360° video — L68-72 (5 lines)
+- docs/code-index.md § Preview — L73-77 (5 lines)
+- docs/code-index.md § Export — L78-83 (6 lines)
+- docs/code-index.md § Hardware export ([code-hardware.md](code-hardware.md)) — L84-89 (6 lines)
+- docs/code-index.md § Interface — L90-97 (8 lines)
+- docs/code-index.md § videolore player — L98-100 (3 lines)
+- docs/code-index.md § videolore screen spy ([code-screen-spy.md](code-screen-spy.md)) — L101-103 (3 lines)
+- docs/code-index.md § Packaging, build and quality — L104-108 (5 lines)
+- docs/code-layers.md § Code — effect order, overlaps and project formats 12 to 14 (2.1.0 to 2.3.0) — L1-4 (4 lines)
+- docs/code-layers.md § Large LUTs and their preparation (REQ-300, 301, 312) — L5-16 (12 lines)
+- docs/code-layers.md § Text and subtitle styles (REQ-306 to 310, 318, 319, 323, 333) — L17-22 (6 lines)
+- docs/code-layers.md § Whole video as copies (2.2.0; REQ-083, 129, 131, 147, 148, 200-202, 303) — L23-26 (4 lines)
+- docs/code-layers.md § Order of the effects (REQ-302 to 305, 320 to 322) — L27-42 (16 lines)
+- docs/code-layers.md § Overlap media (REQ-325, 327 to 331) — L43-51 (9 lines)
+- docs/code-layers.md § Other 2.3.0 changes (REQ-280, 281, 283, 295, 324, 326) — L52-55 (4 lines)
+- docs/code-layers.md § Project formats 12 to 14 (REQ-311, 330, 332, 029, 057) — L56-59 (4 lines)
+- docs/code-lut.md § Code — Apply LUT (1.6.0) — L1-4 (4 lines)
+- docs/code-lut.md § Where things are — L5-18 (14 lines)
+- docs/code-lut.md § The LUT file — L19-30 (12 lines)
+- docs/code-lut.md § In the filter graph (ADR-110) — L31-50 (20 lines)
+- docs/code-lut.md § Missing or changed file (REQ-136) — L51-60 (10 lines)
+- docs/code-lut.md § Undo and project format 8 — L61-69 (9 lines)
+- docs/code-lut.md § Verification of `lut3d` — L70-77 (8 lines)
+- docs/code-lut.md § Tests — L78-85 (8 lines)
+- docs/code-lut.md § Known limits — L86-89 (4 lines)
+- docs/code.md § Code — L1-33 (33 lines)
+- docs/code.md § How to add an effect or a command — L34-38 (5 lines)
+- docs/code.md § Build, test, run — L39-53 (15 lines)
+- docs/code.md § System requirements for building — L54-59 (6 lines)
+- docs/code.md § Settings and machine detection — L60-62 (3 lines)
+- docs/code.md § CPU baseline for speech recognition — L63-65 (3 lines)
+- docs/code.md § Cargo features — L66-73 (8 lines)
+- docs/code.md § Finding ffmpeg — L74-76 (3 lines)
+- docs/code.md § Dependencies — L77-103 (27 lines)
+- docs/code-measurements.md § Code — measurements — L1-4 (4 lines)
+- docs/code-measurements.md § Rendering — L5-11 (7 lines)
+- docs/code-measurements.md § LUTs — L12-15 (4 lines)
+- docs/code-measurements.md § Hardware export (REQ-315, 2.2.0, system ffmpeg 6.1.1, VA-API H.264) — L16-27 (12 lines)
+- docs/code-measurements.md § Speech — L28-31 (4 lines)
+- docs/code-measurements.md § Build and suite — L32-34 (3 lines)
+- docs/code-modules.md § Code — patterns and conventions — L1-4 (4 lines)
+- docs/code-modules.md § Main patterns — L5-22 (18 lines)
+- docs/code-modules.md § Module structure — L23-28 (6 lines)
+- docs/code-modules.md § Conventions — L29-35 (7 lines)
+- docs/code-modules.md § Machine, recommendation and "How hard videolore works" — L36-49 (14 lines)
+- docs/code-packaging.md § Code — installers, notices and known limitations — L1-2 (2 lines)
+- docs/code-packaging.md § Release assets — L3-21 (19 lines)
+- docs/code-packaging.md § Order of the packaging — L22-27 (6 lines)
+- docs/code-packaging.md § The installers' ffmpeg — L28-32 (5 lines)
+- docs/code-packaging.md § The Linux installer (`installer/`, crate `videolore-setup`) — L33-39 (7 lines)
+- docs/code-packaging.md § cargo-packager configuration (macOS) — L40-50 (11 lines)
+- docs/code-packaging.md § Bundled ffmpeg — L51-75 (25 lines)
+- docs/code-packaging.md § videolore screen spy (3.1.2) — L76-82 (7 lines)
+- docs/code-packaging.md § Notices — L83-94 (12 lines)
+- docs/code-packaging.md § Desktop integration — L95-117 (23 lines)
+- docs/code-packaging.md § Manual checklist per OS (before publishing a release) — L118-141 (24 lines)
+- docs/code-packaging.md § Known limitations — L142-159 (18 lines)
+- docs/code-player.md § Code — videolore player and the workspace (1.6.0, start screen 1.6.2) — L1-4 (4 lines)
+- docs/code-player.md § Workspace — L5-20 (16 lines)
+- docs/code-player.md § Modules of `player/src` — L21-34 (14 lines)
+- docs/code-player.md § How it works (ADR-105..108, 118, 119) — L35-61 (27 lines)
+- docs/code-player.md § Playlist menu, total and screenshot (3.2.0, REQ-374 to REQ-376) — L62-67 (6 lines)
+- docs/code-player.md § Packaging (ADR-108, 115, 294) — L68-75 (8 lines)
+- docs/code-player.md § Known limits — L76-82 (7 lines)
+- docs/code-player.md § Start screen (1.6.2, REQ-150) — L83-90 (8 lines)
+- docs/code-readable-text.md § Code — readable text, placement and subtitle accuracy (2.0.3) — L1-10 (10 lines)
+- docs/code-readable-text.md § Step 0 — blur chroma radius (CI regression) — L11-21 (11 lines)
+- docs/code-readable-text.md § REQ-155 — the paused picture at the end of a clip — L22-34 (13 lines)
+- docs/code-readable-text.md § Measuring the text (REQ-156, 157, 159, 163) — L35-58 (24 lines)
+- docs/code-readable-text.md § Fonts (REQ-163, 164, 165, 166) — L59-73 (15 lines)
+- docs/code-readable-text.md § Readability and project format 10 (REQ-158, 167) — L74-86 (13 lines)
+- docs/code-readable-text.md § Commands and handles (REQ-159 to 162) — L87-97 (11 lines)
+- docs/code-readable-text.md § Placement (REQ-168 to 176) — L98-113 (16 lines)
+- docs/code-readable-text.md § Subtitle accuracy (REQ-177 to 179) — L114-133 (20 lines)
+- docs/code-screen-spy.md § Code — videolore screen spy and the player's playlist (3.1.2) — L1-4 (4 lines)
+- docs/code-screen-spy.md § The program — L5-7 (3 lines)
+- docs/code-screen-spy.md § Modules of `screen-spy/src` — L8-23 (16 lines)
+- docs/code-screen-spy.md § How it works — L24-32 (9 lines)
+- docs/code-screen-spy.md § Tests — L33-36 (4 lines)
+- docs/code-screen-spy.md § Player: playlist (REQ-355, 356) — L37-39 (3 lines)
+- docs/code-screen-spy.md § Known limits — L40-46 (7 lines)
+- docs/code-splash-icons.md § Code — splash screen and icons (1.6.0, splash shared with the player in 1.6.2) — L1-4 (4 lines)
+- docs/code-splash-icons.md § Splash — L5-37 (33 lines)
+- docs/code-splash-icons.md § Icons — L38-57 (20 lines)
+- docs/code-splash-icons.md § Tests — L58-64 (7 lines)
+- docs/code-testing.md § Code — tests and CI — L1-4 (4 lines)
+- docs/code-testing.md § Kinds of tests — L5-18 (14 lines)
+- docs/code-testing.md § Golden output — L19-22 (4 lines)
+- docs/code-testing.md § Integration tests (real ffmpeg) — L23-42 (20 lines)
+- docs/code-testing.md § Coverage — L43-45 (3 lines)
+- docs/code-testing.md § Running the suite on a small machine — L46-48 (3 lines)
+- docs/code-testing.md § Continuous integration (`.github/workflows/build.yml`) — L49-61 (13 lines)
+- docs/code-testing.md § Suite size and time — L62-63 (2 lines)
+- docs/code-text.md § Code — text items, selection and 360° in 1.3.0 — L1-12 (12 lines)
+- docs/code-text.md § Where things are — L13-25 (13 lines)
+- docs/code-text.md § Model and file — L26-40 (15 lines)
+- docs/code-text.md § Effects as ASS events — L41-55 (15 lines)
+- docs/code-text.md § Texts fixed to the sphere — L56-79 (24 lines)
+- docs/code-text.md § Export of a project with 360 clips — L80-96 (17 lines)
+- docs/code-text.md § Selection and Context Menu — L97-107 (11 lines)
+- docs/code-text.md § Tests — L108-117 (10 lines)
+- docs/code-text.md § Known limits — L118-124 (7 lines)
+- docs/code-timeline-project.md § Code — 3.2.0: timeline aids, project as media, project format 16 — L1-4 (4 lines)
+- docs/code-timeline-project.md § Ruler marks and pointer line (REQ-367, REQ-368) — L5-8 (4 lines)
+- docs/code-timeline-project.md § Picture strips (REQ-369, REQ-370) — L9-15 (7 lines)
+- docs/code-timeline-project.md § Project as media (REQ-371 to REQ-373) — L16-22 (7 lines)
+- docs/code-timeline-project.md § Project format 16 (REQ-029) — L23-25 (3 lines)
+- docs/code-timeline-project.md § Tests — L26-28 (3 lines)
+- docs/code-timeline-project.md § Known limits — L29-33 (5 lines)
+- docs/code-ui.md § Code — the window (UI) — L1-8 (8 lines)
+- docs/code-ui.md § Window structure — L9-23 (15 lines)
+- docs/code-ui.md § Layout — L24-47 (24 lines)
+- docs/code-ui.md § Actions, menus, shortcuts — L48-77 (30 lines)
+- docs/code-ui.md § Floating windows and markers — L78-95 (18 lines)
+- docs/code-ui.md § Undo names, recent projects, drag and drop — L96-107 (12 lines)
+- docs/code-ui.md § Settings file — L108-114 (7 lines)
+- docs/code-ui.md § Since 1.2.0 — L115-125 (11 lines)
+- docs/code-ui.md § Preview picture (1.2.6) — L126-134 (9 lines)
