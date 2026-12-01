@@ -2,11 +2,6 @@
 
 Back to the [index](code.md). How the features of 2.0.4 (REQ-180 to REQ-299, QG-14 to QG-18) are built, by area. Where each symbol and test is: [code-index.md](code-index.md) or `scripts/req-code.sh REQ-NNN`. Later features: [code-layers.md](code-layers.md); measurements: [code-measurements.md](code-measurements.md).
 
-## Code structure
-- `src/render.rs` is a hub over private `src/render/` files: `segments` (what each clip contributes), `inputs` (geometry, runs of one file, the music bed), `graph` (the one `filter_complex`), `plan` (stream copy or re-encode, audio-only), `args` (export, preview, still and check argv, `FrameKey`), `overlay`, `steps`; re-exported with `pub use self::x::*` (one public path per item). Tests in `render/tests.rs`, `render/golden_tests.rs`.
-- `src/app.rs` keeps the state and the dispatcher; the command arms are in `app/dispatch_<area>.rs` (see [code.md](code.md) § How to add an effect or a command); `is_enabled`/`disabled_reason` in `app/enabled.rs`, `tick` in `app/tick.rs`.
-- QG-16: `text.rs` is split into `text/timing.rs`, `text/layout.rs`, `text/events.rs`; one box rule, `placement::padded_line_rect`, used by `placement::line_rect` and the preview hit boxes (`ui/placement.rs:line_box`, sharing `line_font`, `line_wrap`).
-
 ## Subtitle files and fonts (REQ-180 to 188), project format 11
 - **Formats.** `srt::Format` by extension (`.vtt`, `.ass`, else `.srt`); `Command::ExportSrt` keeps its name. WebVTT: SRT cues under `WEBVTT`, a point before the milliseconds, `& < >` as entities. `.ass` is `ass::document` for the project's frame.
 - **Separate track.** `FormatChoice.subtitles` (`SubtitleMode`) → `plan_export_choice`: `Separate` carries a `SubtitleTrack` (SRT, WebVTT for WebM) written in the work folder as a third input; argv `-c:s mov_text|srt|webvtt`, `-metadata:s:s:0 language=<iso 639-2>`, `-disposition:s:0 0`. Lines leave `subs.ass` (sphere-fixed ones stay burned); forces a re-encode. MP4 marks the first track of a kind enabled whatever `-disposition` says: `mp4tracks::disable_subtitle_tracks` clears that byte in place before publishing.

@@ -947,7 +947,7 @@ pub fn build_graph_pics(
                 } else {
                     ("", lut.as_str())
                 };
-                let head = bullet_head.clone().unwrap_or_else(|| {
+                let head = bullet_head.unwrap_or_else(|| {
                     format!(
                         "{src}trim=start={off}:duration={ds},setpts={rate},fps={f}",
                         f = g.fps.ff()

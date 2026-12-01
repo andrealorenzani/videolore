@@ -23,7 +23,7 @@ Back to the [index](business.md). A 360 effect of the editor: the picture slows 
 - Accepted deviations (Andrea, 2026-11-30): Reverse bullet time from the Effects list applies to the selected or playhead clip (no whole-video form); when a file stops being 360, bullet time is switched off with a message and the clip returns to its normal length.
 
 ## Known limitations
-- Not yet checked on a real 360 file (manual check 51, pending; not a blocker).
+- Not yet checked on a real 360 file (manual check 51, pending; high priority in the roadmap).
 
 ## Out of scope
 - Several bullet-time effects on one clip; bullet time on flat clips; sound slowed with the picture (its sound is muted); keyframes for the camera turn.

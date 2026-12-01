@@ -116,7 +116,7 @@ Part of [Architecture](architecture.md). One line per decision: the choice and i
 - **Timing tests use the best of up to five samples; product limits unchanged** (QG-09).
 - **Speech fixture committed and checked by SHA-256; espeak-ng removed from CI** (2.0.4, QG-14).
 
-## Planned for 3.1.0 (ADR-244 to 254)
+## Built in 3.1.0 (ADR-244 to 254)
 - **Format 15 on every save, refused by older programs (ADR-244; Andrea chose this for Q-F1: every save writes 15, so 3.0.x cannot open 3.1.0 saves).**
 - **An audio track is its ordinal among the file's audio streams; a clip stores it (ADR-245).**
 - **A non-first audio track is an effect for export: re-encode, no stream copy (ADR-246).**
@@ -157,7 +157,7 @@ Part of [Architecture](architecture.md). One line per decision: the choice and i
 - **Recorder noise (Linux cause: internal microphone at maximum capture gain and boost): afftdn on the mixed track, the picture delayed by the filter's measured delay (ADR-283).**
 - **Open: echo of the computer sound picked up by the microphone is not handled (ADR-284; see risks).**
 
-## Planned for 3.3.0 (ADR-285 to 298)
+## Built in 3.3.0 (ADR-285 to 298)
 - **Reverse bullet time: a pure time map (slowing and speeding ramps take twice their source footage; the hold is one frame), the camera turn added to the view in output time, the same turn on the whole sphere in the 360 export (ADR-285 to 288).**
 - **Limits of the effect: 360 clips only, speed 100 %, one per clip; a split or trim through its footage is refused (ADR-289).**
 - **Cross dissolve: the clips overlap by the dissolve length; the timeline gets shorter, all footage is kept (Andrea, 2026-11-29; ADR-290).**

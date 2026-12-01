@@ -1,4 +1,4 @@
-# ADR 3.1.0 (PLAN 2026-11-24; ADR-244..254; status PLANNED unless marked)
+# ADR 3.1.0 (PLAN 2026-11-24; ADR-244..254; status built unless marked)
 
 Format as ai-docs/architecture-adr.md. Requirements: REQ-334..340 (docs/business*.md). Open questions: none [SEVERE]; the [SEVERE] Q-F1 (ADR-244) is answered by Andrea (2026-11-24); the rest [TECHNICAL], decided here.
 

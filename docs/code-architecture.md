@@ -10,9 +10,9 @@ Back to the [index](code.md). How the modules of the editor (`src/`), of videolo
 | Application | `app`: `AppState`, `Command` (`command`), the effect table (`effect_kind`), the dispatcher and its areas (`dispatch_project`, `dispatch_subtitles`, `dispatch_settings`, `dispatch_interface`, `dispatch_playback`, `dispatch_view`, `dispatch_effects`, `dispatch_objects`), `enabled`, `tick`, and the behaviour files (`clip_effects`, `effects`, `frame`, `lut`, `overlap`, `applied`, `texts`, `placing`, `sphere`, `stops`, `subs_create`, `subs_import`, `export_flow`, `recovery`); the player's `app`, `subs` |
 | Engine (threads, processes) | `export` (+ `choice`), `outcheck`, `hwenc`, `hwdec`, `preview`, `proxy`, `stt`, `jobs`, `ffmpeg`, `scratch`, `autosave`, `instance` (one window), `desktop`, `siblings` |
 | Rendering (pure) | `render` (`segments`, `inputs`, `graph`, `plan`, `args`, `overlay`, `steps`), `spatial`, `format`, `ass`, `word_styles`, `word_layout`, `camera`, `frame`, `keyframes`, `lut` (`parse`, `store`), `spherical`, `mp4tracks`, `picture` |
-| Model (pure) | `project` (+ `v9`, `v13`, `order`), `timeline`, `bullet`, `added`, `overlap`, `effect_order`, `order_chain`, `music`, `subtitles`, `text` (+ `timing`, `layout`, `events`), `selection`, `history`, `media`, `srt`, `align`, `speech_regions`, `measure`, `placement` |
+| Model (pure) | `project` (+ `v9`, `v13`, `order`), `timeline` (+ `frames`: LUT, Scale and Move keys, own aspect), `bullet`, `added`, `overlap`, `effect_order`, `order_chain`, `music`, `subtitles`, `text` (+ `timing`, `layout`, `events`), `selection`, `history`, `media`, `srt`, `align`, `speech_regions`, `measure`, `placement` |
 | Configuration and notices | `settings` (+ `interface`), `fonts`, `notices`, `packaging`, `splash`, `machine` |
-| Shared helpers | `base` (`io`, `private`, `pos`, `names`, `language`, `shadow`, `font`, `testing`): uses no other module, so it is in no cycle; `time` |
+| Shared helpers | `base` (`io`, `private`, `pos`, `names`, `language`, `shadow`, `font`, `skip` (serde defaults), `steps`, `testing`): uses no other module, so it is in no cycle; `time` |
 
 The top-level modules form **no cycle** (since 2.0.1; the shared helpers moved to `base`). `tests/module_cycles.rs` parses `src/` with `syn` and fails on a cycle, on a `crate::` path in `base` and on `#[path]`; a new module is found without a list. Each item has one path: re-exports are only the `render`, `text` and `app` hubs over their private files.
 
@@ -63,6 +63,13 @@ flowchart TD
   media --> spherical
   settings --> hwenc & machine
   splash --> settings
+  music --> timeline & media
+  lut --> media
+  srt --> subtitles & media
+  selection --> subtitles & text
+  format --> hwenc & media
+  camera --> keyframes & media
+  notices --> packaging & ffmpeg
 ```
 
 ## Import → timeline → preview → export
@@ -94,7 +101,7 @@ flowchart LR
   FF2 -->|"ExportEvent"| T
 ```
 
-The same project value feeds the preview and the export: `render` builds both command lines from it (one graph builder: `render::build_graph`, `compose_frame`, the overlay stage and the step builder), so what is seen is what is exported. Project files go through `project::save` (atomic) and `project::load` (capped, validated; `project::v9` and `project::v13` convert older formats in memory; the writer makes format 16). `autosave` writes a clone of an unsaved project to the cache every two minutes.
+The same project value feeds the preview and the export: `render` builds both command lines from it (one graph builder: `render::build_graph`, `compose_frame`, the overlay stage and the step builder), so what is seen is what is exported. Project files go through `project::save` (atomic) and `project::load` (capped, validated; `project::v9` and `project::v13` convert older formats in memory; the writer makes format 17). `autosave` writes a clone of an unsaved project to the cache every two minutes.
 
 ## A command, from the click to the undo step
 ```mermaid

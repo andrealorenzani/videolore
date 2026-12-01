@@ -648,52 +648,59 @@ fn av1_and_vp9_presets_use_the_hardware_and_match_best_quality() {
         let preset = preset_of(codec);
         let p = env.hw_project(codec);
         let ext = videolore::format::VIDEO_PRESETS[preset].extension();
-        let (best, m) = env.export_job(
-            &p,
-            &format!("best-{}.{ext}", codec.name()),
-            &SystemRunner,
-            None,
-            Some(preset),
-            render::ExportMode::Automatic,
-        );
-        assert_eq!(m, ExportMethod::Software);
-        let want = env.format_of(&best);
-        assert_eq!(want.video("codec_name"), codec.name());
-        in_parallel([Vendor::Vaapi], |vendor| {
-            let sim = SimulatedHw::new(Mode::Ok);
-            let name = format!("fast-{}-{}.{ext}", codec.name(), vendor.suffix());
-            let (file, method) = env.export_job(
+        let vendor = Vendor::Vaapi;
+        let fast = SimulatedHw::new(Mode::Ok);
+        // a damaged file is caught and redone like any other
+        let green = SimulatedHw::new(Mode::Green);
+        let fast_name = format!("fast-{}-{}.{ext}", codec.name(), vendor.suffix());
+        // the three exports are independent: they run at the same time, then are compared
+        let ((best, m), (file, method), (green_file, green_method)) = std::thread::scope(|s| {
+            let best = s.spawn(|| {
+                env.export_job(
+                    &p,
+                    &format!("best-{}.{ext}", codec.name()),
+                    &SystemRunner,
+                    None,
+                    Some(preset),
+                    render::ExportMode::Automatic,
+                )
+            });
+            let fast = s.spawn(|| {
+                env.export_job(
+                    &p,
+                    &fast_name,
+                    &fast,
+                    Some(offer(codec, vendor)),
+                    Some(preset),
+                    render::ExportMode::Automatic,
+                )
+            });
+            let green = env.export_job(
                 &p,
-                &name,
-                &sim,
-                Some(offer(codec, vendor)),
+                &format!("green-{}.{ext}", codec.name()),
+                &green,
+                Some(offer(codec, Vendor::Nvenc)),
                 Some(preset),
                 render::ExportMode::Automatic,
             );
-            assert_eq!(method, ExportMethod::Hardware(vendor), "{name}");
-            assert_eq!(sim.runs.load(Ordering::SeqCst), 1);
-            assert_eq!(env.format_of(&file), want, "{name}");
-            let cmd = sim.commands.lock().unwrap()[0].join(" ");
-            assert!(
-                !cmd.contains("-profile:v"),
-                "no profile for {codec:?}: {cmd}"
-            );
+            (best.join().unwrap(), fast.join().unwrap(), green)
         });
-        // a damaged file is caught and redone like any other
-        let sim = SimulatedHw::new(Mode::Green);
-        let (file, method) = env.export_job(
-            &p,
-            &format!("green-{}.{ext}", codec.name()),
-            &sim,
-            Some(offer(codec, Vendor::Nvenc)),
-            Some(preset),
-            render::ExportMode::Automatic,
+        assert_eq!(m, ExportMethod::Software);
+        let want = env.format_of(&best);
+        assert_eq!(want.video("codec_name"), codec.name());
+        assert_eq!(method, ExportMethod::Hardware(vendor), "{fast_name}");
+        assert_eq!(fast.runs.load(Ordering::SeqCst), 1);
+        assert_eq!(env.format_of(&file), want, "{fast_name}");
+        let cmd = fast.commands.lock().unwrap()[0].join(" ");
+        assert!(
+            !cmd.contains("-profile:v"),
+            "no profile for {codec:?}: {cmd}"
         );
         assert!(
-            matches!(method, ExportMethod::SoftwareAfterProblem { .. }),
-            "{method:?}"
+            matches!(green_method, ExportMethod::SoftwareAfterProblem { .. }),
+            "{green_method:?}"
         );
-        assert_eq!(env.format_of(&file), want);
+        assert_eq!(env.format_of(&green_file), want);
     });
     only_outputs(env.dir.path());
 }

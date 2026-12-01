@@ -266,15 +266,20 @@ fn the_360_video_export_shows_the_lut_colours() {
     assert!(close(px(&f, 2048, x as usize + 4, 500), [0, 0, 0], 30));
 }
 
-/// A cube of `n` points an edge: the output of grid point `(r, g, b)` (0..=1) is `f`.
-fn big_cube(env: &Env, name: &str, n: usize, f: impl Fn([f64; 3]) -> [f64; 3]) -> String {
+/// A `.cube` of `n` points an edge whose entry at grid point `[r, g, b]` is the grid point
+/// `f([r, g, b])` (a reordering of the channels): every value is one of the `n` grid values.
+fn big_cube(env: &Env, name: &str, n: usize, f: impl Fn([usize; 3]) -> [usize; 3]) -> String {
     let mut t = format!("TITLE \"big\"\nLUT_3D_SIZE {n}\n");
     let m = (n - 1) as f64;
+    let text: Vec<String> = (0..n).map(|i| format!("{:.6}", i as f64 / m)).collect();
     for b in 0..n {
         for g in 0..n {
             for r in 0..n {
-                let o = f([r as f64 / m, g as f64 / m, b as f64 / m]);
-                t.push_str(&format!("{:.6} {:.6} {:.6}\n", o[0], o[1], o[2]));
+                let o = f([r, g, b]);
+                for (k, i) in o.into_iter().enumerate() {
+                    t.push_str(&text[i]);
+                    t.push(if k == 2 { '\n' } else { ' ' });
+                }
             }
         }
     }

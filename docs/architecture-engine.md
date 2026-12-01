@@ -55,5 +55,5 @@ Part of [Architecture](architecture.md). Requirements: [platforms](business-plat
 Memory does not depend on source size. Fixed buffers: preview frames 8 of 640x360 (about 7 MB); preview audio 1 s; ffmpeg error log 64 KiB; short ffmpeg and ffprobe output 16 MiB; speech chunk 120 s (about 7.7 MB); keyframe lists read line by line. Target and test: [NFR](architecture-nfr.md).
 
 ## Risks
-- **Audio tracks (3.1.0 planned, ADR-247):** a proxy keeps every audio stream in order (`-map 0:a?`), so the clip's track `0:a:<k>` matches; its cache key carries a layout number, so proxies of 2.x and 3.0 are rebuilt once. Changing a clip's track restarts the audio of the preview (the frame key includes it).
+- **Audio tracks (3.1.0, ADR-247):** a proxy keeps every audio stream in order (`-map 0:a?`), so the clip's track `0:a:<k>` matches; its cache key carries a layout number, so proxies of 2.x and 3.0 are rebuilt once. Changing a clip's track restarts the audio of the preview (the frame key includes it).
 - Two playback processes leave one slot for everything else during an export. A proxy interrupted by preview or export starts again. Others: [risks](architecture-risks.md#technical-risks).

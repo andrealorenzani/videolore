@@ -1,4 +1,4 @@
-# ADR 2.3.0 (PLAN 2026-11-22, REFINE same day; ADR-230..243; status PLANNED unless marked; ADR-242 and ADR-243 decided by Andrea)
+# ADR 2.3.0 (PLAN 2026-11-22, REFINE same day; ADR-230..243; status built unless marked; ADR-242 and ADR-243 decided by Andrea)
 
 ADR-230 (2.3.0, PLAN) project format 14 (one bump, D-format): `Clip.overlaps`, `Timeline.next_overlap_id`; `Clip.crop` not written. Context: overlaps need stored data bound to a clip; crops are removed (REQ-283). Choice: 14 written always; 15+ refused by 14 (existing TooNew rule, REQ-029); 1..=14 read; 13 converted in memory once (ADR-241). Alternatives: a separate overlay list in the project (rejected: split, trim and delete would need a second rule set); a new file version per feature (rejected: one bump per development). Reason: one place for everything a clip owns.
 

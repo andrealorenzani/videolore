@@ -1,6 +1,6 @@
-# Architecture: the unique installer (3.3.0, planned)
+# Architecture: the unique installer (3.3.0)
 
-Part of [Architecture](architecture.md). Requirements: [installation](business-install.md) (REQ-388, REQ-389; REQ-040 and REQ-042 amended). Current installers and the release pipeline: [packaging](architecture-packaging.md). Decisions: [ADR-294 to 298](architecture-decisions.md#planned-for-330-adr-285-to-298).
+Part of [Architecture](architecture.md). Requirements: [installation](business-install.md) (REQ-388, REQ-389; REQ-040 and REQ-042 amended). Current installers and the release pipeline: [packaging](architecture-packaging.md). Decisions: [ADR-294 to 298](architecture-decisions.md#built-in-330-adr-285-to-298).
 
 ## What a release holds (3.3.0)
 | System | Installer (one for the three programs) | Per-program downloads |
@@ -30,7 +30,7 @@ The three separate installers of 3.2.x are no longer published. The unique insta
 - Copying runs in a worker thread; the window answers within 200 ms per frame while it copies.
 - Size: estimate 100 to 160 MB for the Linux installer (measured in CI); the three programs with their own ffmpeg were 70 to 130 MB each.
 
-## Tests (planned)
+## Tests
 - Unit (the `installer` crate): manifest check, safe paths, choice to file list, install record, desktop entry text.
 - CLI silent install and uninstall into a temporary folder (test in the crate); CI: silent NSIS install of all sections, `pkgutil --expand` on the pkg, `installer-config.yml` checks of the names and sections.
 - The lookup order of ffmpeg has a unit test per step.

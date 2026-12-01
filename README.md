@@ -3,7 +3,7 @@
 ![version](https://img.shields.io/badge/version-3.3.1-blue)
 ![rust](https://img.shields.io/badge/rust-1.100%2B-orange?logo=rust)
 ![license](https://img.shields.io/badge/license-GPL--3.0-green)
-![coverage](https://img.shields.io/badge/coverage-95.0%25-brightgreen)
+![coverage](https://img.shields.io/badge/coverage-94.6%25-green)
 ![eframe](https://img.shields.io/badge/egui%2Feframe-0.37-blue)
 ![cpal](https://img.shields.io/badge/cpal-0.18-blue)
 ![display-info](https://img.shields.io/badge/display--info-0.5-blue)
@@ -195,9 +195,8 @@ Project files and older versions
 - Projects saved by version 2.0.4 cannot be opened by 2.0.3 or earlier; projects saved by 2.0.3 cannot be opened by 2.0.2 or earlier.
 - Projects saved by version 1.4.0 or later cannot be opened by 1.3.0 or earlier. Older programs refuse these files with a message and leave them untouched.
 - Versions before 1.1.0 drop the saved layout and the recent-projects list when they save their settings.
+- Projects saved by version 3.3.0 (format 17) cannot be opened by 3.2.x or earlier.
 - Projects saved with 2.2.0 keep the order set per clip; a 1.3.0 project's 360 switch is dropped when it opens.
-
-Docs: [business](docs/business.md) · [architecture](docs/architecture.md) · [code](docs/code.md) · [changelog](docs/changelog.md) · [roadmap](docs/roadmap.md)
 
 Screen recorder
 - The recorder's Windows and macOS builds are not yet checked on real systems, and its picture and sound offset at the start is not measured on those systems.
@@ -212,7 +211,6 @@ Bullet time, transitions, tracks and installers
 - Mixed audio tracks can clip: there is no limiter yet. Separate audio streams may be missed by players that play only the first stream.
 - The installers have not yet been checked on Windows, macOS or a real desktop.
 - The one installer does not remove the per-program installs of earlier versions. On macOS the shared ffmpeg stays after the programs are dragged to the Trash. The Linux installer ignores `XDG_DATA_HOME`.
-- Projects saved in format 17 cannot be opened by 3.2.x or earlier.
 
 ## Latest changes
 - **3.3.0** — reverse bullet time on 360 videos, one per clip, which lengthens the clip; added audio tracks with Mix or Separate (separate tracks add entries to the player's Audio menu); Cross dissolve between two clips and a fade colour; one installer for the editor, the player and the screen spy, with a separate download of each program; project format 17 (versions up to 3.2.x refuse it).

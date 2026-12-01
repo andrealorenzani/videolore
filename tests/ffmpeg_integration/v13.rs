@@ -226,7 +226,17 @@ fn a_text_fixed_to_the_sphere_stays_at_its_point_while_the_camera_turns() {
     p.camera.set(m, pov(0.0, 10.0)).unwrap();
     p.camera.set(m, pov(4.0, 60.0)).unwrap();
     add_text(&mut p, |t| pin(t, 30.0, 5.0));
-    let (r, _) = env.export(&p, &env.dir.path().join("pin.mp4"));
+    // the point leaves the view when the camera looks away: no text (2 s are enough to
+    // look at the frame at 1 s); the two exports run at the same time
+    let mut q = sphere_project(&env, 2);
+    let qm = q.media[0].id;
+    q.camera.set(qm, pov(0.0, -120.0)).unwrap();
+    add_text(&mut q, |t| pin(t, 30.0, 5.0));
+    let (r, away) = std::thread::scope(|s| {
+        let away = s.spawn(|| env.export(&q, &env.dir.path().join("away.mp4")).0);
+        let r = env.export(&p, &env.dir.path().join("pin.mp4")).0;
+        (r, away.join().unwrap())
+    });
     let r = r.unwrap();
     for t in [0.5, 1.5, 2.5] {
         let f = env.frame_rgb(&r, t);
@@ -238,14 +248,7 @@ fn a_text_fixed_to_the_sphere_stays_at_its_point_while_the_camera_turns() {
             "at {t} s: yaw {yaw} pitch {pitch}"
         );
     }
-    // the point leaves the view when the camera looks away: no text (2 s are enough to
-    // look at the frame at 1 s)
-    let mut q = sphere_project(&env, 2);
-    let m = q.media[0].id;
-    q.camera.set(m, pov(0.0, -120.0)).unwrap();
-    add_text(&mut q, |t| pin(t, 30.0, 5.0));
-    let (r, _) = env.export(&q, &env.dir.path().join("away.mp4"));
-    assert!(red_centroid(&env.frame_rgb(&r.unwrap(), 1.0), 1920).is_none());
+    assert!(red_centroid(&env.frame_rgb(&away.unwrap(), 1.0), 1920).is_none());
 }
 
 // covers: REQ-103, REQ-112
@@ -366,7 +369,20 @@ fn a_subtitle_line_fixed_to_the_sphere_stays_while_the_camera_turns_and_in_a_360
         }
         (n > 20).then(|| (sx / n as f64, sy / n as f64))
     };
-    let (r, _) = env.export(&p, &env.dir.path().join("line.mp4"));
+    // the flat export and the 360 video (no camera) run at the same time
+    let mut sphere = p.clone();
+    sphere.camera = Default::default();
+    let out = env.dir.path().join("line360.mp4");
+    let mut job = env.job(&sphere, &out);
+    job.mode = render::ExportMode::Sphere360;
+    let (r, done) = std::thread::scope(|s| {
+        let done = s.spawn(|| {
+            let (tx, _rx) = std::sync::mpsc::channel();
+            export::run(&job, &SystemRunner, &AtomicBool::new(false), &tx)
+        });
+        let r = env.export(&p, &env.dir.path().join("line.mp4")).0;
+        (r, done.join().unwrap())
+    });
     let r = r.unwrap();
     for t in [0.5, 1.5, 2.5] {
         let f = env.frame_rgb(&r, t);
@@ -379,12 +395,7 @@ fn a_subtitle_line_fixed_to_the_sphere_stays_while_the_camera_turns_and_in_a_360
         );
     }
     // in a 360 video it is at the same point of the sphere
-    p.camera = Default::default();
-    let out = env.dir.path().join("line360.mp4");
-    let (tx, _rx) = std::sync::mpsc::channel();
-    let mut job = env.job(&p, &out);
-    job.mode = render::ExportMode::Sphere360;
-    let (done, _) = export::run(&job, &SystemRunner, &AtomicBool::new(false), &tx).unwrap();
+    let (done, _) = done.unwrap();
     let f = env.frame_rgb(&done, 1.0);
     let (x, y) = white(&f, 2048).expect("the line is in the 360 video");
     let yaw = (x / 2048.0 - 0.5) * 360.0;

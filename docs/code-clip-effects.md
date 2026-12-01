@@ -6,7 +6,7 @@ Back to the [index](code.md).
 | Concern | Code | Tests |
 |---|---|---|
 | Bullet time model and time maps (REQ-378..380) | `src/bullet.rs` (`Bullet`, `Map`), `Clip::bullet_map` | `bullet.rs`, `timeline/v33_tests.rs` |
-| Camera turn (REQ-380, 382) | `camera::Camera::turned_around`, `command_lines_turn`, `sphere_filter` | `camera.rs`, `v33.rs` |
+| Camera turn (REQ-380, 382) | `camera::Camera::turned_around`, `command_lines_turn`, `sphere_filter` | `camera/tests.rs`, `v33.rs` |
 | Cross dissolve (REQ-383, 384) | `Timeline::{spans, dissolve_at, set_dissolve, tidy_dissolves}`, `render/graph.rs:join_dissolves` | `timeline/v33_tests.rs`, `v33.rs` |
 | Fade colour (REQ-385) | `Clip::{fade_in_colour, fade_out_colour}`, `render/graph.rs:fades` | `v33.rs` |
 | Added and separate tracks (REQ-386, 387) | `src/added.rs`, `graph.rs:{clip_sound, separate_ordinals}`, `plan.rs:{separate_maps, name_separate_tracks}` | `app/v33_tests.rs`, `v33.rs` |

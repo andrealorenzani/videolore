@@ -327,7 +327,7 @@ pub fn equirect_events_px(
             item,
             &Layout {
                 cx: cx - f64::from(w),
-                ..lay.clone()
+                ..lay
             },
             video_end,
             windows,

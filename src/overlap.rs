@@ -54,15 +54,11 @@ pub struct Overlap {
     pub height: u16,
     /// The shape was changed with Ctrl (Command): a video is cropped to the box and a GIF or
     /// a picture is stretched to it (REQ-327).
-    #[serde(default, skip_serializing_if = "is_false")]
+    #[serde(default, skip_serializing_if = "crate::base::skip::is_false")]
     pub reshaped: bool,
     /// The file's picture size in pixels (read when it was added).
     pub src_w: u32,
     pub src_h: u32,
-}
-
-fn is_false(b: &bool) -> bool {
-    !*b
 }
 
 impl Overlap {

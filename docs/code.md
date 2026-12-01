@@ -6,7 +6,7 @@ videolore is a Rust desktop application (edition 2024, MSRV 1.100) built on egui
 |---|---|
 | [code-index.md](code-index.md) | Where each feature is: modules, main types and functions, test files and requirement IDs |
 | [code-architecture.md](code-architecture.md) | Layers, module dependency graph, import → preview → export, a command's path, threads and channels (mermaid) |
-| [code-modules.md](code-modules.md) | Main patterns, conventions, machine recommendation and "How hard videolore works" |
+| [code-modules.md](code-modules.md) | Main patterns, module structure (hubs, split files), conventions, machine recommendation and "How hard videolore works" |
 | [code-testing.md](code-testing.md) | Kinds of tests, golden output, integration test files, coverage, CI jobs, suite size and time |
 | [code-effects.md](code-effects.md) | Effects on a clip or the whole video, clip volume, edge fades, the video's own subtitles and word matching, subtitle positions, SRT export, ruler, project format 3 (1.2.0, 1.6.1) |
 | [code-360.md](code-360.md) | Boxes and corner handles, text size, align and reset, 360° video: camera maths, ffmpeg camera commands, preview copies, project format 4 (1.2.6) |
@@ -75,7 +75,7 @@ At every start videolore reads the machine (cores, memory, OS, processor feature
 Order: the path chosen in Settings → Advanced (`settings.json`), the environment variables `VIDEOLORE_FFMPEG` / `VIDEOLORE_FFPROBE`, the copy next to the executable (or `../Resources` in a macOS app), then `PATH`. A bundled copy that does not work is reported as damaged ("reinstall videolore"), anything else gets install hints. The check runs in the background at start-up; import, preview and export are enabled when it finishes.
 
 ### Dependencies
-The project follows the latest stable Rust; `rust-version` (**1.100**) is raised with the toolchain, and dependencies are kept on their newest releases (every requirement in `Cargo.toml` names the version in `Cargo.lock`).
+The project follows the latest stable Rust; `rust-version` (**1.100**) is raised with the toolchain, and dependencies are kept on their newest releases (every requirement in `Cargo.toml` names the version in `Cargo.lock`). Held back on purpose (3.3.1): `ahash` (indirect, through egui) stays at 0.8.12, because 0.8.15 changes the order of egui's hash maps and four interface tests then pick another widget (menus by label prefix, keyframe marker clicks); `harfrust` and `skrifa` stay at the versions egui's text engine uses; `syn` (tests only) stays at 2.
 
 | Crate | Version | Why |
 |---|---|---|

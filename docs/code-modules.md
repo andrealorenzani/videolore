@@ -20,6 +20,12 @@ Back to the [index](code.md). All logic is in the library (`src/lib.rs` and its 
 - **Errors** are typed with `thiserror` per module and shown as plain messages; user input and project files never cause a panic.
 - **Tables over matches.** Facts that are data live in one table: `ui::actions::ACTIONS` (label, shortcuts, tooltip), `app::effect_kind::SPECS` (effect name, undo name, popup, frame flag), `effect_order::NAMED` (row names in the file), `format::VIDEO_PRESETS`, `ui::strings` (texts).
 
+## Module structure
+- `src/render.rs` is a hub over private `src/render/` files: `segments` (what each clip contributes), `inputs` (geometry, runs of one file, the music bed), `graph` (the one `filter_complex`), `plan` (stream copy or re-encode, audio-only), `args` (export, preview, still and check argv, `FrameKey`), `overlay`, `steps`; re-exported with `pub use self::x::*` (one public path per item). Tests in `render/tests.rs`, `render/golden_tests.rs`.
+- `src/app.rs` keeps the state and the dispatcher; the command arms are in `app/dispatch_<area>.rs` (see [code.md](code.md) § How to add an effect or a command); `is_enabled`/`disabled_reason` in `app/enabled.rs`, `tick` in `app/tick.rs`.
+- QG-16: `text.rs` is split into `text/timing.rs`, `text/layout.rs`, `text/events.rs`; one box rule, `placement::padded_line_rect`, used by `placement::line_rect` and the preview hit boxes (`ui/placement.rs:line_box`, sharing `line_font`, `line_wrap`).
+- 3.3.1: `timeline.rs` keeps the track and its edits, the picture side of a clip (LUT, Scale and Move keys, own aspect) is `timeline/frames.rs` (a second `impl Timeline`); the `skip_serializing_if` helpers are one place, `base::skip`; the large inline test modules of `timeline`, `stt`, `project`, `camera`, `media`, `text` and `preview` are `<module>/tests.rs` (same module path).
+
 ## Conventions
 - Every `.rs` file starts with `// SPDX-License-Identifier: GPL-3.0-only` and `// Copyright (C) <year> Andrea Lorenzani`.
 - `#![deny(unsafe_code)]`; `unsafe` is allowed only in `desktop::macos` (Objective-C calls: Apple Events, the menu bar) and `stt::whisper` (the cancel callback: a C function reading the flag through a pointer tied to its lifetime), each block with a `SAFETY:` comment. whisper-rs' `set_abort_callback_safe` must not be used: in 0.16.0 it reads heap garbage as the cancel flag. whisper.cpp error codes become text (`stt::whisper_full_error`, e.g. "the audio encoder failed or was interrupted (whisper.cpp code -6)").

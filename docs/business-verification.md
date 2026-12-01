@@ -72,7 +72,7 @@ Hardware export on real graphics cards stays with QG-05 (see [Settings, performa
 49. **Effect on computer sound and music** (REQ-377): play music on the computer while speaking into the microphone; the file keeps the music and the voice, not thinned or muffled beyond what a listener accepts. Result: pending.
 50. **Strip responsiveness on a slow computer** (REQ-369, REQ-032): on an older or slow computer, open a large source (for example a long 4K clip) and keep the window in use while the strips are made in the background; the first snapshots appear and the window does not freeze. Result: pending.
 
-## Manual checks of 3.3.0 (items 51-57; not a blocker)
+## Manual checks of 3.3.0 (items 51-57; high priority, open: 3.3.1 was released without them on 2026-11-30)
 51. **Reverse bullet time on a real 360 file** (REQ-378 to REQ-381): a 360 clip of a few seconds, a frame in the middle, Horizontal and then Vertical, 1 s before and after: play the preview and the flat export. Expected: the picture slows to a stop on the frame, the camera turns once and the time starts again. Result: pending.
 52. **Cross dissolve by eye** (REQ-383, REQ-384): two clips with a picture each and sound, a cross dissolve at their boundary: the picture and the sound blend without a dark moment. Result: pending.
 53. **Fade colour by eye** (REQ-385): a fade in from white and a fade out into red, in the preview and in the export. Result: pending.

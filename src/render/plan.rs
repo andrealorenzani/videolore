@@ -467,7 +467,7 @@ pub fn plan_export_choice(
     };
     let separate = !intermediate && has_separate_track(project);
     if separate && !holds_several_audio(&settings.muxer) {
-        return Err(RenderError::SeparateTracks(settings.muxer.clone()));
+        return Err(RenderError::SeparateTracks(settings.muxer));
     }
     let no_effects = !intermediate
         && !project.timeline.any_bullet()

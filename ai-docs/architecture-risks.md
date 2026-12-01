@@ -2,6 +2,11 @@
 
 Resolved items are removed. [OPEN] needs a decision or measurement; [TECH] technical risk accepted; [MANUAL] checked by hand only. The human list: docs/architecture-risks.md.
 
+## Release 3.3.1 (architect, RELEASE 2026-12-01)
+- [TECH] ffmpeg pin `autobuild-2026-11-27-12-42` (packaging/ffmpeg.lock, FFmpeg 9.0.2, three targets): not a month-end build (BtbN keeps the last build of each month, removes the others after about two weeks); its 7 links answered 200 on 2026-12-01; removal expected around 2026-12-11. Action: re-pin at the next release (ffmpeg.lock says refresh on every release); a fresh download fails loudly.
+- [TECH] 3.3.0 plan risks R-BT1..5, R-XD1, R-AT1..2, R-IN1..4, R-FC1: in ai-docs/architecture-plan-3.3.0.md (archived in the 3.3.1 snapshot); their VERIFY outcomes are in the PE report, not in these notes. Still to check: 360 export cost of a reverse turn (R-BT1, not gated); WebM with several audio streams (R-AT1).
+- [OPEN, 3.2.0] R-A3 / ADR-284: echo of the computer sound picked up by the microphone is not handled.
+
 ## Open decisions and measurements
 - [DECIDED, Andrea, REFINE 2026-11-26] Q-A: WAV into MKV (ADR-262). Q-B: X11 and XWayland only; native Wayland refused at Start with a message (ADR-265, REQ-358). Q-C: computer sound needs macOS 14.6 at Start; installer minimum 11.0 (ADR-259, ADR-269).
 - [TECH, 3.1.2 built] Launch on macOS 11 to 14.5: CoreAudio linked weakly through .cargo/config.toml (`-weak_framework`, not dlsym; CI `nm -m` check of the process-tap symbols); NOT RUN on macOS 11 to 14.5 yet (A-3.1.2-13).
@@ -58,7 +63,7 @@ Resolved items are removed. [OPEN] needs a decision or measurement; [TECH] techn
 ## Release and tooling
 - [TECH] GPL corresponding-source adequacy not lawyer-reviewed (ASSUMPTION). H.264 and HEVC patent licensing varies by country (notice).
 - [TECH] cargo-packager has had no release for about a year: fallback hand NSIS and `hdiutil` (ADR-014).
-- [TECH] Riedl macOS ffmpeg URL retention unknown (CI fails loudly, re-pin). BtbN daily build pins expire (re-pin to month-end).
+- [TECH] Riedl macOS ffmpeg URL retention unknown (CI fails loudly, re-pin). BtbN daily build pins expire (re-pin to month-end). Pin autobuild-2026-11-27-12-42 (not a month-end build): its 7 links answered 200 on 2026-12-01; removal expected around 2026-12-11; re-pin at the next release.
 - [TECH] speech-to-text needs a C++ toolchain and libclang on every CI platform (slow, fragile; whisper-rs-sys bindgen).
 - [OPEN, ADR-035] local suite runs tests twice (cargo test and coverage); CI uses one llvm-cov run.
 - [TECH] wall-clock gates can fail on a busy machine: best-of-5 sampling (ADR-144); load run in the release checklist.

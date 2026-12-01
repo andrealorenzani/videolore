@@ -1,6 +1,6 @@
-# Architecture: reverse bullet time (3.3.0, planned)
+# Architecture: reverse bullet time (3.3.0)
 
-Part of [Architecture](architecture.md). Requirements: [bullet time](business-bullet-time.md) (REQ-378 to REQ-382). Decisions: [ADR-285 to 289](architecture-decisions.md#planned-for-330-adr-285-to-298).
+Part of [Architecture](architecture.md). Requirements: [bullet time](business-bullet-time.md) (REQ-378 to REQ-382). Decisions: [ADR-285 to 289](architecture-decisions.md#built-in-330-adr-285-to-298).
 
 ## Approach
 - A 360 clip with one **reverse bullet time** effect. The effect is a time map and a camera turn; both are computed once and used by the preview and the export.
@@ -23,6 +23,6 @@ Part of [Architecture](architecture.md). Requirements: [bullet time](business-bu
 - A 0.5 s turn at 30 frames per second moves 24 degrees per frame; the ends are exact, the steps in between are not smooth (stated in the release notes).
 - The vertical turn passes over the top: the pitch values are wrapped to -180 to 180 degrees, the range of the `v360` filter on the pinned ffmpeg build (checked by the test).
 
-## Tests (planned)
+## Tests
 - Unit: the time map, footage checks, turn values; the timeline's lengths, refusals and undo.
 - Real ffmpeg: the preview and the export show the same frame at three sample times; the 360 export keeps its marker and shows the turn at a quarter (yaw 90 degrees).

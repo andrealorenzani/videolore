@@ -62,7 +62,7 @@ Status: GATE = checked by a test (fails the build); ESTIMATE = design figure, no
 | Applied column share | 80 to 300 thousandths; default 150 | [effects](architecture-effects.md) |
 | Installer fonts | Arabic and Devanagari faces, a few MB; CJK not bundled | [packaging](architecture-packaging.md) |
 
-- 3.1.0 planned: audio tracks per file 32 (listed; the clip's track is 0 to 31); Enlarge word of a line: per-word events only for a line with an enlarged word (no change for other lines); a non-first audio track is re-encoded on export (time cost not measured); proxies keep every audio stream (size not measured). Acceptance figures are the ones of REQ-334 to 340 (docs/business*.md); none is measured yet.
+- 3.1.0: audio tracks per file 32 (listed; the clip's track is 0 to 31); Enlarge word of a line: per-word events only for a line with an enlarged word (no change for other lines); a non-first audio track is re-encoded on export (time cost not measured); proxies keep every audio stream (size not measured). Acceptance figures are the ones of REQ-334 to 340 (docs/business*.md); none is measured yet.
 
 ## Screen recorder (3.1.2)
 - Preview shows a change within 1 s (5 frames per second); one ffmpeg child at a time; the preview reader never blocks the recording (GATE by test with a fake child; built).

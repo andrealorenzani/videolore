@@ -191,15 +191,21 @@ pub(crate) mod tests {
         next: usize,
         pending: Vec<u8>,
         pos: usize,
+        /// The text of each channel's `n` values (`n` small): a line is three of them.
+        cols: [Vec<String>; 3],
     }
 
     impl Gen {
         pub(crate) fn new(n: usize) -> Gen {
+            let m = (n - 1) as f32;
+            // a sepia-like table: fixed digits keep the lines 27 bytes long
+            let col = |k: f32| (0..n).map(|i| format!("{:.6}", i as f32 / m * k)).collect();
             Gen {
                 n,
                 next: 0,
                 pending: format!("TITLE gen\nLUT_3D_SIZE {n}\n").into_bytes(),
                 pos: 0,
+                cols: [col(1.0), col(0.9), col(0.7)],
             }
         }
     }
@@ -217,15 +223,11 @@ pub(crate) mod tests {
                         self.next / self.n % self.n,
                         self.next / self.n / self.n,
                     );
-                    let m = (self.n - 1) as f32;
-                    // a sepia-like table: fixed digits keep the lines 27 bytes long
-                    self.pending = format!(
-                        "{:.6} {:.6} {:.6}\n",
-                        r as f32 / m,
-                        g as f32 / m * 0.9,
-                        b as f32 / m * 0.7
-                    )
-                    .into_bytes();
+                    self.pending.clear();
+                    for (c, i) in [(0, r), (1, g), (2, b)] {
+                        self.pending.extend_from_slice(self.cols[c][i].as_bytes());
+                        self.pending.push(if c == 2 { b'\n' } else { b' ' });
+                    }
                     self.pos = 0;
                     self.next += 1;
                 }

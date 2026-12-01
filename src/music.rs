@@ -32,15 +32,15 @@ pub struct MusicClip {
     #[serde(default = "full_level", skip_serializing_if = "is_full_level")]
     pub volume: u8,
     /// The clip is muted (REQ-276).
-    #[serde(default, skip_serializing_if = "is_off")]
+    #[serde(default, skip_serializing_if = "crate::base::skip::is_false")]
     pub muted: bool,
     /// Fades at the start and the end of the clip (REQ-276; 0 = none).
-    #[serde(default, skip_serializing_if = "is_zero_len")]
+    #[serde(default, skip_serializing_if = "crate::base::skip::is_default")]
     pub fade_in: Micros,
-    #[serde(default, skip_serializing_if = "is_zero_len")]
+    #[serde(default, skip_serializing_if = "crate::base::skip::is_default")]
     pub fade_out: Micros,
     /// Clean audio on this clip (REQ-277) and its strength, 0–100 %.
-    #[serde(default, skip_serializing_if = "is_off")]
+    #[serde(default, skip_serializing_if = "crate::base::skip::is_false")]
     pub clean_audio: bool,
 }
 
@@ -50,14 +50,6 @@ fn full_level() -> u8 {
 
 fn is_full_level(v: &u8) -> bool {
     *v == 100
-}
-
-fn is_off(b: &bool) -> bool {
-    !*b
-}
-
-fn is_zero_len(m: &Micros) -> bool {
-    *m == Micros::ZERO
 }
 
 impl MusicClip {
