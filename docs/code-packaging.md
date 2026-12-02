@@ -2,9 +2,10 @@
 
 ## Release assets
 
-Since 3.3.0 (REQ-388, REQ-389) a release has sixteen files: one installer of the three programs per system, each program on
+Since 3.3.0 (REQ-388, REQ-389) a release has twenty files (REQ-401): one installer of the four programs per system, each program on
 its own, and the third-party sources. `packaging::release_assets` lists them; a test checks the names against
-`scripts/package.sh` and the workflow. `<name>` is `videolore`, `videolore-player` or `videolore-screen-spy`.
+`scripts/package.sh` and the workflow. `<name>` is `videolore`, `videolore-player`, `videolore-screen-spy` or
+`videolore-lut-generator`. The LUT generator runs no ffmpeg: none of its own downloads holds one.
 
 | File | Made by (`scripts/package.sh <target> ...`) |
 |---|---|
@@ -31,7 +32,7 @@ shared folder of the installer (`ffmpeg::shared_dir`: `%LOCALAPPDATA%\Programs\v
 `~/.local/share/videolore/ffmpeg`, `/Library/Application Support/videolore/ffmpeg`), `PATH`.
 
 ### The Linux installer (`installer/`, crate `videolore-setup`)
-`videolore-setup [--payload DIR] [--target DIR] [--install all|editor,player,screen-spy | --uninstall]`; without an action
+`videolore-setup [--payload DIR] [--target DIR] [--install all|editor,player,screen-spy,lut-generator | --uninstall]`; without an action
 a window (choose, progress, done; Uninstall when something is installed). It checks every file against the manifest
 before the first copy, accepts relative plain paths only, never overwrites a folder that is not empty and lacks its
 marker `.videolore-setup`, records what it wrote in `videolore/install.json` and removes only that. The marker differs
@@ -55,11 +56,11 @@ pull request.
   release build. Refresh the pins on every release; a vanished URL makes CI fail loudly (when
   the CI cache of the old copy is gone).
 - BtbN's repository is now `FFmpeg-Builds/FFmpeg-Builds`. Its daily builds are removed after
-  about two weeks; the last build of each month is kept. 3.2.0 pins the daily build of
-  2026-11-27 (9.0.2-982-g836df4e858), the last one of the 9.0 branch (the 2026-11-28 release has
-  no 9.0 files): it is expected to disappear around mid December 2026. Longer-lived choices: the
-  month-end build of 2026-10-31 (9.0.2-39, older, with fewer fixes), a copy kept by the project,
-  or the 9.1 branch. Check a new pin against the release's `checksums.sha256`.
+  about two weeks; the last build of each month is kept, so a BtbN pin is always a month-end
+  build (`tests/ffmpeg_pin.rs`, REQ-402). 4.0.1 pins the build of 2026-11-30 (9.1-7-gb19b76de55)
+  on Linux and Windows and Martin Riedl's 9.1 on macOS. Check a new pin against the release's
+  `checksums.sha256`, and update `CONTRIBUTING.md` and the `Version:` line of
+  `packaging/notices/third-party*.txt`.
 - `scripts/fetch-ffmpeg.sh <target> <dir>` downloads, checks the SHA-256 and extracts only
   `ffmpeg`, `ffprobe` (and the DLLs on Windows).
 - Every download (these scripts and the speech files in `build.yml`) uses

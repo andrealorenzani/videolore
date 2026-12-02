@@ -101,7 +101,11 @@ Where each important part of the code is, by area: the module, the main types an
 ## videolore screen spy ([code-screen-spy.md](code-screen-spy.md))
 - `screen-spy/src/app.rs:RecorderState`, `start`, `finish` (REQ-346, 349..351); `plan.rs:record_args`, `preview_args`, `VideoFormat`, `AudioFormat`, `file_name` (REQ-343, 345, 347, 348), `mix_filters`, `NOISE_REDUCTION` (REQ-377); `session.rs:Platform::detect` (REQ-357, 358); `screens.rs` (REQ-344); `audio.rs:PulseSound`, `DeviceSound`, `hold`, `Feeder`; `session.rs:microphone_gate`; `macos.rs:SystemTap` (REQ-357); `process.rs:failure_cause` (REQ-350); `settings.rs` (REQ-352); `ui.rs`, `about.rs` (REQ-342); `macos.rs`; packaging (REQ-341); tests `screen-spy/src/{tests,app_tests,ui_tests}.rs`, `screen-spy/tests/ffmpeg.rs`
 
+## videolore LUT generator ([code-lut-generator.md](code-lut-generator.md))
+- `src/grade/{mod,ranges,hsl}.rs:Grade::apply`, `Tune`, `Range::weight` (REQ-394, 395); `src/lut/fit.rs:Accumulator`, `PairFit` (REQ-397); `src/lut/write.rs:Format`, `write_3dl`, `write_csp` (REQ-398); `lut-generator/src/app.rs:App::settle`, `export_chosen` (REQ-393, 396); `picture_io.rs:decode` (REQ-399); tests `src/grade/tests.rs`, `lut-generator/tests/generator.rs`, `tests/lut_generator_quality.rs` (REQ-400), `installer/tests/setup.rs`, `packaging.rs` (REQ-401)
+
 ## Packaging, build and quality
+- Project page (`github_page/index.html`, no script: popovers and a reversed row) — `tests/page.rs` (REQ-298, 299, 390..392); ffmpeg pin — `packaging/ffmpeg.lock`, `tests/ffmpeg_pin.rs` (REQ-402)
 - The one installer — `installer/src/{install,payload,cli,ui}.rs`, `packaging/windows-installer.nsi`, `packaging/macos/distribution.xml`, `src/ffmpeg.rs:shared_dir`; tests `installer/tests/setup.rs`, `packaging.rs`, `ffmpeg.rs` (REQ-388, 389)
 - `src/packaging.rs:release_assets`, `parse_lock`, `ffmpeg_pin` (tests of `build.yml`, installers, NSIS pin, launcher; REQ-030, 040..042, 138, 225..229, 231); `scripts/package.sh`, `fetch-ffmpeg.sh`, `notices.sh`, `icons.sh`, `version.sh`; `.github/workflows/{build,installer-config,advisories,pages}.yml`; `tests/page.rs` (REQ-298, 299)
 - GitHub community files (root `*.md`, `.github/ISSUE_TEMPLATE/`, pull request template) — `tests/community.rs:form_fields`, `forbidden_term`, `mail_addresses` (REQ-359..366)

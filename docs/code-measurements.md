@@ -1,6 +1,6 @@
 # Code — measurements
 
-Back to the [index](code.md). Numbers measured on the development machine (i7-1065G7, 4 cores, Intel Iris Plus G7) unless said otherwise; ffmpeg is the pinned 9.0.2 build unless said otherwise.
+Back to the [index](code.md). Numbers measured on the development machine (i7-1065G7, 4 cores, Intel Iris Plus G7) unless said otherwise; ffmpeg is the build pinned at the time of each measurement unless said otherwise (9.0.2 until 4.0.0).
 
 ## Rendering
 - **Blurred fill size (REQ-222, 2.0.4).** 4K source in a 2160x3840 frame, 8 s, 3 runs: `BLUR_DIVISOR` 8 took 2.9-3.1 s, divisor 4 took 3.3-3.7 s (1080p source in 1080x1920: 1.4 s vs 1.5-1.6 s). Kept 8.

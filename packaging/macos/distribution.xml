@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The macOS installer of videolore, videolore player and videolore screen spy: a
+<!-- The macOS installer of videolore, its player, screen recorder and LUT generator: a
      component page with one choice for each program, all selected; ffmpeg is installed once
      for all. scripts/package.sh writes the version and runs productbuild with this file. -->
 <installer-gui-script minSpecVersion="2">
@@ -10,6 +10,7 @@
         <line choice="editor"/>
         <line choice="player"/>
         <line choice="screen-spy"/>
+        <line choice="lut-generator"/>
         <line choice="ffmpeg"/>
     </choices-outline>
     <choice id="editor" title="videolore" description="The video editor" selected="true">
@@ -21,6 +22,9 @@
     <choice id="screen-spy" title="videolore screen spy" description="The screen recorder" selected="true">
         <pkg-ref id="io.github.andrealorenzani.videolore-screen-spy"/>
     </choice>
+    <choice id="lut-generator" title="videolore LUT generator" description="Creates colour looks" selected="true">
+        <pkg-ref id="io.github.andrealorenzani.videolore-lut-generator"/>
+    </choice>
     <choice id="ffmpeg" title="ffmpeg" visible="false"
             selected="choices['editor'].selected || choices['player'].selected || choices['screen-spy'].selected">
         <pkg-ref id="io.github.andrealorenzani.videolore.ffmpeg"/>
@@ -28,5 +32,6 @@
     <pkg-ref id="io.github.andrealorenzani.videolore">videolore.pkg</pkg-ref>
     <pkg-ref id="io.github.andrealorenzani.videolore-player">videolore-player.pkg</pkg-ref>
     <pkg-ref id="io.github.andrealorenzani.videolore-screen-spy">videolore-screen-spy.pkg</pkg-ref>
+    <pkg-ref id="io.github.andrealorenzani.videolore-lut-generator">videolore-lut-generator.pkg</pkg-ref>
     <pkg-ref id="io.github.andrealorenzani.videolore.ffmpeg">videolore-ffmpeg.pkg</pkg-ref>
 </installer-gui-script>

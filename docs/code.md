@@ -1,6 +1,6 @@
 # Code
 
-videolore is a Rust desktop application (edition 2024, MSRV 1.100) built on egui/eframe 0.37. It never decodes video itself: every read and render is done by the `ffmpeg` and `ffprobe` programs, started as child processes (at most three at a time by default, up to six at "Maximum speed"). The installers ship their own copy of ffmpeg; speech recognition for subtitles is compiled in (whisper.cpp). The repository is a Cargo workspace with more programs that share the editor's library and have no speech engine and no network code: **videolore player** (`player/`), **videolore screen spy** (`screen-spy/`, the screen recorder) and the Linux installer **videolore setup** (`installer/`).
+videolore is a Rust desktop application (edition 2024, MSRV 1.100) built on egui/eframe 0.37. It never decodes video itself: every read and render is done by the `ffmpeg` and `ffprobe` programs, started as child processes (at most three at a time by default, up to six at "Maximum speed"). The installers ship their own copy of ffmpeg; speech recognition for subtitles is compiled in (whisper.cpp). The repository is a Cargo workspace with more programs that share the editor's library and have no speech engine and no network code: **videolore player** (`player/`), **videolore screen spy** (`screen-spy/`, the screen recorder) **videolore LUT generator** (`lut-generator/`) and the Linux installer **videolore setup** (`installer/`).
 
 | Document | Contents |
 |---|---|
@@ -23,6 +23,7 @@ videolore is a Rust desktop application (edition 2024, MSRV 1.100) built on egui
 | [code-measurements.md](code-measurements.md) | Every measurement: blur, order spikes, overlap memory, LUT start times, Faster on integrated graphics, speech regions, spatial pre-pass |
 | [code-splash-icons.md](code-splash-icons.md) | Splash screens and icons (Phosphor) |
 | [code-player.md](code-player.md) | The workspace and videolore player |
+| [code-lut-generator.md](code-lut-generator.md) | 4.0.1: videolore LUT generator (colour maths, pair fit, LUT writers, program, tests, limits) |
 | [code-screen-spy.md](code-screen-spy.md) | 3.1.2: videolore screen spy (modules, capture, sound, tests, limits) and the player's playlist |
 | [code-ui.md](code-ui.md) | Menus, toolbar, sections, shortcuts, popups, markers, status bar, recent projects, drag and drop |
 | [code-packaging.md](code-packaging.md) | Installers, bundled ffmpeg, notices, release assets, manual checklist per OS |

@@ -2,6 +2,16 @@
 
 <!-- AI-only. Owner: principal-engineer. Find a paragraph: grep -n here, then sed -n 'A,Bp' <doc>. Regenerate the index: scripts/doc-index.sh docs/code*.md. Code facts: scripts/code-map.sh, req-code.sh, symbol.sh, module-deps.sh (docs/scripts.md). Earlier versions: git and releases/. -->
 
+## 4.0.1 (REQ-390..402): facts, deviations, debt
+- Pin: BtbN autobuild-2026-11-30-12-45 (9.1-7-gb19b76de55) + Riedl macOS 9.1 (`1795207104_9.1`). A bump also touches CONTRIBUTING.md and `Version:` in packaging/notices/third-party*.txt (tests/ffmpeg_pin.rs). README ffmpeg badge is the documenter's.
+- New: `src/grade/`, `src/lut/{fit,write}.rs`, `Lut::{from_fn,sample}`, crate `lut-generator/` (docs/code-lut-generator.md).
+- Deviations from ADR 301..309: colour gate uses chroma (not HSL S), range luminance is a per-channel lift (HSL lightness gave 17.9 levels of error at 65 points near black), range saturation increase is `s*(1+k(1-s))`, skin protection feathered 5..15/50..60; no cancel flag (jobs queue, stale preview replaced); no lut-generator-info.plist (nothing to put in it); icon = the shared videolore icon, not a Phosphor glyph; 3dl refuses an all-dark table; page popovers are native `popover` (script-src none); timeline `row-reverse`.
+- Measured (release, 8 threads, load ~11): preview 946x1024 32 ms (184 ms single thread); pair fit 16 MP 0.67 s; export 33/65 cube 9/73 ms, 970 KB/7.4 MB, 3dl 506 KB/3.9 MB, csp as cube; binary 22 MB unstripped as built; quality 65 pts 1.79, 33 pts 3.26 levels (moderate look).
+- R-A2 hit: ffmpeg 9.1 refuses `-thread_queue_size` on inputs; screen-spy no longer passes it (so ffmpeg < 9.1 on PATH records with the default 8-packet queue). Real capture only checked by CI.
+- Not verified: window on a real display, popups in browsers other than Firefox render, Windows/macOS packaging of the generator, `.3dl`/`.csp` in other programs.
+- `.claude/skills/clone-workflow/check.sh` fails (templates not reviewed for build.yml, coverage.sh, feature-coverage.sh, version.sh, docs/workflow.md): left to /change-workflow.
+- The two user pictures have a checkerboard painted in (no alpha) and are 2-3 MB.
+
 ## State (3.3.1 release consolidation)
 - Suite green on pin 9.0.2-982: fmt; clippy default / no-default (all-features = default); `cargo test --workspace` 1091 lib (3 ignored) + 134 integration (5 ignored) + 7 module_cycles + 2 page + 9 community + player 61+4 + recorder 49+7+1 + installer 1+5; line 94.6 % (95.0 at 3.3.0); feature 367/367; deny, notices, version ok.
 - Suite time (built, load ~12, 8 threads): before 271 s wall (lib 55 s, integration 140 s), after 257 s (lib 51 s, integration 121 s; the before run stopped at the player, full ~290 s). Slowest now: see docs/code-testing.md § Suite size and time.
@@ -18,6 +28,7 @@
 - 3.1.2 recorder: depends on `videolore` with NO features; cpal only windows/macos; deps `jiff`, macOS `block2`, `objc2-core-audio`, `objc2-core-foundation`; macOS computer sound = own tap + private device (`macos::SystemTap`); sources opened first, screen last, `-isync <screen>` on pulse inputs; avfoundation input by name `Capture screen N`; TCP audio always stereo; weak CoreAudio via `.cargo/config.toml` `-weak_framework`, CI `nm -m`; all `unsafe` in `macos.rs`. Editor fix `AppState.probe_rejected`.
 
 ## Requirement -> test (recent; older: scripts/req-code.sh)
+- 390..392 `tests/page.rs`; 393 `lut-generator/tests/generator.rs` the_sample_*, the_window_has_*; 394/395 `src/grade/tests.rs`; 396 every_change_*, the_same_settings_*; 397 `lut/fit.rs`, a_pair_of_pictures_*; 398 `lut/write.rs`, the_export_*; 399 png_and_jpeg_*; 400 `tests/lut_generator_quality.rs`; 401 `installer/tests/setup.rs`, `packaging.rs`, generator the_window_is_named_*; 402 `tests/ffmpeg_pin.rs`.
 - 378..381 `bullet.rs`, `timeline/v33_tests.rs`, `app/v33_tests.rs`, `ui/clip_ux_tests.rs`, `v33.rs`; 382 `v33.rs:a_360_export_*`; 383/384 `timeline/v33_tests.rs`, `v33.rs:a_cross_dissolve_*`; 385 `v33.rs:fades_come_from_white_*`; 386 `added.rs`, `v33.rs:a_mixed_track_*`; 387 `v33.rs:separate_tracks_*`, `an_audio_only_*`, player `the_audio_menu_lists_every_track_*`; 388 `installer/tests/setup.rs`, `installer/src/payload.rs`, `ffmpeg.rs`, `packaging.rs`; 389 `packaging.rs:a_release_has_one_installer_*`.
 - 367 `ui/ruler.rs` marks_*, `timeline_aids_ux_tests` the_ruler_*; 368 `a_line_follows_the_pointer_*`; 369 `strips/tests.rs`, `each_clip_shows_snapshots_*`, `v32.rs` the_snapshots_*; 370 `the_settings_switch_*`, `imports_tests` the_strip_setting_*; 371..373 `nested/tests.rs`, `imports_tests.rs`, `v15_tests` format_16_*, `v32.rs`; 372 `every_import_asks_first_*`, `the_file_menu_imports_*`; 374 `playlist.rs` order_tests, player `next_and_previous_follow_*`, `the_playlist_menu_*`; 375 the_total_*; 376 `screenshot.rs`, a_screenshot_is_written_*, take_screenshot_*; 377 screen-spy `the_mixed_track_*`, `tests/ffmpeg.rs` steady_noise_*, the_noise_reduction_does_not_move_*.
 - 359..366 `tests/community.rs` (REQ-360 reads CONTRIBUTING.md: a toolchain or ffmpeg pin bump must update that guide).
@@ -71,13 +82,13 @@
 - docs/code-360.md § Known limits — L101-107 (7 lines)
 - docs/code-architecture.md § Code — module architecture — L1-4 (4 lines)
 - docs/code-architecture.md § Layers — L5-18 (14 lines)
-- docs/code-architecture.md § Module dependency graph — L19-74 (56 lines)
-- docs/code-architecture.md § Import → timeline → preview → export — L75-105 (31 lines)
-- docs/code-architecture.md § A command, from the click to the undo step — L106-118 (13 lines)
-- docs/code-architecture.md § Threads and channels — L119-148 (30 lines)
-- docs/code-architecture.md § videolore player — L149-168 (20 lines)
-- docs/code-architecture.md § videolore setup (the Linux installer) — L169-178 (10 lines)
-- docs/code-architecture.md § videolore screen spy — L179-197 (19 lines)
+- docs/code-architecture.md § Module dependency graph — L19-75 (57 lines)
+- docs/code-architecture.md § Import → timeline → preview → export — L76-106 (31 lines)
+- docs/code-architecture.md § A command, from the click to the undo step — L107-119 (13 lines)
+- docs/code-architecture.md § Threads and channels — L120-149 (30 lines)
+- docs/code-architecture.md § videolore player — L150-169 (20 lines)
+- docs/code-architecture.md § videolore setup (the Linux installer) — L170-179 (10 lines)
+- docs/code-architecture.md § videolore screen spy — L180-198 (19 lines)
 - docs/code-audio-tracks.md § Code — 3.1.0: audio tracks, Enlarge word from its base, As subtitle track, project format 15 — L1-4 (4 lines)
 - docs/code-audio-tracks.md § Audio tracks (REQ-340, 339, 338) — L5-12 (8 lines)
 - docs/code-audio-tracks.md § Enlarge word from its base (REQ-334) — L13-16 (4 lines)
@@ -160,7 +171,8 @@
 - docs/code-index.md § Interface — L90-97 (8 lines)
 - docs/code-index.md § videolore player — L98-100 (3 lines)
 - docs/code-index.md § videolore screen spy ([code-screen-spy.md](code-screen-spy.md)) — L101-103 (3 lines)
-- docs/code-index.md § Packaging, build and quality — L104-108 (5 lines)
+- docs/code-index.md § videolore LUT generator ([code-lut-generator.md](code-lut-generator.md)) — L104-106 (3 lines)
+- docs/code-index.md § Packaging, build and quality — L107-112 (6 lines)
 - docs/code-layers.md § Code — effect order, overlaps and project formats 12 to 14 (2.1.0 to 2.3.0) — L1-4 (4 lines)
 - docs/code-layers.md § Large LUTs and their preparation (REQ-300, 301, 312) — L5-16 (12 lines)
 - docs/code-layers.md § Text and subtitle styles (REQ-306 to 310, 318, 319, 323, 333) — L17-22 (6 lines)
@@ -169,6 +181,12 @@
 - docs/code-layers.md § Overlap media (REQ-325, 327 to 331) — L43-51 (9 lines)
 - docs/code-layers.md § Other 2.3.0 changes (REQ-280, 281, 283, 295, 324, 326) — L52-55 (4 lines)
 - docs/code-layers.md § Project formats 12 to 14 (REQ-311, 330, 332, 029, 057) — L56-59 (4 lines)
+- docs/code-lut-generator.md § Code — videolore LUT generator (4.0.1) — L1-6 (6 lines)
+- docs/code-lut-generator.md § Modules — L7-19 (13 lines)
+- docs/code-lut-generator.md § How it works — L20-26 (7 lines)
+- docs/code-lut-generator.md § Tests — L27-29 (3 lines)
+- docs/code-lut-generator.md § Known limits — L30-36 (7 lines)
+- docs/code-lut-generator.md § Measured (release build, 8 threads, loaded machine) — L37-38 (2 lines)
 - docs/code-lut.md § Code — Apply LUT (1.6.0) — L1-4 (4 lines)
 - docs/code-lut.md § Where things are — L5-18 (14 lines)
 - docs/code-lut.md § The LUT file — L19-30 (12 lines)
@@ -178,15 +196,15 @@
 - docs/code-lut.md § Verification of `lut3d` — L70-77 (8 lines)
 - docs/code-lut.md § Tests — L78-85 (8 lines)
 - docs/code-lut.md § Known limits — L86-89 (4 lines)
-- docs/code.md § Code — L1-33 (33 lines)
-- docs/code.md § How to add an effect or a command — L34-38 (5 lines)
-- docs/code.md § Build, test, run — L39-53 (15 lines)
-- docs/code.md § System requirements for building — L54-59 (6 lines)
-- docs/code.md § Settings and machine detection — L60-62 (3 lines)
-- docs/code.md § CPU baseline for speech recognition — L63-65 (3 lines)
-- docs/code.md § Cargo features — L66-73 (8 lines)
-- docs/code.md § Finding ffmpeg — L74-76 (3 lines)
-- docs/code.md § Dependencies — L77-103 (27 lines)
+- docs/code.md § Code — L1-34 (34 lines)
+- docs/code.md § How to add an effect or a command — L35-39 (5 lines)
+- docs/code.md § Build, test, run — L40-54 (15 lines)
+- docs/code.md § System requirements for building — L55-60 (6 lines)
+- docs/code.md § Settings and machine detection — L61-63 (3 lines)
+- docs/code.md § CPU baseline for speech recognition — L64-66 (3 lines)
+- docs/code.md § Cargo features — L67-74 (8 lines)
+- docs/code.md § Finding ffmpeg — L75-77 (3 lines)
+- docs/code.md § Dependencies — L78-104 (27 lines)
 - docs/code-measurements.md § Code — measurements — L1-4 (4 lines)
 - docs/code-measurements.md § Rendering — L5-11 (7 lines)
 - docs/code-measurements.md § LUTs — L12-15 (4 lines)
@@ -199,17 +217,17 @@
 - docs/code-modules.md § Conventions — L29-35 (7 lines)
 - docs/code-modules.md § Machine, recommendation and "How hard videolore works" — L36-49 (14 lines)
 - docs/code-packaging.md § Code — installers, notices and known limitations — L1-2 (2 lines)
-- docs/code-packaging.md § Release assets — L3-21 (19 lines)
-- docs/code-packaging.md § Order of the packaging — L22-27 (6 lines)
-- docs/code-packaging.md § The installers' ffmpeg — L28-32 (5 lines)
-- docs/code-packaging.md § The Linux installer (`installer/`, crate `videolore-setup`) — L33-39 (7 lines)
-- docs/code-packaging.md § cargo-packager configuration (macOS) — L40-50 (11 lines)
-- docs/code-packaging.md § Bundled ffmpeg — L51-75 (25 lines)
-- docs/code-packaging.md § videolore screen spy (3.1.2) — L76-82 (7 lines)
-- docs/code-packaging.md § Notices — L83-94 (12 lines)
-- docs/code-packaging.md § Desktop integration — L95-117 (23 lines)
-- docs/code-packaging.md § Manual checklist per OS (before publishing a release) — L118-141 (24 lines)
-- docs/code-packaging.md § Known limitations — L142-159 (18 lines)
+- docs/code-packaging.md § Release assets — L3-22 (20 lines)
+- docs/code-packaging.md § Order of the packaging — L23-28 (6 lines)
+- docs/code-packaging.md § The installers' ffmpeg — L29-33 (5 lines)
+- docs/code-packaging.md § The Linux installer (`installer/`, crate `videolore-setup`) — L34-40 (7 lines)
+- docs/code-packaging.md § cargo-packager configuration (macOS) — L41-51 (11 lines)
+- docs/code-packaging.md § Bundled ffmpeg — L52-76 (25 lines)
+- docs/code-packaging.md § videolore screen spy (3.1.2) — L77-83 (7 lines)
+- docs/code-packaging.md § Notices — L84-95 (12 lines)
+- docs/code-packaging.md § Desktop integration — L96-118 (23 lines)
+- docs/code-packaging.md § Manual checklist per OS (before publishing a release) — L119-142 (24 lines)
+- docs/code-packaging.md § Known limitations — L143-160 (18 lines)
 - docs/code-player.md § Code — videolore player and the workspace (1.6.0, start screen 1.6.2) — L1-4 (4 lines)
 - docs/code-player.md § Workspace — L5-20 (16 lines)
 - docs/code-player.md § Modules of `player/src` — L21-34 (14 lines)
@@ -230,10 +248,10 @@
 - docs/code-screen-spy.md § Code — videolore screen spy and the player's playlist (3.1.2) — L1-4 (4 lines)
 - docs/code-screen-spy.md § The program — L5-7 (3 lines)
 - docs/code-screen-spy.md § Modules of `screen-spy/src` — L8-23 (16 lines)
-- docs/code-screen-spy.md § How it works — L24-32 (9 lines)
-- docs/code-screen-spy.md § Tests — L33-36 (4 lines)
-- docs/code-screen-spy.md § Player: playlist (REQ-355, 356) — L37-39 (3 lines)
-- docs/code-screen-spy.md § Known limits — L40-46 (7 lines)
+- docs/code-screen-spy.md § How it works — L24-33 (10 lines)
+- docs/code-screen-spy.md § Tests — L34-37 (4 lines)
+- docs/code-screen-spy.md § Player: playlist (REQ-355, 356) — L38-40 (3 lines)
+- docs/code-screen-spy.md § Known limits — L41-47 (7 lines)
 - docs/code-splash-icons.md § Code — splash screen and icons (1.6.0, splash shared with the player in 1.6.2) — L1-4 (4 lines)
 - docs/code-splash-icons.md § Splash — L5-37 (33 lines)
 - docs/code-splash-icons.md § Icons — L38-57 (20 lines)

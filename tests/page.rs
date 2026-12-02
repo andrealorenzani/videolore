@@ -153,3 +153,94 @@ fn base64_of(bytes: &[u8]) -> String {
     }
     out
 }
+
+/// The text of the section that has the heading `id`.
+fn section_of<'a>(html: &'a str, id: &str) -> &'a str {
+    let start = html
+        .find(&format!("<section aria-labelledby=\"{id}\""))
+        .unwrap_or_else(|| panic!("no section {id}"));
+    html[start..].split("</section>").next().unwrap()
+}
+
+// covers: REQ-390
+#[test]
+fn the_screen_recorder_picture_is_published_and_on_the_left_of_its_text() {
+    let html = page();
+    let spy = section_of(&html, "spy-title");
+    let figure = spy
+        .find("images/videolore-screen-spy.png")
+        .expect("picture");
+    let text = spy.find("<div class=\"text\">").unwrap();
+    // in a row the first child is on the left
+    assert!(figure < text, "the picture comes before the text");
+    assert!(spy.contains("class=\"feature image-left\""));
+    let bytes = std::fs::read(root().join("images/videolore-screen-spy.png")).unwrap();
+    assert_eq!(&bytes[..8], b"\x89PNG\r\n\x1a\n");
+}
+
+// covers: REQ-391
+#[test]
+fn every_feature_of_the_release_has_a_button_that_opens_its_popup() {
+    let html = page();
+    let list = html
+        .split("<ul class=\"more\">")
+        .nth(1)
+        .expect("the list")
+        .split("</ul>")
+        .next()
+        .unwrap();
+    let ids: Vec<&str> = list
+        .split("popovertarget=\"")
+        .skip(1)
+        .map(|t| t.split('"').next().unwrap())
+        .collect();
+    assert_eq!(ids.len(), list.matches("<li>").count());
+    assert!(ids.len() >= 8);
+    for id in &ids {
+        // `popover` without a value is the automatic kind: Escape closes it
+        let popup = html
+            .split(&format!("<div id=\"{id}\" class=\"popup\" popover "))
+            .nth(1)
+            .unwrap_or_else(|| panic!("no popup {id}"))
+            .split("</div>")
+            .next()
+            .unwrap();
+        assert!(popup.contains("<h4") && popup.contains("<p>"), "{id}");
+        assert!(
+            popup.contains(&format!(
+                "popovertarget=\"{id}\" popovertargetaction=\"hide\">Close<"
+            )),
+            "{id} has a close button"
+        );
+    }
+    assert!(list.contains("popovertarget=\"more-timeline\">Timeline<"));
+    let timeline = html.split("<div id=\"more-timeline\"").nth(1).unwrap();
+    assert!(
+        timeline
+            .split("</div>")
+            .next()
+            .unwrap()
+            .contains("closes its own gaps")
+    );
+}
+
+// covers: REQ-392
+#[test]
+fn the_evolution_timeline_opens_at_its_latest_release() {
+    let html = page();
+    let rule = html
+        .split(".timeline-wrap {")
+        .nth(1)
+        .unwrap()
+        .split('}')
+        .next()
+        .unwrap();
+    // a reversed row has its scroll start at the end of the content (no script is allowed)
+    assert!(rule.contains("display: flex; flex-direction: row-reverse;"));
+    let story = section_of(&html, "story-title");
+    // one child in the row, so the order of the versions stays oldest to newest
+    assert_eq!(story.matches("<ol class=\"timeline\">").count(), 1);
+    let first = story.find(">Start<").unwrap();
+    let last = story.find("latest release</div>").unwrap();
+    assert!(first < last);
+}

@@ -1,9 +1,9 @@
 # videolore
 
-![version](https://img.shields.io/badge/version-4.0.0-blue)
+![version](https://img.shields.io/badge/version-4.0.1-blue)
 ![rust](https://img.shields.io/badge/rust-1.100%2B-orange?logo=rust)
 ![license](https://img.shields.io/badge/license-GPL--3.0-green)
-![coverage](https://img.shields.io/badge/coverage-94.6%25-green)
+![coverage](https://img.shields.io/badge/coverage-94.7%25-green)
 ![eframe](https://img.shields.io/badge/egui%2Feframe-0.37-blue)
 ![cpal](https://img.shields.io/badge/cpal-0.18-blue)
 ![display-info](https://img.shields.io/badge/display--info-0.5-blue)
@@ -22,7 +22,7 @@
 ![harfrust](https://img.shields.io/badge/harfrust-0.12-blue)
 ![skrifa](https://img.shields.io/badge/skrifa-0.44-blue)
 ![image](https://img.shields.io/badge/image-0.25-blue)
-![ffmpeg](https://img.shields.io/badge/ffmpeg-9.0.2%20bundled-informational)
+![ffmpeg](https://img.shields.io/badge/ffmpeg-9.1%20bundled-informational)
 [![build](https://github.com/andrealorenzani/videolore/actions/workflows/build.yml/badge.svg)](https://github.com/andrealorenzani/videolore/actions/workflows/build.yml)
 
 ## What it is
@@ -35,15 +35,15 @@
 - **Internet**: only for the download of the speech model you choose, which you approve: 32 MB (Fast), 190 MB (Balanced) or 574 MB (Most accurate). You can also provide the model file yourself.
 
 ## Installation
-Each release has one installer per system, with ffmpeg included, for the three programs: the **videolore** editor, the **videolore player** (for watching videos) and the **videolore screen spy** (`videolore-screen-spy`, for recording a screen). Download it from the [Releases](https://github.com/andrealorenzani/videolore/releases) page (tagged versions), or from the artifacts of the latest [Build](https://github.com/andrealorenzani/videolore/actions/workflows/build.yml) run.
+Each release has one installer per system, with ffmpeg included, for the four programs: the **videolore** editor, the **videolore player** (for watching videos), the **videolore screen spy** (`videolore-screen-spy`, for recording a screen) and the **videolore LUT generator** (`videolore-lut-generator`, for making a LUT file from pictures). Download it from the [Releases](https://github.com/andrealorenzani/videolore/releases) page (tagged versions), or from the artifacts of the latest [Build](https://github.com/andrealorenzani/videolore/actions/workflows/build.yml) run.
 
 - **Installer**: `videolore-setup-<version>-windows-x86_64.exe` (Windows), `videolore-setup-<version>-macos-aarch64.pkg` (macOS, Apple Silicon), `videolore-setup-<version>-linux-x86_64.AppImage` (Linux).
-- **Per program, without the installer**: zips for Windows (`videolore-<version>-windows-x86_64.zip`) and macOS (`videolore-<version>-macos-aarch64.zip`); an AppImage (`videolore-<version>-linux-x86_64.AppImage`) and a tar.gz (`videolore-<version>-linux-x86_64.tar.gz`) for Linux. Replace `videolore` in the name by `videolore-player` or `videolore-screen-spy`.
+- **Per program, without the installer**: zips for Windows (`videolore-<version>-windows-x86_64.zip`) and macOS (`videolore-<version>-macos-aarch64.zip`); an AppImage (`videolore-<version>-linux-x86_64.AppImage`) and a tar.gz (`videolore-<version>-linux-x86_64.tar.gz`) for Linux. Replace `videolore` in the name by `videolore-player`, `videolore-screen-spy` or `videolore-lut-generator`.
 
 The installers are not code-signed yet, so your system asks for a one-time confirmation the first time you run them. The steps are below.
 
 ### Windows (x86_64)
-1. Run `videolore-setup-<version>-windows-x86_64.exe` and follow the wizard. On the component page, choose the programs to install (the editor, the player and the screen recorder; all three are ticked by default). It installs for your user only, so no administrator rights are needed.
+1. Run `videolore-setup-<version>-windows-x86_64.exe` and follow the wizard. On the component page, choose the programs to install (the editor, the player, the screen recorder and the LUT generator; all four are ticked by default). It installs for your user only, so no administrator rights are needed.
 2. Start the programs from the Start menu.
 3. First launch: if SmartScreen shows "Windows protected your PC", click **More info**, then **Run anyway**.
 4. To uninstall, use Settings → Apps. Your projects are kept.
@@ -56,7 +56,7 @@ The installers are not code-signed yet, so your system asks for a one-time confi
 
 ### Linux (x86_64, Ubuntu LTS and Fedora)
 1. Make `videolore-setup-<version>-linux-x86_64.AppImage` executable once: file properties → **Allow executing file as program**, or `chmod +x` in a terminal. Then double-click it. It needs `fusermount3`, which current Ubuntu LTS and Fedora have.
-2. The graphical installer opens a choice page: pick the programs to install.
+2. The graphical installer opens a choice page: pick the programs to install (the editor, the player, the screen recorder and the LUT generator; all four are ticked by default).
 
 The first start adds videolore to the application menu and associates `.vlproj` files with it. To remove that entry, use **Remove from application menu** in the About screen. Your projects are kept.
 
@@ -72,7 +72,7 @@ cargo build --release --locked
 The player is built with `cargo build --release --locked -p videolore-player`.
 
 ## Usage
-Start videolore from the menu, the Applications folder, the AppImage or the extracted folder. The installer's component page asks which programs to install (the editor, the player and the screen recorder, all three ticked by default); each chosen program gets its own menu entry. The window has a menu bar (File, Edit, Playback, Effects, View, Help) and a toolbar at the top, four sections in the middle (Media and Preview on top, Timeline and Effects below) and a status bar at the bottom, which shows the latest message and the progress of background work, with Cancel where it applies. Drag the borders between the sections to resize them; View > Reset layout restores the default. Sections can be hidden, collapsed or docked on the other side, and View > Workspaces saves and switches layouts. Every action is in the menus with its shortcut, and a greyed-out action says why in a tooltip. Press F1 for the list of shortcuts. A splash screen with the release summary opens at each start of the editor, unless a project or video is given on the command line; close it with its Close button or Esc. Buttons, menu items and list rows show icons (Phosphor Icons, MIT licence).
+Start videolore from the menu, the Applications folder, the AppImage or the extracted folder. The installer's component page asks which programs to install (the editor, the player, the screen recorder and the LUT generator, all four ticked by default); each chosen program gets its own menu entry. The window has a menu bar (File, Edit, Playback, Effects, View, Help) and a toolbar at the top, four sections in the middle (Media and Preview on top, Timeline and Effects below) and a status bar at the bottom, which shows the latest message and the progress of background work, with Cancel where it applies. Drag the borders between the sections to resize them; View > Reset layout restores the default. Sections can be hidden, collapsed or docked on the other side, and View > Workspaces saves and switches layouts. Every action is in the menus with its shortcut, and a greyed-out action says why in a tooltip. Press F1 for the list of shortcuts. A splash screen with the release summary opens at each start of the editor, unless a project or video is given on the command line; close it with its Close button or Esc. Buttons, menu items and list rows show icons (Phosphor Icons, MIT licence).
 
 1. **Import** video or audio files with File > Import media… (Ctrl/Cmd+I), or drop them onto the window (Windows, macOS and Linux with X11). Each file shows "analysing" while it is read, then its name and duration; unreadable files are rejected with a message. Importing never blocks the window. File > Import project as media… adds another videolore project (a `.vlproj` file) as one media item; it is rebuilt when that project is reopened, and a project cannot import itself.
 2. **Build the clip** by appending media to the timeline (the ruler marks change with the zoom, a vertical line follows the pointer, and each clip shows a picture strip that a setting can turn off), then split, cut, copy, paste, merge, trim or move the pieces. Double-click a clip to open its Clip details, or right-click it for its menu. Clip details also sets the clip's own frame shape, and **Change speed** in the Effects list sets its speed (50% to 200%): drag it onto a clip, or double-click it for every clip.
@@ -212,10 +212,25 @@ Bullet time, transitions, tracks and installers
 - The installers have not yet been checked on Windows, macOS or a real desktop.
 - The one installer does not remove the per-program installs of earlier versions. On macOS the shared ffmpeg stays after the programs are dragged to the Trash. The Linux installer ignores `XDG_DATA_HOME`.
 
+LUT generator
+- There is no drag and drop of pictures, no settings file, and no cancel of a running export.
+- A 16-bit PNG is reduced to 8 bits. The program shares the videolore icon.
+- The match with the preview is shown for a moderate look only (within 1.79 levels at 65 points and 3.26 at 33); strong settings and clipped colours are not measured.
+- A `.3dl` file is refused for a very dark table.
+- Its window and its Windows and macOS packages are not yet checked on real systems.
+
+### LUT generator
+The LUT generator opens with a sample picture in its main section; File > Import image… (its menu) opens your own picture in its place. The colour tools are on the right: Brightness, Contrast, Saturation, Ambience, Highlights and Shadows, and Hue, Saturation and Luminance for nine colours. Tune one picture, or give an original and a modified picture of the same size to make a 3D LUT (`.cube`, `.3dl` or `.csp`, with 17, 33 or 65 points per edge). The file is written only when the export succeeds. Details: [LUT generator](docs/business-lut-generator.md).
+
+## Documentation
+- [Business](docs/business.md): what videolore does and for whom; [LUT generator](docs/business-lut-generator.md).
+- [Architecture](docs/architecture.md) and [code](docs/code.md): how the programs are built.
+- [Changelog](docs/changelog.md) and [roadmap](docs/roadmap.md): what changed and what comes next.
+
 ## Latest changes
+- **4.0.1** — a fourth program, the videolore LUT generator, in the same installer (tune a picture and make a 3D LUT from two pictures); the bundled ffmpeg is FFmpeg 9.1 on every system (was 9.0.2); the project page shows the screen recorder beside its text and opens the timeline at the latest release.
 - **3.3.0** — reverse bullet time on 360 videos, one per clip, which lengthens the clip; added audio tracks with Mix or Separate (separate tracks add entries to the player's Audio menu); Cross dissolve between two clips and a fade colour; one installer for the editor, the player and the screen spy, with a separate download of each program; project format 17 (versions up to 3.2.x refuse it).
 - **3.2.0** — the timeline has ruler marks that change with the zoom, a vertical pointer line and a picture strip on each clip (a setting turns the strips off); File > Import project as media… adds another videolore project as one media item, rebuilt when that project is reopened; the player's Playlist menu moves and removes videos, shows the list total and takes a screenshot to PNG; the screen spy has a noise reduction filter on the recorded sound; project format 16 (versions up to 3.1.x refuse it and leave the file untouched).
-- **3.1.2** — a new screen recorder, videolore screen spy, records one screen to a video file with a live preview, computer sound and microphone mixed into one track (see Usage); the player's File > Open… chooses several videos at once as a playlist; the editor reports a refused import instead of "Import finished".
 
 Older changes: [changelog](docs/changelog.md) and the release notes in [releases](releases/).
 

@@ -3,37 +3,39 @@
 # One section per target. Refresh the pins on every release (ffmpeg parses untrusted media).
 # BtbN/FFmpeg-Builds (now at FFmpeg-Builds/FFmpeg-Builds) removes its daily builds after about
 # two weeks and keeps the last one of each month.
+# A BtbN pin is therefore always a month-end build (tests/ffmpeg_pin.rs); refresh it to a
+# later month-end build, never to a daily one.
 # Format: "[target]" then "key = value" lines; "#" starts a comment.
 
 [linux-x86_64]
 provider = BtbN/FFmpeg-Builds (linux64-gpl, static)
-version = 9.0.2-982-g836df4e858
-url = https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-27-12-42/ffmpeg-n9.0.2-982-g836df4e858-linux64-gpl-9.0.tar.xz
-sha256 = a236601b679237dece06c8dbf1662cdb138f197c8109c9fa4ae5f0e884d61ffb
+version = 9.1-7-gb19b76de55
+url = https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55-linux64-gpl-9.1.tar.xz
+sha256 = 1baa4ab43583a6c9882e7c7e61ed3bf16f8f09254c9a4265d616c30fe1fdf173
 licence = GPL-3.0-or-later (built with --enable-gpl --enable-version3)
 build_scripts = https://github.com/FFmpeg-Builds/FFmpeg-Builds
-build_scripts_commit = d05871a37b5fc80e00714c708edec35c7b9ebfb0
-source = https://github.com/FFmpeg/FFmpeg/archive/836df4e85894b757debe268f84ffc08c57623a73.tar.gz
+build_scripts_commit = c749f2e6531ef8ff4b83c5babe7af739d5243aa6
+source = https://github.com/FFmpeg/FFmpeg/archive/b19b76de5528db185d0887a931957afbb16d3194.tar.gz
 
 [windows-x86_64]
 provider = BtbN/FFmpeg-Builds (win64-gpl-shared)
-version = 9.0.2-982-g836df4e858
-url = https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-27-12-42/ffmpeg-n9.0.2-982-g836df4e858-win64-gpl-shared-9.0.zip
-sha256 = 94687d75c4d653c99cc071022f11b3990f0eb50aff185d1f5983b02eb2947af9
+version = 9.1-7-gb19b76de55
+url = https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55-win64-gpl-shared-9.1.zip
+sha256 = 65b78c3dd8e2885e1ac98f8ff39ae04fde4d88e9373fe30f24b87a4644ff3df4
 licence = GPL-3.0-or-later (built with --enable-gpl --enable-version3)
 build_scripts = https://github.com/FFmpeg-Builds/FFmpeg-Builds
-build_scripts_commit = d05871a37b5fc80e00714c708edec35c7b9ebfb0
-source = https://github.com/FFmpeg/FFmpeg/archive/836df4e85894b757debe268f84ffc08c57623a73.tar.gz
+build_scripts_commit = c749f2e6531ef8ff4b83c5babe7af739d5243aa6
+source = https://github.com/FFmpeg/FFmpeg/archive/b19b76de5528db185d0887a931957afbb16d3194.tar.gz
 
 [macos-aarch64]
 provider = Martin Riedl build server (macOS arm64 release, static)
-version = 9.0.2
-ffmpeg_url = https://ffmpeg.martin-riedl.de/download/macos/arm64/1789931890_9.0.2/ffmpeg.zip
-ffmpeg_sha256 = c8ed4c4e6978a03c485edbfe4e0a5dc2380f8a30bba5150531b31b094492d924
-ffprobe_url = https://ffmpeg.martin-riedl.de/download/macos/arm64/1789931890_9.0.2/ffprobe.zip
-ffprobe_sha256 = fcbe839537485eaee7a7a8bc5cbc0f90d53617e80943e8a5b2e31cb851197ea6
+version = 9.1
+ffmpeg_url = https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip
+ffmpeg_sha256 = 1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1
+ffprobe_url = https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffprobe.zip
+ffprobe_sha256 = 6ef2df5f575042923a28537ab37adf936f28bf3e7b85de23a1447ed447ec1dbd
 licence = GPL-3.0-or-later (built with --enable-gpl --enable-version3)
 build_scripts = https://git.martin-riedl.de/ffmpeg/build-script
-build_scripts_commit = 6a611e19870e197bc37c6e4c7fccddebd3715466
-source = https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz
-source_sha256 = 8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e
+build_scripts_commit = 78d7b7d9ff77fe8442c727636c0386a8a23b6adf
+source = https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+source_sha256 = 1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433

@@ -3,19 +3,20 @@
 # Copyright (C) 2026 Andrea Lorenzani
 #
 # Builds the downloads of one program (the editor by default, videolore player or videolore
-# screen spy) or the one installer of the three (setup) for one target, from already built
+# screen spy, videolore LUT generator) or the one installer of the four (setup) for one target, from already built
 # release executables (cargo build --release --locked --workspace) and the pinned ffmpeg
 # (scripts/fetch-ffmpeg.sh). The programs come first: each also stages its folder in
 # dist/payload-<target>/, which `setup` then packs with the shared ffmpeg.
-#   scripts/package.sh linux-x86_64 [editor|player|screen-spy]
+#   scripts/package.sh linux-x86_64 [editor|player|screen-spy|lut-generator]
 #                                  -> <name>-${VERSION}-linux-x86_64.AppImage and .tar.gz
-#   scripts/package.sh windows-x86_64|macos-aarch64 [editor|player|screen-spy]
-#                                  -> <name>-${VERSION}-<target>.zip (own ffmpeg, no installer)
+#   scripts/package.sh windows-x86_64|macos-aarch64 [editor|player|screen-spy|lut-generator]
+#                                  -> <name>-${VERSION}-<target>.zip (own ffmpeg, no installer;
+#                                     the LUT generator uses no ffmpeg and carries none)
 #   scripts/package.sh linux-x86_64 setup    -> videolore-setup-${VERSION}-linux-x86_64.AppImage
 #   scripts/package.sh windows-x86_64 setup  -> videolore-setup-${VERSION}-windows-x86_64.exe
 #   scripts/package.sh macos-aarch64 setup   -> videolore-setup-${VERSION}-macos-aarch64.pkg
 #   scripts/package.sh sources     -> videolore-${VERSION}-third-party-source.tar.xz
-#   scripts/package.sh macos-aarch64 [editor|player|screen-spy|setup] --config-only
+#   scripts/package.sh macos-aarch64 [editor|player|screen-spy|lut-generator|setup] --config-only
 #   scripts/package.sh windows-x86_64 setup --config-only
 #                                  -> only the configuration files in dist/stage-*/
 #   scripts/package.sh linux-x86_64 [product] --stub
@@ -23,13 +24,14 @@
 #   scripts/package.sh tool NAME   -> downloads the pinned tool NAME of packaging/tools.lock
 #                                     and checks its SHA-256 (VIDEOLORE_TOOLS_LOCK names
 #                                     another lock file)
-# <name> is videolore (editor), videolore-player or videolore-screen-spy. Output goes to
+# <name> is videolore (editor), videolore-player, videolore-screen-spy or
+# videolore-lut-generator. Output goes to
 # dist/. Tools: cargo-packager (macOS apps; version in packaging/tools.lock), appimagetool +
 # type2 runtime (Linux, pinned by SHA-256), NSIS (Windows installer, pinned by SHA-256),
 # pkgbuild and productbuild (macOS installer), 7z, curl, git.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-target="${1:?usage: package.sh linux-x86_64|windows-x86_64|macos-aarch64|sources|tool [editor|player|screen-spy|setup] [--config-only]}"
+target="${1:?usage: package.sh linux-x86_64|windows-x86_64|macos-aarch64|sources|tool [editor|player|screen-spy|lut-generator|setup] [--config-only]}"
 shift
 toolslock="${VIDEOLORE_TOOLS_LOCK:-packaging/tools.lock}"
 product=editor
@@ -37,7 +39,7 @@ config_only=0
 stub=0
 for a in "$@"; do
     case "$a" in
-    editor | player | screen-spy | setup) product="$a" ;;
+    editor | player | screen-spy | lut-generator | setup) product="$a" ;;
     --config-only) config_only=1 ;;
     --stub) stub=1 ;;
     *) if [[ "$target" == tool ]]; then product="$a"; else echo "unknown argument $a" >&2; exit 2; fi ;;
@@ -52,7 +54,7 @@ if [[ "$product" == setup ]]; then
     pname=videolore-setup
     pdisplay="videolore setup"
     pident=io.github.andrealorenzani.videolore-setup
-    pdesc="The installer of videolore, videolore player and videolore screen spy"
+    pdesc="The installer of videolore, its player, screen recorder and LUT generator"
     pcrates=rust-crates-setup.txt
     pthird=third-party.txt
     stage="$dist/stage-$target-setup"
@@ -72,6 +74,14 @@ elif [[ "$product" == screen-spy ]]; then
     pcrates=rust-crates-screen-spy.txt
     pthird=third-party-screen-spy.txt
     stage="$dist/stage-$target-screen-spy"
+elif [[ "$product" == lut-generator ]]; then
+    pname=videolore-lut-generator
+    pdisplay="videolore LUT generator"
+    pident=io.github.andrealorenzani.videolore-lut-generator
+    pdesc="Creates a LUT file from a picture with simple colour tools"
+    pcrates=rust-crates-lut-generator.txt
+    pthird=third-party-lut-generator.txt
+    stage="$dist/stage-$target-lut-generator"
 else
     pname=videolore
     pdisplay=videolore
@@ -174,6 +184,8 @@ stage_notices() {
     cp "packaging/notices/$pthird" "$1/notices/third-party.txt"
     cp LICENSE "$1/notices/"
     cp "packaging/notices/$pcrates" "$1/notices/"
+    # the LUT generator has no ffmpeg and draws no icon of the set
+    [[ "$product" != lut-generator ]] || { rmdir "$1/icons"; return 0; }
     cp packaging/ffmpeg.lock "$1/notices/ffmpeg-builds.txt"
     cp assets/icons/LICENSE-Phosphor.txt assets/icons/SOURCE.txt "$1/icons/"
     # the screen recorder draws no subtitles: it carries no subtitle font
@@ -211,6 +223,14 @@ packager_config() {
     res=$(native_path "$stage/res")
     local resources='"'"$res/notices"'", "'"$res/icons"'"'
     [[ "$product" == screen-spy ]] || resources+=', "'"$res/fonts"'"'
+    # the programs run ffmpeg from their own folder; the LUT generator runs none
+    local binaries='    { path = "'"$pname"'", main = true },
+    { path = "ffmpeg", main = false },
+    { path = "ffprobe", main = false },'
+    if [[ "$product" == lut-generator ]]; then
+        resources='"'"$res/notices"'"'
+        binaries='    { path = "'"$pname"'", main = true },'
+    fi
     # the editor opens projects; the player is offered for the six video types it plays
     # (REQ-248): macOS lists it under "Open With" with the Viewer role, which never makes
     # it the default by itself
@@ -220,6 +240,8 @@ packager_config() {
     local plist=""
     if [[ "$product" == screen-spy ]]; then
         plist='info-plist-path = "'"$(native_path "$PWD/packaging/macos/screen-spy-info.plist")"'"'
+    elif [[ "$product" == lut-generator ]]; then
+        : # it takes its pictures from File > Import: no association
     elif [[ "$product" == editor ]]; then
         assoc='file-associations = [
     { extensions = ["vlproj"], name = "videolore project", description = "videolore project", mime-type = "application/x-videolore-project", role = "editor" },
@@ -246,9 +268,7 @@ license-file = "${root}/packaging/notices/$pthird"
 out-dir = "$(native_path "$stage/out")"
 binaries-dir = "$(native_path "$stage/bin")"
 binaries = [
-    { path = "${pname}", main = true },
-    { path = "ffmpeg", main = false },
-    { path = "ffprobe", main = false },
+${binaries}
 ]
 icons = ["${root}/assets/icon/icon.png", "${root}/assets/icon/icon.ico", "${root}/assets/icon/icon.icns"]
 resources = [${resources}]
@@ -263,7 +283,7 @@ TOML
 
 # The licence page of the Windows installer reads the file as UTF-8 only when it starts with
 # a byte-order mark: the notices have non-ASCII text (REQ-229). It holds the notices of the
-# three programs; the copies in the repository stay plain (the programs show them as they are).
+# four programs; the copies in the repository stay plain (the programs show them as they are).
 windows_licence() {
     mkdir -p "$stage"
     {
@@ -273,6 +293,8 @@ windows_licence() {
         cat packaging/notices/third-party-player.txt
         printf '\n\n===== videolore screen spy =====\n\n'
         cat packaging/notices/third-party-screen-spy.txt
+        printf '\n\n===== videolore LUT generator =====\n\n'
+        cat packaging/notices/third-party-lut-generator.txt
     } >"$stage/third-party-licence.txt"
 }
 
@@ -319,12 +341,12 @@ stage_payload() {
     cp assets/icon/icon-256.png "$folder/$pname.png"
 }
 
-# shared_ffmpeg FOLDER...: the three programs must be staged (the FOLDERs of the payload)
+# shared_ffmpeg FOLDER...: the four programs must be staged (the FOLDERs of the payload)
 # before the installer is made; the shared ffmpeg is added to the payload.
 shared_ffmpeg() {
     local d
     for d in "$@"; do
-        [[ -d "$payload/$d" ]] || { echo "$payload/$d is missing: package the three programs first" >&2; exit 1; }
+        [[ -d "$payload/$d" ]] || { echo "$payload/$d is missing: package the four programs first" >&2; exit 1; }
     done
     rm -rf "${payload:?}/ffmpeg" && mkdir -p "$payload/ffmpeg"
     cp -R "$ffdir"/. "$payload/ffmpeg/"
@@ -361,7 +383,7 @@ if [[ $stub -eq 1 ]]; then
     for f in "$ffdir/ffmpeg" "$ffdir/ffprobe" "$dist/stub-bin/$pname"; do
         printf '#!/bin/sh\nexit 0\n' >"$f"
     done
-elif [[ ! -d "$ffdir" && "$target" != sources ]]; then
+elif [[ ! -d "$ffdir" && "$target" != sources && "$product" != lut-generator ]]; then
     scripts/fetch-ffmpeg.sh "$target" "$ffdir"
 fi
 
@@ -371,7 +393,7 @@ linux-x86_64)
     [[ $stub -eq 0 ]] || exe="$dist/stub-bin/$pname"
     if [[ "$product" == setup ]]; then
         # --- the one installer: the staged programs, the shared ffmpeg and their manifest
-        shared_ffmpeg videolore videolore-player videolore-screen-spy
+        shared_ffmpeg videolore videolore-player videolore-screen-spy videolore-lut-generator
         (cd "$payload" && find . -type f ! -name manifest.sha256 | sed 's|^\./||' | LC_ALL=C sort |
             while IFS= read -r f; do printf '%s  %s\n' "$(sha256 "$f")" "$f"; done >manifest.sha256)
         appdir="${stage:?}/AppDir"
@@ -391,7 +413,7 @@ APPRUN
 [Desktop Entry]
 Type=Application
 Name=$pdisplay
-Comment=Install videolore, videolore player and videolore screen spy
+Comment=Install videolore, videolore player, screen spy and LUT generator
 Exec=$pname
 Icon=$pname
 Terminal=false
@@ -400,11 +422,13 @@ DESKTOP
         appimage "$appdir"
     else
     if [[ $stub -eq 0 ]]; then
+    if [[ "$product" != lut-generator ]]; then
     smoke_test "$ffdir/ffmpeg"
     # The video hardware libraries (libva, libcuda, libvpl) come from the system at run
     # time: the bundled ffmpeg must be dynamically linked against glibc to load them.
     file -L "$ffdir/ffmpeg" | grep -q "dynamically linked" ||
         { echo "the bundled ffmpeg is not dynamically linked: video hardware cannot load" >&2; exit 1; }
+    fi
     # The packages must run on current Ubuntu LTS and Fedora: refuse an executable that
     # needs a newer glibc than Ubuntu 24.04's 2.39.
     max_glibc="2.39"
@@ -418,9 +442,12 @@ DESKTOP
     appdir="$stage/AppDir"
     rm -rf "$stage" && mkdir -p "$appdir/usr/bin" "$appdir/usr/share/$pname"
     install -m 0755 "$exe" "$appdir/usr/bin/$pname"
-    install -m 0755 "$ffdir/ffmpeg" "$ffdir/ffprobe" "$appdir/usr/bin/"
+    # the programs that run ffmpeg carry it
+    ffbins=("$ffdir/ffmpeg" "$ffdir/ffprobe")
+    [[ "$product" != lut-generator ]] || ffbins=()
+    [[ ${#ffbins[@]} -eq 0 ]] || install -m 0755 "${ffbins[@]}" "$appdir/usr/bin/"
     stage_notices "$appdir/usr/share/$pname"
-    # both products use the editor's icon artwork (they differ by name and identifier)
+    # all the products use the editor's icon artwork (they differ by name and identifier)
     cp assets/icon/icon-256.png "$appdir/$pname.png"
     cat >"$appdir/AppRun" <<APPRUN
 #!/bin/sh
@@ -430,6 +457,8 @@ APPRUN
     chmod 0755 "$appdir/AppRun"
     if [[ "$product" == screen-spy ]]; then
         cp packaging/linux/screen-spy.desktop "$appdir/$pname.desktop"
+    elif [[ "$product" == lut-generator ]]; then
+        cp packaging/linux/lut-generator.desktop "$appdir/$pname.desktop"
     elif [[ "$product" == player ]]; then
         cat >"$appdir/$pname.desktop" <<DESKTOP
 [Desktop Entry]
@@ -460,7 +489,7 @@ DESKTOP
     top="${pname}-${VERSION}-linux-x86_64"
     folder="$stage/$top"
     mkdir -p "$folder"
-    install -m 0755 "$exe" "$ffdir/ffmpeg" "$ffdir/ffprobe" "$folder/"
+    install -m 0755 "$exe" ${ffbins[@]+"${ffbins[@]}"} "$folder/"
     stage_notices "$folder"
     cp assets/icon/icon-256.png "$folder/$pname.png"
     # A launcher and a desktop entry: file managers that do not start an extracted program
@@ -482,6 +511,20 @@ menu entry for file managers that start those).
 
 It records one screen of an X11 session (or XWayland) with the computer sound and the
 microphone. Recording on a Wayland session is not possible yet. To uninstall, delete this
+folder.
+README
+    elif [[ "$product" == lut-generator ]]; then
+        cat >"$folder/README.txt" <<README
+videolore LUT generator ${VERSION} for Linux (x86_64)
+
+Double-click "videolore-lut-generator" in this folder to start it, or run
+./videolore-lut-generator from a terminal in this folder.
+
+If double-clicking does not start it, right-click "videolore-lut-generator" and choose "Run",
+or double-click "videolore-lut-generator.sh" (a launcher) or "videolore-lut-generator.desktop"
+(a menu entry for file managers that start those).
+
+It makes a LUT file from a picture. It never changes your pictures. To uninstall, delete this
 folder.
 README
     elif [[ "$product" == player ]]; then
@@ -520,15 +563,17 @@ README
     fi
     ;;
 windows-x86_64)
-    smoke_test "$ffdir/ffmpeg.exe"
-    compgen -G "$ffdir/*.dll" >/dev/null ||
-        { echo "the Windows ffmpeg build has no DLLs in $ffdir: it would not start" >&2; exit 1; }
+    if [[ "$product" != lut-generator ]]; then
+        smoke_test "$ffdir/ffmpeg.exe"
+        compgen -G "$ffdir/*.dll" >/dev/null ||
+            { echo "the Windows ffmpeg build has no DLLs in $ffdir: it would not start" >&2; exit 1; }
+    fi
     if [[ "$product" == setup ]]; then
         # --- the one installer (NSIS): a component page, all programs selected
-        shared_ffmpeg videolore videolore-player videolore-screen-spy
+        shared_ffmpeg videolore videolore-player videolore-screen-spy videolore-lut-generator
         rm -rf "${stage:?}" && mkdir -p "$stage/gen"
         windows_licence
-        for name in videolore videolore-player videolore-screen-spy ffmpeg; do
+        for name in videolore videolore-player videolore-screen-spy videolore-lut-generator ffmpeg; do
             nsis_lists "$name" "$stage/gen/install-$name.nsh" "$stage/gen/uninstall-$name.nsh"
         done
         # the pinned NSIS toolchain: a changed file fails the build (REQ-228)
@@ -549,22 +594,24 @@ windows-x86_64)
         top="${pname}-${VERSION}-windows-x86_64"
         rm -rf "${stage:?}" && mkdir -p "$stage"
         cp -R "$payload/$pname" "$stage/$top"
-        cp -R "$ffdir"/. "$stage/$top/"
+        [[ "$product" == lut-generator ]] || cp -R "$ffdir"/. "$stage/$top/"
         out="$PWD/$dist/${pname}-${VERSION}-windows-x86_64.zip"
         rm -f "${out:?}"
         (cd "$stage" && 7z a -tzip -bso0 "$out" "$top")
     fi
     ;;
 macos-aarch64)
-    smoke_test "$ffdir/ffmpeg"
+    [[ "$product" == lut-generator ]] || smoke_test "$ffdir/ffmpeg"
     if [[ "$product" == setup ]]; then
         # --- the one installer: a package with one choice per program
-        shared_ffmpeg "videolore.app" "videolore player.app" "videolore screen spy.app"
+        shared_ffmpeg "videolore.app" "videolore player.app" "videolore screen spy.app" \
+            "videolore LUT generator.app"
         rm -rf "${stage:?}" && mkdir -p "$stage/components"
         mac_distribution
         for pair in "videolore:videolore:io.github.andrealorenzani.videolore" \
             "videolore-player:videolore player:io.github.andrealorenzani.videolore-player" \
-            "videolore-screen-spy:videolore screen spy:io.github.andrealorenzani.videolore-screen-spy"; do
+            "videolore-screen-spy:videolore screen spy:io.github.andrealorenzani.videolore-screen-spy" \
+            "videolore-lut-generator:videolore LUT generator:io.github.andrealorenzani.videolore-lut-generator"; do
             IFS=: read -r name display ident <<<"$pair"
             pkgbuild --component "$payload/$display.app" --install-location /Applications \
                 --identifier "$ident" --version "$VERSION" "$stage/components/$name.pkg"
@@ -576,7 +623,8 @@ macos-aarch64)
             "$dist/${pname}-${VERSION}-macos-aarch64.pkg"
     else
         rm -rf "${stage:?}" && mkdir -p "$stage/bin" "$stage/res"
-        cp "target/release/$pname" "$ffdir/ffmpeg" "$ffdir/ffprobe" "$stage/bin/"
+        cp "target/release/$pname" "$stage/bin/"
+        [[ "$product" == lut-generator ]] || cp "$ffdir/ffmpeg" "$ffdir/ffprobe" "$stage/bin/"
         stage_notices "$stage/res"
         packager_config
         cargo packager --release --config "$stage/Packager.toml"
@@ -588,7 +636,7 @@ macos-aarch64)
         # ad-hoc re-seal so the nested ffmpeg/ffprobe are covered by the bundle signature
         codesign --force --deep --sign - "$app"
         codesign --verify --deep "$app"
-        smoke_test "$app/Contents/MacOS/ffmpeg"
+        [[ "$product" == lut-generator ]] || smoke_test "$app/Contents/MacOS/ffmpeg"
         ditto -c -k --keepParent "$app" "$dist/${pname}-${VERSION}-macos-aarch64.zip"
         # the installer's copy uses the shared ffmpeg
         staged="${payload:?}/${pdisplay:?}.app"

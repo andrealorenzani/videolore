@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://github.com; style-src 'self' 'sha256-0ptmRb4f6NdGOPGLqTwet0pEyt8GCbQUUVtQ+ZQcw9E='; script-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://github.com; style-src 'self' 'sha256-of2nVqCls2Tva4hE4IpEtVao7CvHZPDeYP6QJ3cbA8E='; script-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>videolore — offline video editor, 360° video player and screen recorder</title>
 <meta name="description" content="videolore 3.3.1: a free, offline desktop video editor for short social media clips, with subtitles, effects, LUT colour looks, 360° video and reverse bullet time, a video player and a screen recorder, for Windows, macOS and Linux.">
@@ -101,8 +101,25 @@
     .intro .text, .feature .text { order: 0; }
   }
 
-  /* Horizontal timeline: scrolls sideways on narrow screens */
+  /* One button per feature of the release; each opens a popup (no script: the browser
+     closes it with Escape, a click outside or its Close button) */
+  .more { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .more button, .popup button {
+    font: inherit; font-weight: 600; cursor: pointer; min-height: 44px; padding: 6px 16px;
+    border-radius: 999px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent);
+  }
+  .popup {
+    width: min(34em, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 18px 20px;
+    background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 12px;
+  }
+  .popup::backdrop { background: rgba(0, 0, 0, 0.55); }
+  .popup h4 { margin: 0 0 8px; font-size: 1.1rem; }
+  .popup p { margin: 0 0 14px; }
+
+  /* Horizontal timeline: scrolls sideways. A reversed row starts the scrolling at its end,
+     so the latest release is seen first and the reader scrolls back to the beginning. */
   .timeline-wrap {
+    display: flex; flex-direction: row-reverse;
     overflow-x: scroll; -webkit-overflow-scrolling: touch;
     margin: 0 -16px; padding: 8px 16px 16px;
     scrollbar-width: auto; scrollbar-color: var(--muted) var(--line);
@@ -129,7 +146,7 @@
   .facts li { margin: 0 0 6px; }
   .timeline {
     list-style: none; margin: 0; padding: 0; position: relative;
-    display: flex; gap: 20px; min-width: max-content;
+    display: flex; gap: 20px; min-width: max-content; flex: none;
   }
   .timeline::before { /* the horizontal axis */
     content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 2px; background: var(--line);
@@ -178,7 +195,7 @@
 
   <section aria-labelledby="story-title">
     <h2 id="story-title">Evolution of this project</h2>
-    <p class="hint">From the first commit on 13 November 2026 to the latest release, 3.3.1. Every version, with its date and time (UTC).</p>
+    <p class="hint">From the first commit on 13 November 2026 to the latest release, 3.3.1. Every version, with its date and time (UTC). The latest is shown first: scroll back towards the beginning.</p>
     <div class="timeline-wrap" tabindex="0" role="region" aria-label="Timeline of versions">
       <ol class="timeline">
         <li class="event start">
@@ -597,16 +614,56 @@
     <article class="feature">
       <div class="text">
         <h3>More in this release</h3>
-        <ul class="facts">
-          <li><strong>Timeline</strong>: one timeline that closes its own gaps; cut, copy, paste, merge, trim and move pieces; ruler marks that change with the zoom, a vertical pointer line and a picture strip on each clip to find frames (a setting turns the strips off).</li>
-          <li><strong>Projects as media</strong>: File &gt; Import project as media… adds another videolore project as one media item, rebuilt when that project is reopened.</li>
-          <li><strong>Reverse bullet time</strong>: on a 360° clip the picture stops on a frame, the camera turns and the time restarts; one per clip, it lengthens the clip and is written into the 360 export.</li>
-          <li><strong>Transitions</strong>: fades through black or in any colour, and a cross dissolve between two clips, which shortens the timeline.</li>
-          <li><strong>Audio tracks</strong>: Volume and track chooses the audio track of a clip and adds audio tracks, mixed into one or kept separate; separate tracks appear in the player's Audio menu.</li>
-          <li><strong>Frame and picture</strong>: Change aspect to 4:3, 16:9 or 9:16 with a colour or blurred fill; Scale and Move with keyframes; Change speed from 50% to 200%; Apply LUT from a .cube, .3dl or .csp file; overlap media (PNG, GIF and MOV with transparency).</li>
-          <li><strong>Texts and subtitles</strong>: titles and captions with Fade IN, Fade OUT, Blink and Slide; subtitles in the styles Classic, Box, Word highlight, Enlarge word, Typewriter and As subtitle track (a separate track that can be switched on and off), saved as .srt, .vtt or .ass.</li>
-          <li><strong>Export</strong>: the full video, only the sound or only the subtitles; streams are copied unchanged when possible, otherwise encoded once; Faster with the computer's video hardware, checked after each export, with the normal method as fallback.</li>
+        <ul class="more">
+          <li><button type="button" popovertarget="more-timeline">Timeline</button></li>
+          <li><button type="button" popovertarget="more-projects-as-media">Projects as media</button></li>
+          <li><button type="button" popovertarget="more-reverse-bullet-time">Reverse bullet time</button></li>
+          <li><button type="button" popovertarget="more-transitions">Transitions</button></li>
+          <li><button type="button" popovertarget="more-audio-tracks">Audio tracks</button></li>
+          <li><button type="button" popovertarget="more-frame-and-picture">Frame and picture</button></li>
+          <li><button type="button" popovertarget="more-texts-and-subtitles">Texts and subtitles</button></li>
+          <li><button type="button" popovertarget="more-export">Export</button></li>
         </ul>
+        <div id="more-timeline" class="popup" popover role="dialog" aria-labelledby="more-timeline-title">
+          <h4 id="more-timeline-title">Timeline</h4>
+          <p>One timeline that closes its own gaps; cut, copy, paste, merge, trim and move pieces; ruler marks that change with the zoom, a vertical pointer line and a picture strip on each clip to find frames (a setting turns the strips off).</p>
+          <button type="button" popovertarget="more-timeline" popovertargetaction="hide">Close</button>
+        </div>
+        <div id="more-projects-as-media" class="popup" popover role="dialog" aria-labelledby="more-projects-as-media-title">
+          <h4 id="more-projects-as-media-title">Projects as media</h4>
+          <p>File &gt; Import project as media… adds another videolore project as one media item, rebuilt when that project is reopened.</p>
+          <button type="button" popovertarget="more-projects-as-media" popovertargetaction="hide">Close</button>
+        </div>
+        <div id="more-reverse-bullet-time" class="popup" popover role="dialog" aria-labelledby="more-reverse-bullet-time-title">
+          <h4 id="more-reverse-bullet-time-title">Reverse bullet time</h4>
+          <p>On a 360° clip the picture stops on a frame, the camera turns and the time restarts; one per clip, it lengthens the clip and is written into the 360 export.</p>
+          <button type="button" popovertarget="more-reverse-bullet-time" popovertargetaction="hide">Close</button>
+        </div>
+        <div id="more-transitions" class="popup" popover role="dialog" aria-labelledby="more-transitions-title">
+          <h4 id="more-transitions-title">Transitions</h4>
+          <p>Fades through black or in any colour, and a cross dissolve between two clips, which shortens the timeline.</p>
+          <button type="button" popovertarget="more-transitions" popovertargetaction="hide">Close</button>
+        </div>
+        <div id="more-audio-tracks" class="popup" popover role="dialog" aria-labelledby="more-audio-tracks-title">
+          <h4 id="more-audio-tracks-title">Audio tracks</h4>
+          <p>Volume and track chooses the audio track of a clip and adds audio tracks, mixed into one or kept separate; separate tracks appear in the player's Audio menu.</p>
+          <button type="button" popovertarget="more-audio-tracks" popovertargetaction="hide">Close</button>
+        </div>
+        <div id="more-frame-and-picture" class="popup" popover role="dialog" aria-labelledby="more-frame-and-picture-title">
+          <h4 id="more-frame-and-picture-title">Frame and picture</h4>
+          <p>Change aspect to 4:3, 16:9 or 9:16 with a colour or blurred fill; Scale and Move with keyframes; Change speed from 50% to 200%; Apply LUT from a .cube, .3dl or .csp file; overlap media (PNG, GIF and MOV with transparency).</p>
+          <button type="button" popovertarget="more-frame-and-picture" popovertargetaction="hide">Close</button>
+        </div>
+        <div id="more-texts-and-subtitles" class="popup" popover role="dialog" aria-labelledby="more-texts-and-subtitles-title">
+          <h4 id="more-texts-and-subtitles-title">Texts and subtitles</h4>
+          <p>Titles and captions with Fade IN, Fade OUT, Blink and Slide; subtitles in the styles Classic, Box, Word highlight, Enlarge word, Typewriter and As subtitle track (a separate track that can be switched on and off), saved as .srt, .vtt or .ass.</p>
+          <button type="button" popovertarget="more-texts-and-subtitles" popovertargetaction="hide">Close</button>
+        </div>
+        <div id="more-export" class="popup" popover role="dialog" aria-labelledby="more-export-title">
+          <h4 id="more-export-title">Export</h4>
+          <p>The full video, only the sound or only the subtitles; streams are copied unchanged when possible, otherwise encoded once; Faster with the computer's video hardware, checked after each export, with the normal method as fallback.</p>
+          <button type="button" popovertarget="more-export" popovertargetaction="hide">Close</button>
+        </div>
         <p class="hint">Projects saved by 3.3.0 and later use project format 17, which versions up to 3.2.x refuse, leaving the file untouched.</p>
       </div>
     </article>
@@ -638,7 +695,10 @@
 
   <section aria-labelledby="spy-title">
     <h2 id="spy-title">The screen recorder</h2>
-    <article class="feature">
+    <article class="feature image-left">
+      <figure>
+        <img src="images/videolore-screen-spy.png" width="1199" height="1312" loading="lazy" decoding="async" alt="Illustration of a ninja filming a screen that shows videolore screen spy with a phone">
+      </figure>
       <div class="text">
         <h3>videolore screen spy: record a screen</h3>
         <p>videolore screen spy (<code>videolore-screen-spy</code>) records one screen to a video file, with a live preview, and mixes the computer sound and the microphone into one track, with a noise reduction filter on the sound. It saves MP4 for AAC and MP3 sound, and MKV for WAV. Before recording it checks the permissions, the screen, the file and the sound sources.</p>

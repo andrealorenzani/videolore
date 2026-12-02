@@ -1620,6 +1620,8 @@ dependencies = [
  "num-traits",
  "png",
  "tiff",
+ "zune-core",
+ "zune-jpeg",
 ]
 
 [[package]]
@@ -3671,7 +3673,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "videolore"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "cpal",
  "directories",
@@ -3698,8 +3700,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "videolore-lut-generator"
+version = "4.0.1"
+dependencies = [
+ "eframe",
+ "image",
+ "rfd",
+ "tempfile",
+ "videolore",
+]
+
+[[package]]
 name = "videolore-player"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "directories",
  "eframe",
@@ -3713,7 +3726,7 @@ dependencies = [
 
 [[package]]
 name = "videolore-screen-spy"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "block2 0.6.2",
  "cpal",
@@ -3735,7 +3748,7 @@ dependencies = [
 
 [[package]]
 name = "videolore-setup"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "directories",
  "eframe",

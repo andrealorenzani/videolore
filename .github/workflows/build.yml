@@ -120,7 +120,7 @@ jobs:
         # Their dependency graphs must not contain the speech engine or the HTTP client
         # (the editor's only network use): the no-network rule is checked here.
         run: |
-          for program in videolore-player videolore-screen-spy videolore-setup; do
+          for program in videolore-player videolore-screen-spy videolore-lut-generator videolore-setup; do
             tree=$(cargo tree --locked -p "$program" -e normal --prefix none --target all)
             if grep -E '^(ureq|whisper-rs|whisper-rs-sys|rustls) ' <<<"$tree"; then
               echo "$program must not depend on network or speech crates" >&2
@@ -257,19 +257,20 @@ jobs:
       - name: Name the executables
         run: |
           version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "videolore") | .version')
-          for name in videolore videolore-player videolore-screen-spy; do
+          for name in videolore videolore-player videolore-screen-spy videolore-lut-generator; do
             out="${name}-${version}-${{ matrix.target }}${{ matrix.ext }}"
             cp "target/${{ matrix.target }}/release/${name}${{ matrix.ext }}" "$out"
           done
           echo "ASSET=videolore-${version}-${{ matrix.target }}${{ matrix.ext }}" >> "$GITHUB_ENV"
           echo "PLAYER_ASSET=videolore-player-${version}-${{ matrix.target }}${{ matrix.ext }}" >> "$GITHUB_ENV"
           echo "SPY_ASSET=videolore-screen-spy-${version}-${{ matrix.target }}${{ matrix.ext }}" >> "$GITHUB_ENV"
+          echo "LUT_ASSET=videolore-lut-generator-${version}-${{ matrix.target }}${{ matrix.ext }}" >> "$GITHUB_ENV"
       - name: The macOS programs still start before macOS 14
         if: runner.os == 'macOS'
         # The CoreAudio calls of macOS 14.2 (cpal's recording of the computer's sound)
         # must be weak imports, or an older macOS refuses to start the program.
         run: |
-          for name in videolore videolore-player videolore-screen-spy; do
+          for name in videolore videolore-player videolore-screen-spy videolore-lut-generator; do
             imports=$(nm -m "target/${{ matrix.target }}/release/$name" | grep -E '_AudioHardware(Create|Destroy)ProcessTap' || true)
             echo "$name: ${imports:-no process tap import}"
             if [[ -n "$imports" ]] && grep -v 'weak' <<<"$imports"; then
@@ -289,6 +290,10 @@ jobs:
         with:
           name: ${{ env.SPY_ASSET }}
           path: ${{ env.SPY_ASSET }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.LUT_ASSET }}
+          path: ${{ env.LUT_ASSET }}
 
   package:
     # Installers with the bundled ffmpeg, on release tags (v*) and on demand.
@@ -345,29 +350,31 @@ jobs:
         run: scripts/package.sh ${{ matrix.target }} player
       - name: Package videolore screen spy alone (its capture devices smoke tested)
         run: scripts/package.sh ${{ matrix.target }} screen-spy
-      - name: Build the one installer of the three programs
+      - name: Package videolore LUT generator alone (no ffmpeg)
+        run: scripts/package.sh ${{ matrix.target }} lut-generator
+      - name: Build the one installer of the four programs
         run: scripts/package.sh ${{ matrix.target }} setup
-      - name: The Linux installer installs and removes the three programs
+      - name: The Linux installer installs and removes the four programs
         if: runner.os == 'Linux'
         run: |
           setup=$(ls dist/videolore-setup-*-linux-x86_64.AppImage)
           data="$RUNNER_TEMP/data"
           APPIMAGE_EXTRACT_AND_RUN=1 "$setup" --target "$data" --install all
-          for n in videolore videolore-player videolore-screen-spy; do
+          for n in videolore videolore-player videolore-screen-spy videolore-lut-generator; do
             [[ -x "$data/videolore/$n/$n" && -f "$data/applications/$n.desktop" ]]
           done
           "$data/videolore/ffmpeg/ffmpeg" -hide_banner -version | head -1
           ls -l "$setup"
           APPIMAGE_EXTRACT_AND_RUN=1 "$setup" --target "$data" --uninstall
           [[ ! -e "$data/videolore" && ! -e "$data/applications/videolore.desktop" ]]
-      - name: The Windows installer installs and removes the three programs silently
+      - name: The Windows installer installs and removes the four programs silently
         if: runner.os == 'Windows'
         run: |
           setup=$(ls dist/videolore-setup-*-windows-x86_64.exe)
           export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
           "./$setup" /S
           dir="$(cygpath -u "$LOCALAPPDATA")/Programs/videolore"
-          for n in videolore videolore-player videolore-screen-spy; do
+          for n in videolore videolore-player videolore-screen-spy videolore-lut-generator; do
             [[ -f "$dir/$n/$n.exe" ]] || { echo "$n was not installed" >&2; exit 1; }
           done
           "$dir/ffmpeg/ffmpeg.exe" -hide_banner -version | head -1
@@ -375,12 +382,12 @@ jobs:
           # the uninstaller goes on in a copy of itself and removes itself last: wait for it
           for i in $(seq 1 60); do [[ -e "$dir/uninstall.exe" ]] || break; sleep 1; done
           [[ ! -e "$dir/videolore/videolore.exe" && ! -e "$dir/ffmpeg/ffmpeg.exe" ]]
-      - name: The macOS installer holds the three programs and ffmpeg
+      - name: The macOS installer holds the four programs and ffmpeg
         if: runner.os == 'macOS'
         run: |
           pkg=$(ls dist/videolore-setup-*-macos-aarch64.pkg)
           pkgutil --expand "$pkg" "$RUNNER_TEMP/pkg"
-          for n in videolore videolore-player videolore-screen-spy videolore-ffmpeg; do
+          for n in videolore videolore-player videolore-screen-spy videolore-lut-generator videolore-ffmpeg; do
             [[ -d "$RUNNER_TEMP/pkg/$n.pkg" ]] || { echo "the installer lacks $n.pkg" >&2; exit 1; }
           done
           grep -q 'choice id="screen-spy"' "$RUNNER_TEMP/pkg/Distribution"

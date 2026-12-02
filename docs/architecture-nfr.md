@@ -91,6 +91,12 @@ Status: GATE = checked by a test (fails the build); ESTIMATE = design figure, no
 - Drag and drop from outside: not on Linux Wayland. Accessibility: AccessKit on Windows, macOS and Linux (AT-SPI on Linux; size to be measured).
 - Fonts: Latin, Greek and Cyrillic bundled; other scripts from system fonts.
 
+## Planned 4.0.1
+- **LUT generator (REQ-393..401), ESTIMATE until measured:** the window answers within 200 ms per frame while a render, a fit or an export runs; preview of a 1024 px copy within 100 ms after a change; pair fit of two 16 MP pictures within 2 s; memory for a pair of 16 MP pictures (RGB8) and the lattice under 200 MB.
+- **Quality (REQ-400):** on the sample picture, the 65-point LUT within 2 colour levels per channel of the per-pixel grade, the 33-point LUT within 4; tested in tests/lut_generator_quality.rs.
+- **Limits:** picture file 64 MiB, 16,000,000 pixels, decoder allocation 512 MiB.
+- **Installer size:** the generator adds one program (estimate 5 to 10 MB per platform, not measured yet).
+
 ## Verification of the targets
 - Manual items per release (business verification): real hardware encoders (QG-05), first launch of unsigned installers, the macOS open-document event, Linux file managers, the MKV and WebM 360 marker in a real player, the menu bar on a Mac, the Windows player "Open with".
 - Measurement: the best of up to five samples in tests with printed samples on failure; manual load checks.

@@ -1,0 +1,14 @@
+videolore LUT generator — third-party notices
+=============================================
+
+videolore is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License version 3 (GPL-3.0-only). Its source code
+is published with every release.
+
+videolore LUT generator contains no ffmpeg and starts no other program.
+
+Rust libraries
+  The Rust libraries compiled into videolore LUT generator are listed, with their licence
+  texts, in "rust-crates-lut-generator.txt".
+
+This notice was written by the project and was not reviewed by a lawyer.

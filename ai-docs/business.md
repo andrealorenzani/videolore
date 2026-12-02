@@ -5,20 +5,20 @@ AI-only notes. Only the product-manager edits this file and its sub-documents. D
 ## Index (human docs, one line per heading; read a range with sed -n 'A,Bp')
 - docs/business.md § title — L1-2 (2 lines)
 - docs/business.md § Purpose — L3-7 (5 lines)
-- docs/business.md § Users — L8-14 (7 lines)
-- docs/business.md § Constraints — L15-21 (7 lines)
-- docs/business.md § Key decisions — L22-42 (21 lines)
-- docs/business.md § Documents — L43-45 (3 lines)
-- docs/business.md § Editing and projects — L46-53 (8 lines)
-- docs/business.md § Effects and frame — L54-63 (10 lines)
-- docs/business.md § Text and subtitles — L64-70 (7 lines)
-- docs/business.md § Picture, 360 and LUT — L71-77 (7 lines)
-- docs/business.md § Export, audio and performance — L78-84 (7 lines)
-- docs/business.md § Player and installation — L85-91 (7 lines)
-- docs/business.md § Community — L92-94 (3 lines)
-- docs/business.md § Versions 3.1.0 to 3.3.0 — L95-102 (8 lines)
-- docs/business.md § Known limitations — L103-105 (3 lines)
-- docs/business.md § Out of scope — L106-112 (7 lines)
+- docs/business.md § Users — L8-15 (8 lines)
+- docs/business.md § Constraints — L16-22 (7 lines)
+- docs/business.md § Key decisions — L23-44 (22 lines)
+- docs/business.md § Documents — L45-47 (3 lines)
+- docs/business.md § Editing and projects — L48-55 (8 lines)
+- docs/business.md § Effects and frame — L56-65 (10 lines)
+- docs/business.md § Text and subtitles — L66-72 (7 lines)
+- docs/business.md § Picture, 360 and LUT — L73-80 (8 lines)
+- docs/business.md § Export, audio and performance — L81-87 (7 lines)
+- docs/business.md § Player and installation — L88-94 (7 lines)
+- docs/business.md § Community — L95-97 (3 lines)
+- docs/business.md § Versions 3.1.0 to 3.3.0 — L98-105 (8 lines)
+- docs/business.md § Known limitations — L106-108 (3 lines)
+- docs/business.md § Out of scope — L109-115 (7 lines)
 - docs/business-editing.md § intro — L1-4 (4 lines)
 - docs/business-editing.md § Features — L5-13 (9 lines)
 - docs/business-editing.md § Requirements — L14-15 (2 lines)
@@ -122,11 +122,11 @@ AI-only notes. Only the product-manager edits this file and its sub-documents. D
 - docs/business-music.md § Out of scope — L33-35 (3 lines)
 - docs/business-install.md § intro — L1-4 (4 lines)
 - docs/business-install.md § Features — L5-13 (9 lines)
-- docs/business-install.md § Requirements (REQ-030, 031, 040..042, 388, 389) — L14-22 (9 lines)
-- docs/business-install.md § Key decisions — L23-31 (9 lines)
-- docs/business-install.md § Known limitations — L32-38 (7 lines)
-- docs/business-install.md § Decided questions (3.3.0; Q-IN1) — L39-41 (3 lines)
-- docs/business-install.md § Out of scope — L42-44 (3 lines)
+- docs/business-install.md § Requirements (REQ-030, 031, 040..042, 388, 389, 402 implemented 4.0.1) — L14-23 (10 lines)
+- docs/business-install.md § Key decisions — L24-32 (9 lines)
+- docs/business-install.md § Known limitations — L33-39 (7 lines)
+- docs/business-install.md § Decided questions (3.3.0; Q-IN1) — L40-42 (3 lines)
+- docs/business-install.md § Out of scope — L43-45 (3 lines)
 - docs/business-performance.md § intro — L1-4 (4 lines)
 - docs/business-performance.md § Features — L5-18 (14 lines)
 - docs/business-performance.md § Requirements — L19-20 (2 lines)
@@ -156,6 +156,14 @@ AI-only notes. Only the product-manager edits this file and its sub-documents. D
 - docs/business-lut.md § Key decisions — L30-35 (6 lines)
 - docs/business-lut.md § Known limitations — L36-40 (5 lines)
 - docs/business-lut.md § Out of scope — L41-43 (3 lines)
+- docs/business-lut-generator.md § title — L1-6 (6 lines; 4.0.1)
+- docs/business-lut-generator.md § Users — L7-10 (4 lines)
+- docs/business-lut-generator.md § Features — L11-18 (8 lines)
+- docs/business-lut-generator.md § Requirements (REQ-393..401) — L19-29 (11 lines)
+- docs/business-lut-generator.md § Key decisions — L30-35 (6 lines)
+- docs/business-lut-generator.md § Out of scope — L36-38 (3 lines)
+- docs/business-lut-generator.md § Known limitations (REQ-400 and .3dl limits) — L39-44 (6 lines)
+- docs/business-lut-generator.md § Decisions (4.0.1) — L45-47 (3 lines)
 - docs/business-player.md § intro — L1-6 (6 lines)
 - docs/business-player.md § Features — L7-15 (9 lines)
 - docs/business-player.md § Requirements — L16-17 (2 lines)
@@ -261,10 +269,10 @@ AI-only notes. Only the product-manager edits this file and its sub-documents. D
 - docs/business-effects-frame.md § Out of scope — L47-49 (3 lines)
 - docs/business-quality.md § intro — L1-4 (4 lines)
 - docs/business-quality.md § Preview copies and cache (REQ-296, 297) — L5-8 (4 lines)
-- docs/business-quality.md § Project page (REQ-298, 299) — L9-12 (4 lines)
-- docs/business-quality.md § Quality goals and engineering items (QG-11..18; no covers) — L13-22 (10 lines)
-- docs/business-quality.md § Key decisions — L23-26 (4 lines)
-- docs/business-quality.md § Out of scope — L27-28 (2 lines)
+- docs/business-quality.md § Project page (REQ-298, 299, 390-392) — L9-15 (7 lines)
+- docs/business-quality.md § Quality goals and engineering items (QG-11..18; no covers) — L16-25 (10 lines)
+- docs/business-quality.md § Key decisions — L26-29 (4 lines)
+- docs/business-quality.md § Out of scope — L30-31 (2 lines)
 - docs/business-applied-effects.md § intro — L1-6 (6 lines)
 - docs/business-applied-effects.md § Features — L7-12 (6 lines)
 - docs/business-applied-effects.md § Requirements (intro) — L13-14 (2 lines)
@@ -332,7 +340,7 @@ Line range convention: heading to the line before the next heading. Re-check aft
   - § Assumptions — L68-71 (4 lines)
 
 ## Status (STATUS 3.3.0, updated at RELEASE 3.3.1)
-- Implemented: all REQ-001..389 except REQ-177 and REQ-315 (planned); REQ-333 reads "(implemented; replaced by REQ-334)". Planned (not met, measured result in the text): REQ-177 (accuracy target: 43% speech-region, 82% Fast) and REQ-315 (integrated graphics, about 9% against 20%). Unassigned: REQ-353, 354. Removed: REQ-283 (line kept). Next free ID: REQ-390.
+- Implemented: all REQ-001..402 except REQ-177 and REQ-315 (planned); REQ-333 reads "(implemented; replaced by REQ-334)". Planned (not met, measured result in the text): REQ-177 (accuracy target: 43% speech-region, 82% Fast) and REQ-315 (integrated graphics, about 9% against 20%). Unassigned: REQ-353, 354. Removed: REQ-283 (line kept). Implemented at 4.0.1 (STATUS 2026-12-02): REQ-390..402 (see below). Next free ID: REQ-403.
 - Latest STATUS per version: 3.1.0 (2026-11-24), 3.1.2 (2026-11-26; 16 requirements), 3.1.3 (2026-11-26; 8), 3.2.0 (2026-11-28; 11), 3.3.0 (2026-11-30; 12; pending STATUS amendments of REQ-011, 040, 041, 042, 341, 388, 389 applied). The texts of each version are in docs/business.md "Versions 3.1.0 to 3.3.0" and the owning documents.
 - Open questions: none.
 - Open for Andrea (roadmap, not blocking): the second speech clip and the decisions REQ-177 and REQ-315; manual checks 36-37, 38-41, 42-50 and 51-57 (docs/business-verification.md); assumptions A-3.3-2, A-3.3-3, A-3.3-5, A-3.3-6 (not confirmed at STATUS 3.3.0); manual steps of 3.1.3 on github.com and the mailbox community@andrealorenzani.name.
@@ -414,5 +422,22 @@ Line range convention: heading to the line before the next heading. Re-check aft
 - 3.3.0: A-3.3-1 confirmed (bullet time needs speed 100%); A-3.3-2 lengths are source footage, A-3.3-3 clip volume law in REQ-386 (gain 0.25 at 50%), A-3.3-5 per-program zips and Linux AppImage and tar.gz, A-3.3-6 macOS .pkg installs to /Applications: not confirmed at STATUS, kept as written. Mixed tracks are summed without a limiter.
 - Project format numbers as assigned by the code (17 at 3.3.0).
 
+## PLAN, REFINE and STATUS 4.0.1 (2026-12-02; target 4.0.1; ffmpeg pin, page fixes, LUT generator)
+- STATUS 4.0.1 (Principal Engineer's list, 13 ids): REQ-390..402 implemented. Human docs checked: the status tags were already `(implemented)`; the "planned 4.0.1" wording removed from docs/business.md, docs/business-install.md, docs/business-lut.md, docs/business-lut-generator.md (title, Features, Known limitations); ai-docs/business-requirements.md map updated. Only changed line counts: docs/business-lut-generator.md (Known limitations +2 lines; index refreshed by hand).
+- Known limitations added (Principal Engineer, measured): REQ-400 quality shown for a moderate look only (65 points 1.79 levels, 33 points 3.26 levels on the sample); strong settings and clipped colours not measured. Export to `.3dl` is refused for a very dark table. Product risk R-LG6 (quality for strong looks) and R-LG7 (`.3dl` refusal) recorded; both accepted as known limits for 4.0.1, roadmap follow-up to be decided at the next release (not a new REQ).
+- Requirements (planned): REQ-390..392 project page (docs/business-quality.md § Project page); REQ-393..401 videolore-lut-generator (docs/business-lut-generator.md); REQ-402 ffmpeg fixed build (docs/business-install.md). Mapping in ai-docs/business-requirements.md.
+- DECIDED Q-LG2 (Andrea, REFINE 2026-12-02): all three in 4.0.1: the pin fix (REQ-402), the page (REQ-390..392), the generator (REQ-393..401). The pin is the first item of the batch (it cannot wait for mid-December). REQ-402 added at this REFINE (the urgent pin needs a business line to be tested; MINOR wording, Andrea's decision on scope).
+- DECIDED Q-LG1 (Andrea, REFINE 2026-12-02), option (b): a program in this repository, shipped in the same installer as the editor, player and recorder, sharing version, CI and releases. No own repository, no own installer. Consequences: R-LG4 closed; the installer has four programs (ticked by default, MINOR, as REQ-388); the per-program zips and the Linux AppImage/tar.gz include the generator (REQ-389 extended by REQ-401, no new REQ); release page and project page downloads list it.
+- Page reading: "the pages you speak about the project" = every part of the page that presents the programs (MINOR). Popup closes by its button or Escape (MINOR). Timeline opens at the latest release (user words).
+- [MINOR] Ambience = vibrance (protects skin tones and strong colours). [MINOR] Colour list = user's eight plus yellow (purple kept). [MINOR] Highlights and Shadows as the user wrote (light-only, dark-only). [MINOR] Tune and Colour sliders -100..+100, default 0, Reset each.
+- [MINOR] Undo per tool change; full precision at least 16 bit per channel (assumption). [MINOR] Pair mode: same size required, refused otherwise; tools stack on top of the pair result.
+- [MINOR] Export: .cube default, .3dl, .csp; 3D only; 17/33/65 points, default 33; confirm before replacing a file. Input PNG and JPEG. English only; Windows, macOS, Linux.
+- [MINOR] Quality acceptance (assumption, test): 65 points within 2 levels per channel of the preview on the sample; 33 points within 4.
+- Delivery and scope are the decisions above (Q-LG1 b, Q-LG2 all three); the earlier options (own repository, own installer, pin moved to 4.0.2) are rejected.
+- Rejected (not asked): HALD PNG output, 1D LUTs, colour management, curves, levels, masks, RAW, batch. Colour tools not added to the editor's Effects list (user: "another project").
+- Risks: R-LG1 a pair's LUT is defined only for the colours of the pair (documented limit); R-LG2 ambience meaning (default vibrance; check with Andrea); R-LG3 the sample image and the screen-spy picture are untracked files: they must be committed with the development; R-LG4 closed (Q-LG1 b). R-LG5 (Q-LG2) the 4.0.1 batch is large: the pin must ship first and must not wait for the generator or the page; the architect may split the development into steps, the version stays 4.0.1.
+- Future work for other agents: architect: the ffmpeg fixed build (pin first in the batch, REQ-402), the pair math (colour pairs to LUT, interpolation outside the pair), the generator's module layout and the quality test, the installer and packaging with four programs (stage, zip, AppImage entry, .pkg component); principal-engineer: page REQ-390..392 in github_page/ (image left-aligned, popups for each "More in this release" item, timeline at the end), the generator's download entries, the pin test (REQ-402); documenter: roadmap items for REQ-390..402, the new doc link, installer text naming four programs when built.
+- Changes at PLAN and REFINE 4.0.1: docs/business-quality.md (REQ-390..392), docs/business-lut-generator.md (new; decisions), docs/business-install.md (REQ-402; installer line), docs/business.md (Users, Documents, Key decisions, Out of scope, installer line), docs/business-lut.md (Out of scope pointer), ai-docs/business-requirements.md (map).
+
 ## Open questions
-- none. Decisions Andrea needs are in the roadmap ("Decisions Andrea needs to make" in docs/roadmap_tasks.md).
+- none (Q-LG1 and Q-LG2 decided at REFINE 4.0.1).

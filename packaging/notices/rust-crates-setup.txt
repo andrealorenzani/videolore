@@ -1340,7 +1340,7 @@ limitations under the License.
 GNU General Public License v3.0 only (GPL-3.0-only)
 Used by:
   videolore (this program)
-  videolore-setup 4.0.0
+  videolore-setup 4.0.1
 
 GNU GENERAL PUBLIC LICENSE
 Version 3, 29 June 2007

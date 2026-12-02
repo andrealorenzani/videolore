@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: GPL-3.0-only
 ; Copyright (C) 2026 Andrea Lorenzani
 ;
-; The one Windows installer of videolore, videolore player and videolore screen spy: for the
+; The one Windows installer of videolore, its player, screen recorder and LUT generator: for the
 ; current user, no administrator rights, a component page with one choice per program (all
 ; selected), ffmpeg once for all in $INSTDIR\ffmpeg (the programs look for it there).
 ; Uninstalling removes the files this installer copied and nothing else.
@@ -80,6 +80,13 @@ Section "videolore screen spy (screen recorder)" SecSpy
   WriteRegStr HKCU "${PROGRAMS}" "videolore-screen-spy" "${VERSION}"
 SectionEnd
 
+Section "videolore LUT generator (colour looks)" SecLut
+  !include "${GEN}\install-videolore-lut-generator.nsh"
+  CreateDirectory "${MENU}"
+  CreateShortcut "${MENU}\videolore LUT generator.lnk" "$INSTDIR\videolore-lut-generator\videolore-lut-generator.exe"
+  WriteRegStr HKCU "${PROGRAMS}" "videolore-lut-generator" "${VERSION}"
+SectionEnd
+
 ; hidden and always run: ffmpeg for all of them, and the uninstaller
 Section "-ffmpeg"
   !include "${GEN}\install-ffmpeg.nsh"
@@ -98,6 +105,7 @@ Function CheckChoice
   ${IfNot} ${SectionIsSelected} ${SecEditor}
   ${AndIfNot} ${SectionIsSelected} ${SecPlayer}
   ${AndIfNot} ${SectionIsSelected} ${SecSpy}
+  ${AndIfNot} ${SectionIsSelected} ${SecLut}
     MessageBox MB_ICONEXCLAMATION "Choose at least one program."
     Abort
   ${EndIf}
@@ -129,6 +137,11 @@ Section "Uninstall"
   ${If} $0 != ""
     !include "${GEN}\uninstall-videolore-screen-spy.nsh"
     Delete "${MENU}\videolore screen spy.lnk"
+  ${EndIf}
+  ReadRegStr $0 HKCU "${PROGRAMS}" "videolore-lut-generator"
+  ${If} $0 != ""
+    !include "${GEN}\uninstall-videolore-lut-generator.nsh"
+    Delete "${MENU}\videolore LUT generator.lnk"
   ${EndIf}
   !include "${GEN}\uninstall-ffmpeg.nsh"
   Delete "$INSTDIR\uninstall.exe"

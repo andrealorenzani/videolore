@@ -72,6 +72,13 @@ Part of [Architecture](architecture.md). The module graph, threads, channels and
 - The cycle check (seven tests) runs in about 1.7 s (estimate 1 to 3 s in debug; measured in CI).
 - Platform-specific code (Unix permission bits, Linux and macOS non-blocking open, Windows lock behaviour) moved with its bodies; no new platform code. `#![deny(unsafe_code)]` stays ([security](architecture-security.md#unsafe-code)).
 
+## Modules planned in 4.0.1
+- `src/grade/` (new, pure): tune and colour ranges, the per-pixel grade (ADR-301). Imports nothing.
+- `src/lut/write.rs` (new, pure): `.3dl` and `.csp` writers; `.cube` is `Lut::write_cube`. Tested with the existing parsers.
+- `src/lut/fit.rs` (new, pure): pair displacement lattice, neighbour fill, sampling at 17, 33 or 65 points (ADR-303).
+- `lut-generator/` (new workspace member, package `videolore-lut-generator`): `app`, `worker`, `picture_io`, `export`, `ui`; depends on the library without audio and speech; no ffmpeg (ADR-300, ADR-304).
+- Installer: `Program::LutGenerator`; packaging for the fourth program (ADR-308).
+
 ## Modules built in 3.3.0
 - `src/bullet.rs` (new, pure): the time map and camera turn of reverse bullet time; used by `timeline`, `camera` and `render`. [bullet time](architecture-bullet-time.md).
 - `installer/` (new workspace member, GUI, Linux only; Windows and macOS installers are packaging files): the unique installer's pages, copy, install record and uninstall. [installer](architecture-installer.md).

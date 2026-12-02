@@ -86,6 +86,10 @@ fn each_system_captures_the_chosen_screen_with_its_own_ffmpeg_input() {
     let l = record(Os::Linux, VideoFormat::Hd1080, AudioFormat::Aac, false);
     assert!(has(&l, &["-f", "x11grab", "-framerate", "30"]));
     assert!(has(&l, &["-video_size", "1920x1080", "-i", ":0+-1920,40"]));
+    // ffmpeg 9.1 refuses the option on an input: no run starts
+    for a in [&w, &m, &l] {
+        assert!(!a.iter().any(|x| x == "-thread_queue_size"));
+    }
     assert_eq!(Os::current() == Os::Linux, cfg!(target_os = "linux"));
 }
 

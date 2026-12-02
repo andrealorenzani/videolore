@@ -22,6 +22,7 @@ The main edges (leaves `base`, `time` and the uses of `ffmpeg` by every process 
 ```mermaid
 flowchart TD
   main["main.rs"] --> lib["lib.rs"] --> ui
+  gmain["lut-generator"] --> grade & lut
   pmain["player main.rs"] --> plib["player lib.rs"] --> pui["player ui"] --> papp["player app"]
   pui --> ui
   papp --> preview & proxy & media & render & project & stt & jobs & camera & srt & subtitles

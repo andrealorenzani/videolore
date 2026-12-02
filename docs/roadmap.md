@@ -1,10 +1,10 @@
 # Roadmap
 
-Open items after version 3.3.1, most valuable and urgent first. Each band says why it comes there; each item says where it came from. Delivered items are removed (see the [changelog](changelog.md)). Suggested versions and batches: [roadmap tasks](roadmap_tasks.md).
+Open items after version 4.0.1, most valuable and urgent first. Each band says why it comes there; each item says where it came from. Delivered items are removed (see the [changelog](changelog.md)). Suggested versions and batches: [roadmap tasks](roadmap_tasks.md).
 
-## Priority 1 — Urgent pin, release checks and release notes
-Why first: the ffmpeg pin expires in mid December 2026, the 3.3.0 installers have not run on real systems, and several releases need notes that users must read.
-- **URGENT: ffmpeg pin is a daily build** — the Linux and Windows pin of 3.2.0 (BtbN 2026-11-27, 9.0.2-982-g836df4e858) is likely removed around mid December 2026, and the package job then fails. Re-pin, or keep a project-held copy; alternatives are the month-end 2026-10-31 build (9.0.2-39) or moving to 9.1. Still true at 3.3.1. (source: 3.2.0, ffmpeg pin; merged with the earlier "pinned daily build" item)
+## Priority 1 — Release checks and release notes
+Why first: the 3.3.0 installers have not run on real systems, and several releases need notes that users must read.
+- **ffmpeg pin may disappear** — the FFmpeg 9.1 pin of 2026-11-30 (Linux, Windows and macOS) can be removed by its provider; the next pin must again be a month-end build, and a project-held copy remains an option. (source: 4.0.1, architecture part; REQ-402 pin)
 - **Native builds of 3.3.x** — the Windows and macOS executables and installers of 3.3.x have never been built on native CI runners; run the Build job on GitHub by hand before the next release. (source: 3.3.1)
 - **Manual checks 51 to 57 of 3.3.0 (high priority, open)** — reverse bullet time on a real 360 file, cross dissolve and fade colour by eye, added tracks in a player, one installer on each system (three programs chosen), uninstall keeps projects and recordings, Linux installer first run. Andrea released 3.3.1 without running them (decision of 2026-11-30); run them on the built software and record the results in the verification document. (source: 3.3.0; owner decision 2026-11-30)
 - **Manual checks 42 to 50 of 3.2.0** — the ruler and pointer line, picture strips, the import popup, the playlist menu, the screenshot on each system, the recorder noise by ear, sync by ear, the effect on music, and strip responsiveness on a slow computer. Not a blocker. (source: 3.2.0)
@@ -18,7 +18,7 @@ Why first: the ffmpeg pin expires in mid December 2026, the 3.3.0 installers hav
 - **Format 8 refusal by 1.5.x** — open a 1.6.0 project that uses a LUT with the real 1.5.0 build; it must be refused and left untouched. (source: 1.6.0)
 - **Clean audio and MP3 by ear** — `afftdn` and `libmp3lame` on the bundled ffmpeg 9.x. (source: 1.4.0)
 - **Windows and macOS test runs with the pinned ffmpeg** — the full suite ran on Linux only at 3.2.0; integration tests run on Linux in CI only. (source: 2.0.2, 3.2.0)
-- **Moving-camera export cost on 9.0.2** — measure again on the bundled ffmpeg. (source: 2.0.2)
+- **Moving-camera export cost on the bundled ffmpeg** — measured on 9.0.2 at 2.0.2; measure again on 9.1. (source: 2.0.2)
 - **Measurements of 3.1.0 after the build** — time of the second-audio-track decode (T2) for a non-first track; proxy size per audio track; blurred fill pixels; Enlarge word baseline within 2 %. (source: 3.1.0 architecture)
 - **Measure the 3.2.0 editor and player features** — import time of a project as media through the app, real footage, picture strips on a slow computer, the 200 ms frame target of the strips, the screenshot on Windows, macOS and Linux. (source: 3.2.0, measurements not made)
 - **Release notes of 2.2.0 and 2.3.0** — project formats 13 and 14, and the removed whole-video popup and Crop. (source: 2.2.0, 2.3.0)
@@ -45,6 +45,9 @@ Why: the one installer of 3.3.0 is the first thing a user meets; it leaves old i
 - **Legal review of source offers** — by a lawyer (Andrea's check). (source: 0.2.0)
 - **Notices after every version bump.** (source: 2.0.2)
 - **Player notice file version line** — decide whether to leave it out. (source: 2.0.1)
+- **Installer with four programs, checked by hand** — the installer now offers the LUT generator too; check its names and text on each system, and its Windows and macOS packages (the NSIS script is not compiled yet). (source: 4.0.1, REQ-401 and architecture part)
+- **Installer size** — the size increase of the fourth program is not measured. (source: 4.0.1)
+- **LUT generator window on a real display** — check the window on a real screen, in each system's own packaging. (source: 4.0.1, not verified on real hardware)
 
 ## Priority 3 — Text on the picture
 Why: captions and titles are what social creators put on a video most often.
@@ -120,6 +123,7 @@ Why: overlaps are new in 2.3.0; their limits show in real use.
 
 ## Priority 8 — Screen recorder
 Why: the options left out of the screen recorder of 3.1.2, and its checks on real systems; each needs its own design and measurements.
+- **Recorder under load on FFmpeg 9.1** — the recorder with the 9.1 pin is not verified under real load; source builds with an older ffmpeg record with a small default queue. (source: 4.0.1)
 - **Real-system checks of the recorder** — manual checks 38 to 41 of 3.1.2 on Windows, macOS 14.6 or later and Linux; the launch on macOS 11 to 14.5. (source: 3.1.2, not verified on real hardware)
 - **Measure the recorder on Windows and macOS** — picture and sound offset at the start, performance at 1080p30, 4K30 and 1080p60 (not real time measured yet), start time and installer sizes. (source: 3.1.2, measurements not made)
 - **Native Wayland recording** — the first version needs X11 or XWayland and refuses native Wayland with a message; add it when a portal or capture route is chosen. (source: 3.1.2, Linux session decision)
@@ -165,6 +169,11 @@ Why: each new effect is new scope with its own requirements; LUT work must keep 
 - **Apply LUT cost** — measure with 33- and 65-point LUTs. (source: 1.6.0)
 - **Exact conversion of combined Scale and Move** — only if a user reports a changed old project. (source: 1.6.1)
 - **Effects section scrolls at 800 px** — at 800 px of window height only 11 rows fit, so it scrolls. (source: 3.1.0)
+- **LUT generator quality beyond a moderate look** — the exported LUT is shown to match the preview within 1.79 levels at a moderate setting (65 points) and 3.26 levels (33 points); strong settings and clipped colours are not measured. A `.3dl` export is refused for a very dark table. (source: 4.0.1, REQ-400 measurement)
+- **LUT generator: `.3dl` and `.csp` in other programs** — confirm the written layout in other programs, not only against the project's own reader. (source: 4.0.1, architecture part)
+- **LUT generator: pair mode colours outside the pair** — colours that the original and modified picture do not show are estimated; measure how far such estimates are off. (source: 4.0.1, architecture part)
+- **LUT generator: 16-bit PNG** — a 16-bit PNG is reduced to 8 bits. (source: 4.0.1)
+- **LUT generator: later scope** — drag and drop of pictures, a settings file or remembered settings, cancel of a running worker, its own icon (it shares the videolore icon today), splash picture in the generator, `.cube` file association, 1D LUTs, HALD, colour management, curves, levels and masks. (source: 4.0.1, architecture part)
 
 ## Priority 11 — 360 video and reverse bullet time
 Why: a niche with known, bounded gaps; bullet time is new in 3.3.0 and its export is slow.
@@ -216,6 +225,7 @@ Why: keeps the code and tests healthy and replaces assumed numbers with measured
 - **Documentation check for community files** — `scripts/docs-check.sh` does not scan the community files in the root (`CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md`, `CODE_OF_CONDUCT.md`) and the `.github` templates for forbidden terms and broken links. (source: 3.1.3, known limitation of the check)
 - **Stricter pull request template test** — `tests/community.rs` checks that the pull request checklist names the five local checks; it could compare the list with the commands in `CONTRIBUTING.md` and `.github/workflows/build.yml`. (source: 3.1.3, community tests)
 - **Test memory cap (8 GB) as a written rule for the test runs.** (source: 1.6.2)
+- **Checks not run locally for 4.0.1** — `cargo deny`, `scripts/notices.sh --check` and the clippy passes with `--no-default-features` and `--all-features` were not run on the development machine; run them in CI or by hand. (source: 4.0.1)
 
 ## Priority 14 — Splash, project page and packaging
 Why: presentation items; they matter when the page or the start screen changes.
@@ -232,6 +242,7 @@ Why: presentation items; they matter when the page or the start screen changes.
 - **Installers are not code-signed** — each system asks for a one-time confirmation; signing is not planned. (source: 2.0.2, decision)
 - **Subtitles need AVX2, FMA and F16C on Windows and Linux** — older processors get a message; the check was tested with simulated processors only. (source: 0.3.0)
 - **Text items use installed fonts** — a missing font falls back to the bundled font with a note. (source: 1.3.0)
+- **Generator sample pictures** — the two supplied pictures have a checkerboard painted in and weigh 2 to 3 MB; kept as they are by Andrea's choice. (source: 4.0.1, decision)
 - **Paraphrased subtitles** — matching works only as well as the text follows the speech; a message says so. (source: 1.2.0)
 - **Moved subtitle lines shown together can overlap** — a warning only. (source: 2.0.3, D53)
 - **Subtitle lines and text items keep their place in the frame** — they do not follow Scale or Move. (source: 1.4.0)

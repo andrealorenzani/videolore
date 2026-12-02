@@ -56,7 +56,7 @@ Part of [Architecture](architecture.md). Installers: [packaging](architecture-pa
 
 ## Risks
 - Pinned ffmpeg downloads add CI time and depend on the download site (cache by lock hash).
-- Integration tests run on Linux only with the pinned build; Windows and macOS builds of 9.0.2 are not tested by the suite.
+- Integration tests run on Linux only with the pinned build; Windows and macOS builds of the pinned ffmpeg (9.1 from 4.0.1) are not tested by the suite.
 - The 1.6.0 format 8 file is written by hand from the format description (not generated); the real file is checked by hand.
 - The best-of-five rule may hide an intermittent slowdown; printed samples and the manual load check show it.
 - The check job's apt step depends on the mirror (fail fast and retry).

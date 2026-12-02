@@ -24,12 +24,12 @@ A pull request is reviewed by the maintainer, who may ask for changes. Acceptanc
 - **Rust**: 1.100 or newer (`rust-version` in `Cargo.toml`); the project follows the latest stable Rust, so run `rustup update`. Install the components `rustfmt`, `clippy` and `llvm-tools-preview`.
 - **Linux system packages**: `sudo apt install libasound2-dev pkg-config cmake libclang-dev` (ALSA headers for sound, cmake and libclang for the whisper.cpp subtitle build), plus `libxcb-randr0-dev` (XCB RandR, needed by the screen recorder) and a C++ compiler such as `g++` (needed by the whisper.cpp build). To build only the editor without sound and subtitles, use `cargo build --no-default-features`: it needs neither ALSA nor cmake, but the rest of the workspace still needs ALSA and libxcb-randr0-dev.
 - **Coverage tool**: `cargo install cargo-llvm-cov`, needed by `scripts/coverage.sh`.
-- **ffmpeg and ffprobe**: the tests use the ffmpeg 9.0.2 build pinned in `packaging/ffmpeg.lock`, and with `VIDEOLORE_REQUIRE_FFMPEG=1` the editor's integration tests fail if the version found differs from it. Download it with `scripts/fetch-ffmpeg.sh linux-x86_64 <folder>` and point `VIDEOLORE_FFMPEG` and `VIDEOLORE_FFPROBE` to the two files. A source build uses ffmpeg and ffprobe 4.4 or newer found on the system (`PATH`, or the two variables). Set `VIDEOLORE_REQUIRE_FFMPEG=1` to make a missing ffmpeg fail the tests instead of skipping them.
+- **ffmpeg and ffprobe**: the tests use the ffmpeg 9.1 build pinned in `packaging/ffmpeg.lock`, and with `VIDEOLORE_REQUIRE_FFMPEG=1` the editor's integration tests fail if the version found differs from it. Download it with `scripts/fetch-ffmpeg.sh linux-x86_64 <folder>` and point `VIDEOLORE_FFMPEG` and `VIDEOLORE_FFPROBE` to the two files. A source build uses ffmpeg and ffprobe 4.4 or newer found on the system (`PATH`, or the two variables). Set `VIDEOLORE_REQUIRE_FFMPEG=1` to make a missing ffmpeg fail the tests instead of skipping them.
 - **Screen recorder test on Linux**: the `real_x11` test records a real X11 screen with sound. It runs only with `VIDEOLORE_REQUIRE_CAPTURE=1` and is skipped otherwise, so its packages are optional. It needs the packages `xvfb`, `pulseaudio` and `pulseaudio-utils`, and a running X server (`DISPLAY`) and PulseAudio server. CI also sets `XDG_SESSION_TYPE=x11` and needs a microphone source that is not a monitor (it remaps one).
 
 ## Local checks
 
-Run these commands from the root of the repository. They cover the three programs of the workspace (videolore, videolore-player and videolore-screen-spy). A change must pass all of them.
+Run these commands from the root of the repository. They cover the programs of the workspace (videolore, videolore-player, videolore-screen-spy, videolore-lut-generator and videolore-setup). A change must pass all of them.
 
 | Check | Command |
 |---|---|

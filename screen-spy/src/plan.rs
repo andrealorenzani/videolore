@@ -210,12 +210,12 @@ fn push(args: &mut Vec<OsString>, items: &[&str]) {
 }
 
 /// The input of the screen, at `fps` frames per second. `display` is the X11 display name
-/// (used on Linux only).
+/// (used on Linux only). No `-thread_queue_size` on inputs: ffmpeg 9.1 (the bundled build)
+/// refuses it there, as it is an output option now.
 pub fn screen_input(os: Os, screen: &Capture, fps: u32, display: &str) -> Vec<OsString> {
     let fps = fps.to_string();
     let size = format!("{}x{}", screen.width, screen.height);
     let mut a = Vec::new();
-    push(&mut a, &["-thread_queue_size", "512"]);
     match os {
         Os::Windows => {
             let (x, y) = (screen.x.to_string(), screen.y.to_string());
@@ -240,7 +240,6 @@ pub fn screen_input(os: Os, screen: &Capture, fps: u32, display: &str) -> Vec<Os
 /// The input of one sound source.
 pub fn sound_input(source: &AudioInput) -> Vec<OsString> {
     let mut a = Vec::new();
-    push(&mut a, &["-thread_queue_size", "1024"]);
     match source {
         AudioInput::Pulse(p) => push(&mut a, &["-f", "pulse", "-i", p.device()]),
         AudioInput::Tcp {

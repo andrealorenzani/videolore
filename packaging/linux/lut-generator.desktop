@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=videolore LUT generator
+Comment=Create a LUT file from a picture
+Exec=videolore-lut-generator
+Icon=videolore-lut-generator
+Terminal=false
+Categories=Graphics;Photography;

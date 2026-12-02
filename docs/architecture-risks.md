@@ -2,6 +2,13 @@
 
 Part of [Architecture](architecture.md). Each entry names its area document. Product decisions that need Andrea are marked **decision**; technical items are marked **risk**.
 
+## Planned 4.0.1 (LUT generator and ffmpeg pin)
+- Engine version for the Linux and Windows pins: decided by Andrea (Q-A1, 2026-12-02): the month-end build of 2026-11-30 (FFmpeg 9.1 line). Not chosen: mirroring 9.0.2 in the repository's releases, or building 9.0.2 in CI. The build of 2026-11-27 is expected to disappear around 2026-12-11.
+- Technical: the `.3dl` and `.csp` files are checked only against the editor's own readers; other programs may expect another order or scale.
+- Technical: pair mode colours outside the pair are estimated; the result there may differ from what the user expects (documented limit).
+- Technical: the ambience and tonal weights are judgement calls, fixed by sign and endpoint tests.
+- Technical: the installer grows by one program (estimate 5 to 10 MB per platform).
+
 ## Measured targets not met (2.3.0)
 - **REQ-177, subtitle timing on real speech (NOT MET, 2.2.0):** 43 % of matched words within 0.3 s against 90 %; the frozen-setting path is not used (`FROZEN = None`); a second speech clip (about 30 s, Andrea's) is needed before the check; a pace-aware method is needed. **Decision:** accept, rework, or drop the target. [subtitles](architecture-subtitles.md).
 - **REQ-315, Faster export on integrated graphics (NOT MET, 2.2.0):** 8.7 % lower against 20 %; the rest is the hardware encode phase. Levers (b) and (c) are not taken. **Decision:** re-set the target per class of hardware, or make the check cheaper. [performance](architecture-performance.md), [export](architecture-export.md).

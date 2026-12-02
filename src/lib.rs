@@ -31,6 +31,7 @@ pub mod ffmpeg;
 pub mod fonts;
 pub mod format;
 pub mod frame;
+pub mod grade;
 pub mod history;
 pub mod hwdec;
 pub mod hwenc;

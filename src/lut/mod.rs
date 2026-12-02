@@ -15,8 +15,10 @@ use std::path::Path;
 
 use sha2::{Digest, Sha256};
 
+pub mod fit;
 pub mod parse;
 pub mod store;
+pub mod write;
 
 pub use parse::{parse, parse_reader};
 pub use store::{
@@ -98,6 +100,30 @@ impl Lut {
             .map(|b| format!("{b:02x}"))
             .collect();
         Lut { size, data, hash }
+    }
+
+    /// The cube of `size` points per edge (2 to [`MAX_3D`]) that holds `f` of every grid
+    /// colour.
+    pub fn from_fn(size: usize, f: impl Fn([f32; 3]) -> [f32; 3]) -> Lut {
+        let n = size.clamp(2, MAX_3D);
+        let at = |i: usize| i as f32 / (n - 1) as f32;
+        let data = (0..n * n * n)
+            .map(|i| f([at(i % n), at(i / n % n), at(i / (n * n))]).map(q16))
+            .collect();
+        Lut::from_u16(n, data)
+    }
+
+    /// The colour the table gives for `rgb`, interpolated between the eight grid points
+    /// around it.
+    pub fn sample(&self, rgb: [f32; 3]) -> [f32; 3] {
+        let cell = fit::Cell::of(self.size, rgb);
+        let mut out = [0.0; 3];
+        for (index, weight) in cell.corners() {
+            for (o, c) in out.iter_mut().zip(self.data[index]) {
+                *o += weight * f32::from(c) / 65535.0;
+            }
+        }
+        out
     }
 
     /// The table as `f32` rows (small tables, strength, domain).

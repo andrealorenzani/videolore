@@ -167,5 +167,18 @@ Part of [Architecture](architecture.md). One line per decision: the choice and i
 - **One installer per system: a staged program folder and one shared ffmpeg; NSIS sections (Windows), pkg with choices (macOS), a Rust GUI installer in an AppImage (Linux) (ADR-294, 295).**
 - **Per-program downloads: the Linux files as before, zips for Windows and macOS (ADR-296); installers network-free, manifest checked, uninstall of installed programs only (ADR-297, 298).**
 
+## Planned in 4.0.1 (ADR-299 to 310)
+- **ffmpeg pin: the month-end build of 2026-11-30 for Linux and Windows (FFmpeg 9.1 line), macOS unchanged unless a 9.1 build exists; a test checks the pins (ADR-299; Andrea's choice of engine version, Q-A1 answered 2026-12-02).**
+- **LUT generator: a workspace member with its own window; no ffmpeg, no network (ADR-300).**
+- **Colour core in a pure module: nine colour ranges and tonal weights, fixed order, no colour management (ADR-301).**
+- **LUT output: the grade sampled on the lattice; .cube, .3dl and .csp writers tested with the editor's parsers (ADR-302).**
+- **Pair of pictures: displacement fit on a 65-point lattice with neighbour fill; Tune and Colour applied after it (ADR-303).**
+- **One worker thread with latest-only renders; undo per control release; no async runtime (ADR-304).**
+- **Precision: f32 maths, f64 pair sums, 16-bit LUT values; pictures as RGB8 (ADR-305).**
+- **PNG and JPEG input through the image crate with limits (zune-jpeg, MIT OR Apache-2.0 OR Zlib) (ADR-306).**
+- **Export through the atomic write with overwrite confirmation; the extension fixed by the format (ADR-307).**
+- **Fourth program in the installers, the archives and the AppImage; no splash; no ffmpeg in its package (ADR-308).**
+- **Tests: pure parts unit-tested, quality on the sample picture, state with fakes (ADR-309); colour basis from vibrance, Hue/Saturation ranges and tonal weights (ADR-310).**
+
 ## Open choices
 Listed in [risks](architecture-risks.md#open-product-decisions): the blur divisor, the picture item limits, the Faster target, REQ-177, the boxed shadow design, the default 360 choice.

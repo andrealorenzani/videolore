@@ -81,7 +81,7 @@ pub fn current_target() -> &'static str {
 }
 
 /// The files attached to the release of `version` (3.3.0, REQ-389): the one installer of the
-/// three programs for each system, each program on its own (a zip of its folder on Windows
+/// four programs for each system, each program on its own (a zip of its folder on Windows
 /// and macOS, the AppImage and archive on Linux) and the third-party source archive.
 pub fn release_assets(version: &str) -> Vec<String> {
     let mut v = vec![
@@ -89,7 +89,12 @@ pub fn release_assets(version: &str) -> Vec<String> {
         format!("videolore-setup-{version}-macos-aarch64.pkg"),
         format!("videolore-setup-{version}-linux-x86_64.AppImage"),
     ];
-    for name in ["videolore", "videolore-player", "videolore-screen-spy"] {
+    for name in [
+        "videolore",
+        "videolore-player",
+        "videolore-screen-spy",
+        "videolore-lut-generator",
+    ] {
         v.extend([
             format!("{name}-{version}-windows-x86_64.zip"),
             format!("{name}-{version}-macos-aarch64.zip"),
@@ -158,11 +163,11 @@ mod tests {
         assert_eq!(get("cargo-packager").get("version"), Some("0.11.8"));
     }
 
-    // covers: REQ-042, REQ-040, REQ-138, REQ-341, REQ-389
+    // covers: REQ-042, REQ-040, REQ-138, REQ-341, REQ-389, REQ-401
     #[test]
     fn a_release_has_one_installer_per_system_and_every_program_on_its_own() {
         let a = release_assets("1.2.3");
-        assert_eq!(a.len(), 16);
+        assert_eq!(a.len(), 20);
         let setups: Vec<_> = a
             .iter()
             .filter(|n| n.starts_with("videolore-setup-"))
@@ -188,6 +193,7 @@ mod tests {
             "videolore-1",
             "videolore-player-1",
             "videolore-screen-spy-1",
+            "videolore-lut-generator-1",
         ] {
             let own: Vec<_> = a
                 .iter()
@@ -232,7 +238,7 @@ mod tests {
         }
     }
 
-    // covers: REQ-388
+    // covers: REQ-388, REQ-401
     #[test]
     fn the_windows_and_macos_installers_offer_each_program_and_share_ffmpeg() {
         let nsi = include_str!("../packaging/windows-installer.nsi");
@@ -243,6 +249,7 @@ mod tests {
             "Section \"videolore (video editor)\" SecEditor",
             "Section \"videolore player\" SecPlayer",
             "Section \"videolore screen spy (screen recorder)\" SecSpy",
+            "Section \"videolore LUT generator (colour looks)\" SecLut",
             "Section \"-ffmpeg\"",
             "Section \"Uninstall\"",
             "CheckChoice",
@@ -253,7 +260,7 @@ mod tests {
         // only (never a folder with what is inside it)
         assert!(!nsi.contains("Section /o") && !nsi.contains("RMDir /r"));
         let xml = include_str!("../packaging/macos/distribution.xml");
-        for id in ["editor", "player", "screen-spy"] {
+        for id in ["editor", "player", "screen-spy", "lut-generator"] {
             let choice = xml
                 .split("<choice id=\"")
                 .find(|c| c.starts_with(&format!("{id}\"")))
@@ -271,7 +278,9 @@ mod tests {
             std::path::Path::new("/Library/Application Support/videolore/ffmpeg")
         );
         // the workflow packages the installer from stubs on every packaging change
-        assert!(INSTALLER_YML.contains("for p in editor player screen-spy setup; do"));
+        assert!(
+            INSTALLER_YML.contains("for p in editor player screen-spy lut-generator setup; do")
+        );
         assert!(INSTALLER_YML.contains("scripts/package.sh linux-x86_64 \"$p\" --stub"));
     }
 
@@ -510,12 +519,13 @@ mod tests {
             std::fs::read(root.join("dist/stage-windows-x86_64-setup/third-party-licence.txt"))
                 .unwrap();
         assert_eq!(&made[..3], b"\xEF\xBB\xBF");
-        // the notices of the three programs, unchanged
+        // the notices of the four programs, unchanged
         let text = String::from_utf8(made[3..].to_vec()).unwrap();
         for notices in [
             include_str!("../packaging/notices/third-party.txt"),
             include_str!("../packaging/notices/third-party-player.txt"),
             include_str!("../packaging/notices/third-party-screen-spy.txt"),
+            include_str!("../packaging/notices/third-party-lut-generator.txt"),
         ] {
             assert!(text.contains(notices));
         }
@@ -750,6 +760,13 @@ mod tests {
                 "-screen-spy",
                 0,
             ),
+            (
+                "lut-generator",
+                "videolore-lut-generator",
+                "io.github.andrealorenzani.videolore-lut-generator",
+                "-lut-generator",
+                0,
+            ),
         ];
         let mut identifiers = Vec::new();
         for (product, name, ident, suffix, assoc) in products {
@@ -815,7 +832,7 @@ mod tests {
                 );
             }
             paths.extend(get("{}", "src").iter().map(|v| unquote(v).to_string()));
-            assert!(paths.len() >= 7, "{paths:?}");
+            assert!(paths.len() >= 6, "{paths:?}");
             for p in &paths {
                 let p = std::path::Path::new(p);
                 assert!(p.is_absolute(), "{target}: relative path {}", p.display());
@@ -837,6 +854,11 @@ mod tests {
                 assert!(!text.contains("file-associations"));
                 assert_eq!(get("macos", "info-plist-path").len(), 1);
                 assert!(!text.contains("fonts\""), "no subtitle font");
+            } else if product == "lut-generator" {
+                // REQ-401: it runs no ffmpeg, so its package has none
+                assert!(!text.contains("file-associations"));
+                assert_eq!(bins.len(), 1, "{bins:?}");
+                assert!(!text.contains("ffmpeg"), "{text}");
             } else {
                 for ext in ["mp4", "mov", "mkv", "webm", "m4v", "avi"] {
                     assert!(exts.contains(&format!("\"{ext}\"")), "{target}: {ext}");
@@ -859,7 +881,7 @@ mod tests {
         // the programs have different identifiers (they can be installed together)
         identifiers.sort();
         identifiers.dedup();
-        assert_eq!(identifiers.len(), 3);
+        assert_eq!(identifiers.len(), 4);
     }
 
     // covers: REQ-248

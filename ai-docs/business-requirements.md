@@ -7,7 +7,7 @@ Sub-document of [business index](business.md). Requirement texts live in the hum
 - Planned: REQ-177 (accuracy target, not met) and REQ-315 (integrated graphics, not met). Both carry their measured result in the text. 3.1.0 (implemented at STATUS 2026-11-24): REQ-334 (Enlarge word from its base; replaces the placement rule of 333), 335 (blurred fill fix of 126/326), 336 (Overlap media own row; amends 325), 337 (As subtitle track style), 338 (player Audio menu), 339 (Subtitles effect audio and subtitle track), 340 (Volume and track; amends 280, 084, 008).
 - REQ-333 is implemented (2.3.0); its line reads "(implemented; replaces ... replaced by REQ-334)" since 3.1.0, so feature coverage no longer requires it.
 - Implemented at STATUS 3.1.2 (2026-11-26): REQ-341..352 and 357, 358 (videolore-screen-spy, screen-spy doc; 357 sound; 358 Linux X11/XWayland), REQ-355, 356 (player playlist; 356 amends 254). REQ-353, 354 unassigned. Windows and macOS not verified on hardware (manual checks 38-41 pending; not blocking).
-- Implemented at STATUS 3.1.3 (2026-11-26): REQ-359..366 (GitHub community files, README Community section, no workflow terms in public files; docs/business-community.md). REQ-365 is tested on files and README links only; the community profile check and repository settings are manual (Andrea), pending. Implemented at STATUS 3.2.0 (2026-11-28): REQ-367..377 (ruler marks, pointer line, picture strips and their setting, project as media with its popup and rules, player Playlist menu, list total length, Take screenshot, recorder noise reduction). Implemented at STATUS 3.3.0 (2026-11-30): REQ-378..389 (bullet time, cross dissolve, fade colour, added tracks, one installer). No requirement stays planned. Next free ID: REQ-390.
+- Implemented at STATUS 3.1.3 (2026-11-26): REQ-359..366 (GitHub community files, README Community section, no workflow terms in public files; docs/business-community.md). REQ-365 is tested on files and README links only; the community profile check and repository settings are manual (Andrea), pending. Implemented at STATUS 3.2.0 (2026-11-28): REQ-367..377 (ruler marks, pointer line, picture strips and their setting, project as media with its popup and rules, player Playlist menu, list total length, Take screenshot, recorder noise reduction). Implemented at STATUS 3.3.0 (2026-11-30): REQ-378..389 (bullet time, cross dissolve, fade colour, added tracks, one installer). No requirement stays planned. Planned at 4.0.1: REQ-390..402 (page 390-392; LUT generator 393-401; ffmpeg pin 402). Next free ID: REQ-403.
 - Amended in place in 2.3.0 (texts in the human docs): 280 (Volume keyframed effect), 281 (Change speed), 286 and 326 (Fit and empty space), 287 (Add Picture replaced by Overlap media), 295 ("Never" removed), 320-322 (order: no Crop, Overlap media in, Change speed fixed), 332 (conversion of 2.2.0 projects).
 - Earlier amendments kept: 076, 083, 116, 129, 131, 147, 148, 156, 157, 200-202, 302, 303, 304, 311 (2.2.0); 300, 301, 303-310 (2.1.0); 183, 195, 202, 222, 244, 248, 253, 257-260, 268, 273, 281, 287, 293 (2.0.4 as built).
 
@@ -36,10 +36,11 @@ Sub-document of [business index](business.md). Requirement texts live in the hum
 - screen recorder: 341-352, 357, 358 (screen-spy); 377 noise reduction
 - splash: 133, 134, 154, 295 (splash)
 - icons: 142, 143
-- install: 030, 031, 040-042, 388, 389
+- install: 030, 031, 040-042, 388, 389; 402 ffmpeg fixed build (implemented 4.0.1)
 - platforms: 225-233 (platforms)
 - performance: 045-054, 056-059, 151-153; QG-01..10 without covers (performance)
-- quality: 296-299 (quality); QG-11..18 without covers
+- quality: 296-299 (quality); 390-392 project page (quality, implemented 4.0.1); QG-11..18 without covers
+- lut-generator: 393-401 (lut-generator, implemented 4.0.1; delivery Q-LG1 b, same installer)
 - verification: no REQ (manual checklist)
 
 ## Coverage rule

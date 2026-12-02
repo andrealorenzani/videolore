@@ -177,3 +177,4 @@ Never cloned: sources, `Cargo.*`, `README.md`, release snapshots, sub-documents,
 - 2026-11-26 — v3.1.3: the clone skill manifest skips the community templates (issue forms and pull request template, specific to this project); the community files are project files, not workflow files.
 - 2026-12-01 — v3.3.1 (fix): the manifest hash of `.github/workflows/build.yml` was re-acknowledged after the download retry fix; no template content changed.
 - 2026-11-30 — v3.3.0: CI builds and checks the one installer; the version, coverage and feature coverage scripts cover the Linux installer (`installer/`); clone templates reviewed, unchanged because these changes are specific to this project.
+- 2026-12-02 — v4.0.1: CI, the version, coverage and feature coverage scripts cover the LUT generator (`lut-generator/`); clone templates reviewed, unchanged because these changes are specific to this project.

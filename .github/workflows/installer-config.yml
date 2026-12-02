@@ -28,10 +28,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: macOS packager configuration and installer choices, Windows licence page
         run: |
-          for p in editor player screen-spy setup; do
+          for p in editor player screen-spy lut-generator setup; do
             scripts/package.sh macos-aarch64 "$p" --config-only
           done
-          for f in dist/stage-macos-aarch64{,-player,-screen-spy}/Packager.toml; do
+          for f in dist/stage-macos-aarch64{,-player,-screen-spy,-lut-generator}/Packager.toml; do
             for key in '^name = ' '^identifier = ' '^version = ' '^formats = ' '^binaries = ' '^icons = ' '^resources = '; do
               grep -q "$key" "$f" || { echo "$f: no line matching $key" >&2; exit 1; }
             done
@@ -50,8 +50,8 @@ jobs:
           dist=dist/stage-macos-aarch64-setup/distribution.xml
           # well formed: the XML parser of the runner's Python (the image has no xmllint)
           python3 -I -c 'import sys, xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])' "$dist"
-          [[ "$(grep -c 'selected="true"' "$dist")" == 3 ]]
-          for pkg in videolore videolore-player videolore-screen-spy videolore-ffmpeg; do
+          [[ "$(grep -c 'selected="true"' "$dist")" == 4 ]]
+          for pkg in videolore videolore-player videolore-screen-spy videolore-lut-generator videolore-ffmpeg; do
             grep -q ">$pkg.pkg<" "$dist"
           done
       - name: Pinned NSIS toolchain (SHA-256 in packaging/tools.lock), the sections and the licence page file
@@ -62,13 +62,13 @@ jobs:
           licence=dist/stage-windows-x86_64-setup/third-party-licence.txt
           [[ "$(head -c 3 "$licence" | xxd -p)" == efbbbf ]] ||
             { echo "the licence file has no byte-order mark" >&2; exit 1; }
-          for s in SecEditor SecPlayer SecSpy; do
+          for s in SecEditor SecPlayer SecSpy SecLut; do
             grep -q "^Section .* $s" packaging/windows-installer.nsi
           done
       - name: Linux AppImages from stub programs (pinned appimagetool, checksum checked)
         run: |
           version=$(scripts/version.sh get)
-          for p in editor player screen-spy setup; do
+          for p in editor player screen-spy lut-generator setup; do
             scripts/package.sh linux-x86_64 "$p" --stub
           done
           for n in videolore videolore-player videolore-screen-spy; do
@@ -78,19 +78,27 @@ jobs:
               [[ -e $d/AppDir/$f ]] || { echo "AppDir of $n lacks $f" >&2; exit 1; }
             done
           done
-          # the one installer: the three programs without their own ffmpeg, the shared
+          # the LUT generator runs no ffmpeg and carries none
+          d=dist/stub/stage-linux-x86_64-lut-generator/AppDir
+          [[ -e $d/usr/bin/videolore-lut-generator && -e $d/videolore-lut-generator.desktop ]]
+          [[ ! -e $d/usr/bin/ffmpeg ]]
+          if tar -tzf "dist/stub/videolore-lut-generator-${version}-linux-x86_64.tar.gz" | grep -q ffmpeg; then
+            echo "the LUT generator's archive holds ffmpeg" >&2; exit 1
+          fi
+          # the one installer: the four programs without their own ffmpeg, the shared
           # ffmpeg and a manifest that matches every file (REQ-388)
           ls "dist/stub/videolore-setup-${version}-linux-x86_64.AppImage"
           d=dist/stub/stage-linux-x86_64-setup/AppDir
           for f in AppRun usr/bin/videolore-setup payload/ffmpeg/ffmpeg payload/ffmpeg/ffprobe \
             payload/videolore/videolore payload/videolore-player/videolore-player \
-            payload/videolore-screen-spy/videolore-screen-spy; do
+            payload/videolore-screen-spy/videolore-screen-spy \
+            payload/videolore-lut-generator/videolore-lut-generator; do
             [[ -e $d/$f ]] || { echo "the installer lacks $f" >&2; exit 1; }
           done
           [[ ! -e $d/payload/videolore/ffmpeg ]]
           (cd "$d/payload" && sha256sum --quiet -c manifest.sha256)
           # the archive holds the launcher and the desktop entry (REQ-231)
-          for n in videolore videolore-player videolore-screen-spy; do
+          for n in videolore videolore-player videolore-screen-spy videolore-lut-generator; do
             tgz=dist/stub/$n-${version}-linux-x86_64.tar.gz
             for f in $n $n.sh $n.desktop $n.png; do
               tar -tzf "$tgz" | grep -qx "$n-${version}-linux-x86_64/$f" ||

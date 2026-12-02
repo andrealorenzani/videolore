@@ -2,6 +2,15 @@
 
 Resolved items are removed. [OPEN] needs a decision or measurement; [TECH] technical risk accepted; [MANUAL] checked by hand only. The human list: docs/architecture-risks.md.
 
+## Planned 4.0.1 (PLAN 2026-12-02; see architecture-plan-4.0.1.md)
+- [DECIDED, Andrea, Q-A1, 2026-12-02] engine version for the Linux and Windows pins: the 2026-11-30 month-end build (FFmpeg 9.1 line), option (a); mirror of 9.0.2 and CI build of 9.0.2 not chosen.
+- [TECH] R-A1 BtbN retention of the 2026-11-30 build (month-end kept by policy; the page states none); a future pin expiry again; mirror decision in Future work.
+- [TECH] R-A2 engine version change (9.0.2 to 9.1 line) may change the export; golden argv tests and quality run by the PE.
+- [TECH] R-A3 .3dl and .csp writers checked only against the editor's parsers (R-LG6).
+- [TECH] R-A4 batch size (R-LG5): the pin and the pure core come first; no REQ is marked implemented before its tests pass.
+- [TECH] R-A5 ambience and tonal constants are judgement calls fixed by sign and endpoint tests (R-LG2).
+- [TECH] R-A6 installer grows by one program (estimate 5 to 10 MB per platform).
+
 ## Release 3.3.1 (architect, RELEASE 2026-12-01)
 - [TECH] ffmpeg pin `autobuild-2026-11-27-12-42` (packaging/ffmpeg.lock, FFmpeg 9.0.2, three targets): not a month-end build (BtbN keeps the last build of each month, removes the others after about two weeks); its 7 links answered 200 on 2026-12-01; removal expected around 2026-12-11. Action: re-pin at the next release (ffmpeg.lock says refresh on every release); a fresh download fails loudly.
 - [TECH] 3.3.0 plan risks R-BT1..5, R-XD1, R-AT1..2, R-IN1..4, R-FC1: in ai-docs/architecture-plan-3.3.0.md (archived in the 3.3.1 snapshot); their VERIFY outcomes are in the PE report, not in these notes. Still to check: 360 export cost of a reverse turn (R-BT1, not gated); WebM with several audio streams (R-AT1).

@@ -5,9 +5,10 @@
 # Regenerates packaging/notices/rust-crates.txt (the licences of the Rust crates compiled
 # into videolore) and packaging/notices/rust-crates-player.txt (the same for videolore
 # player, whose graph has no speech-to-text) and rust-crates-screen-spy.txt (videolore
-# screen spy) and rust-crates-setup.txt (the Linux installer) with cargo-about, using
+# screen spy), rust-crates-lut-generator.txt (videolore LUT generator) and
+# rust-crates-setup.txt (the Linux installer) with cargo-about, using
 # about.toml and the plain-text template about.hbs.
-#   scripts/notices.sh           rewrite the four files
+#   scripts/notices.sh           rewrite the five files
 #   scripts/notices.sh --check   fail if a committed file is out of date (used by CI)
 # Needs: cargo install --locked cargo-about --version 0.9.3 --features cli
 set -euo pipefail
@@ -35,4 +36,5 @@ notices() {
 notices packaging/notices/rust-crates.txt Cargo.toml --all-features
 notices packaging/notices/rust-crates-player.txt player/Cargo.toml
 notices packaging/notices/rust-crates-screen-spy.txt screen-spy/Cargo.toml
+notices packaging/notices/rust-crates-lut-generator.txt lut-generator/Cargo.toml
 notices packaging/notices/rust-crates-setup.txt installer/Cargo.toml

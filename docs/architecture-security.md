@@ -61,6 +61,12 @@ Part of [Architecture](architecture.md). Dependencies and supply chain: [depende
 - **Spatial sound (2.0.4):** the WAV under a fixed prefix and a hashed name in the private folder (`.part`, then rename); a clip's own file is read, never a preview copy; cancel and failure leave nothing; four channels assumed, not checked.
 - **Speech fixture:** committed and checked by SHA-256; no synthesiser runs in tests; `VIDEOLORE_REQUIRE_STT=1` makes a missing model a failure (2.0.3).
 
+## LUT generator (planned 4.0.1)
+- Inputs: pictures (PNG, JPEG) from the user's choice, untrusted: file at most 64 MiB (bounded read), at most 16,000,000 pixels, decoder allocation at most 512 MiB; an unreadable file is refused with its name and nothing changes (REQ-399).
+- Output: the path comes from the save dialog; the extension is the chosen format's; an existing file is replaced only after confirmation; the write is atomic (temp file in the same folder, then rename) (ADR-307).
+- No process, no network, no shell, no settings file in 4.0.1; the program never touches a project or the editor's files.
+- No unsafe code is planned in the generator (window through eframe, dialogs through rfd, as the other programs).
+
 ## Unsafe code
 Rust `unsafe` is forbidden in the whole program (compiler-enforced since 0.3.0) except three reviewed places: the cancel callback given to whisper.cpp (`stt.rs`); `desktop.rs` for the macOS "open document" handler; and since 2.0.4 (ADR-183, amends ADR-034) the one allow-listed call that builds the macOS menu bar. The recorder (3.1.2) adds one file, `screen-spy/src/macos.rs`, the only place where its library allows unsafe code.
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Andrea Lorenzani
 
-//! The Linux installer of the three programs (REQ-388): it asks which programs to install,
+//! The Linux installer of the four programs (REQ-388, REQ-401): it asks which programs to install,
 //! copies them with the shared ffmpeg under the user's data folder, adds their menu
 //! entries and file types, and removes only what it installed. Without a window it runs
 //! from the command line (`--install`, `--uninstall`). No network, no shell.

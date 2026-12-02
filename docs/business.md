@@ -9,6 +9,7 @@ All edits are non-destructive: source files are never modified. The separate **v
 - **Social content creators** who are not editing experts and want a publishable clip quickly, often with captions and music.
 - **Hobbyists** editing personal videos.
 - **People who record their screen** for demos and tutorials, who want a quick recording without an editor (3.1.2, [screen recorder](business-screen-spy.md)).
+- **People who want their own colour look** without colour training, who make a LUT file from a picture with sliders, or from an original and a modified picture (4.0.1, [LUT generator](business-lut-generator.md)).
 
 Not the target: professional editors who need multitrack video, colour grading beyond LUTs or advanced effects.
 
@@ -38,6 +39,7 @@ Not the target: professional editors who need multitrack video, colour grading b
 - The screen recorder (3.1.2) is a third separate program, like the player, so that a simple recording tool stays simple; it has no editing (see [Screen recorder](business-screen-spy.md)).
 - Projects can be imported as media (3.2.0): the imported item follows its source project file and the user is warned that it may look different after a reload (REQ-371, REQ-372).
 - The public repository follows GitHub's community standards (3.1.3); conduct reports go to community@andrealorenzani.name, security reports through GitHub's private reporting (see [GitHub community standards](business-community.md)).
+- (4.0.1, Andrea 2026-12-02) The LUT generator is a separate program of this repository, in the same installer and release as the other programs, not part of the editor's effects; the project page gets a left-aligned screen recorder picture, a popup per "More in this release" item, and a timeline that opens at its latest release; the bundled ffmpeg moves to a published fixed build (REQ-390 to REQ-402).
 - (3.3.0, Andrea 2026-11-28) Reverse bullet time is a 360-only effect (REQ-378 to REQ-382). Cross dissolve and fade colour extend the fades (REQ-383 to REQ-385). Volume and track can add tracks, mixed or as separate tracks (REQ-386, REQ-387). One installer holds the editor, the player and the screen recorder, with a choice (REQ-388, REQ-389).
 
 ## Documents
@@ -73,6 +75,7 @@ Each document is a short business description with its requirements (REQ-NNN) an
 - [360 video](business-360-video.md) — 360 marker in MKV and WebM, camera roll, keyboard control, speed-first 360 export, texts and subtitles anchored to the sphere, camera paths, spatial sound.
 - [Reverse bullet time](business-bullet-time.md) — (3.3.0) a 360-only effect: the picture stops on a frame, the camera turns 360 degrees, the time restarts.
 - [Apply LUT](business-lut.md) — `.cube`, `.3dl` and `.csp` LUTs on a clip or the whole video; favourites; background preparation with progress.
+- [LUT generator](business-lut-generator.md) — (4.0.1) the separate program videolore-lut-generator: tune image and colour tools with a live picture, or a LUT from an original and a modified picture; export as `.cube`, `.3dl` or `.csp`.
 - [Speed](business-speed.md) — preview of a 256-point LUT with progress, responsive interface, Faster export quicker on integrated graphics, 16 megapixel picture limit.
 
 ### Export, audio and performance
@@ -86,7 +89,7 @@ Each document is a short business description with its requirements (REQ-NNN) an
 - [Video player](business-player.md) — the separate player: one video, 360 view, subtitles, audio track menu, full screen, start screen, playlist (3.1.2: several videos from Open…, add at any time; 3.2.0: Playlist menu to move and remove, list total length, Take screenshot), "Open with" entries.
 - [Screen recorder](business-screen-spy.md) — the separate videolore-screen-spy program (3.1.2): preview, screen choice, output file, video and audio formats, start and stop recording; computer sound and the microphone mixed into one track (REQ-357); 3.2.0: noise reduction of the sound (REQ-377).
 - [Splash screen](business-splash.md) — the start screen of the editor and the player: fixed pictures, summary of the version, "Show the start screen".
-- [Installation](business-install.md) — one installer per operating system with a choice of the editor, player and screen recorder (3.3.0), bundled ffmpeg, file association and icon, notices, first-launch steps.
+- [Installation](business-install.md) — one installer per operating system with a choice of the editor, player and screen recorder (3.3.0; 4.0.1: and the LUT generator), bundled ffmpeg, file association and icon, notices, first-launch steps.
 - [Release verification](business-verification.md) — checks of a release on real systems; a manual checklist, not a blocker.
 
 ### Community
@@ -106,7 +109,7 @@ The list for users is in the [README](../README.md#known-limitations). The open 
 ## Out of scope
 - Effects in the timeline's picture strips (source frames only, REQ-369); a project imported as media is not frozen at the time of import (REQ-371).
 - Multiple video tracks; picture-in-picture only as an overlap bound to one clip; a clip's main audio track is one (REQ-340); added tracks are only mixed or kept separate (REQ-386), with no other mixer controls.
-- Colour grading other than applying a LUT file; keyframe animation other than Scale, Move and Volume; transitions other than fades through black or colour and cross dissolve (REQ-383).
+- Colour grading in the editor other than applying a LUT file (colour tools and LUT creation are in the separate [LUT generator](business-lut-generator.md)); keyframe animation other than Scale, Move and Volume; transitions other than fades through black or colour and cross dissolve (REQ-383).
 - Editing, saving or exporting in the video player.
 - Accounts, cloud storage, sync, collaboration, direct upload to social networks, mobile versions.
 - Custom resolutions, frame rates, bitrates and encoder options; a separate vendor pipeline for hardware export; code signing (see [roadmap](roadmap.md#not-planned)).

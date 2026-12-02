@@ -9,7 +9,7 @@ Part of [Architecture](architecture.md). Requirements: [installation](business-i
 | macOS Apple Silicon | `videolore-setup-<ver>-macos-aarch64.pkg` (component page, unsigned) | `…-macos-aarch64.zip` of each program's `.app` |
 | Linux x86_64 | `videolore-setup-<ver>-linux-x86_64.AppImage` (graphical installer, choice page) | the existing AppImage and `.tar.gz` of each program |
 
-The three separate installers of 3.2.x are no longer published. The unique installer lists the programs as choices (editor, player, screen recorder), all ticked by default.
+The three separate installers of 3.2.x are no longer published. The unique installer lists the programs as choices (editor, player, screen recorder), all ticked by default. Planned 4.0.1: a fourth choice, the LUT generator (ADR-308, REQ-401), ticked by default too.
 
 ## Layout of a staged install
 - One folder per program (the executable, its notices, fonts and icon; no ffmpeg) and one shared `ffmpeg` folder (the pinned build of `packaging/ffmpeg.lock`).

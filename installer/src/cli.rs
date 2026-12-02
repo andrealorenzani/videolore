@@ -15,7 +15,7 @@ use std::path::PathBuf;
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 pub const USAGE: &str = "usage: videolore-setup [--payload DIR] [--target DIR] \
-[--install all|editor,player,screen-spy | --uninstall]\n\
+[--install all|editor,player,screen-spy,lut-generator | --uninstall]\n\
 Without --install or --uninstall a window asks what to do. --target is the data folder\n\
 (default ~/.local/share).";
 

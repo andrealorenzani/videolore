@@ -60,6 +60,11 @@ Downloaded after consent, not bundled: the whisper models of the three quality l
 
 Not bundled, from the system: graphics drivers and libraries (libva, NVIDIA and Intel runtimes); Chinese, Japanese and Korean fonts when installed.
 
+## Added in 4.0.1 (planned)
+- **image 0.25.10, features `png` and `jpeg` for the LUT generator** (default features off): JPEG decoding by `zune-jpeg` 0.5.15 (MIT OR Apache-2.0 OR Zlib; rust-version 1.75). Reason: PNG and JPEG input with bounded decoding (ADR-306). The library's own image features are unchanged.
+- **No other new crate is planned:** the generator uses eframe (0.37.0), rfd (0.18.0, xdg-portal) and the library. No ffmpeg in its package.
+- **ffmpeg pin (REQ-402, ADR-299):** the Linux and Windows archives move to the month-end build of 2026-11-30 (FFmpeg 9.1 line) as decided by Andrea (Q-A1, 2026-12-02); the macOS archive is unchanged unless a 9.1 build is published. Licence and source offer as before (GPL-3.0-or-later builds).
+
 ## Tools used only to build, test or package
 Not part of videolore; not linked.
 

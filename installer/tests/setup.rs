@@ -23,6 +23,7 @@ fn payload(dir: &Path) -> PathBuf {
         ("videolore", &["videolore", "notices/LICENSE"][..]),
         ("videolore-player", &["videolore-player"]),
         ("videolore-screen-spy", &["videolore-screen-spy"]),
+        ("videolore-lut-generator", &["videolore-lut-generator"]),
         ("ffmpeg", &["ffmpeg", "ffprobe"]),
     ] {
         for file in files {
@@ -82,7 +83,7 @@ impl System for Fake {
         *self.refreshed.borrow_mut() += 1;
     }
     fn window(&self, setup: ui::Setup) -> Result<(), String> {
-        assert_eq!(setup.chosen.len(), 3);
+        assert_eq!(setup.chosen.len(), 4);
         *self.windows.borrow_mut() += 1;
         Ok(())
     }
@@ -107,7 +108,7 @@ fn run(system: &Fake, args: &[&str]) -> Result<Vec<String>, String> {
     Ok(said)
 }
 
-// covers: REQ-388
+// covers: REQ-388, REQ-401
 #[test]
 fn only_the_chosen_programs_get_files_and_menu_entries() {
     let d = tempfile::tempdir().unwrap();
@@ -127,7 +128,13 @@ fn only_the_chosen_programs_get_files_and_menu_entries() {
     ] {
         assert!(got.contains(f), "{f}: {got:?}");
     }
-    for absent in ["videolore/videolore/", "screen-spy", "vlproj", "mime/"] {
+    for absent in [
+        "videolore/videolore/",
+        "screen-spy",
+        "lut-generator",
+        "vlproj",
+        "mime/",
+    ] {
         assert!(got.iter().all(|f| !f.contains(absent)), "{absent}: {got:?}");
     }
     let entry =
@@ -144,12 +151,12 @@ fn only_the_chosen_programs_get_files_and_menu_entries() {
         }),
         Some(data.join("videolore/ffmpeg"))
     );
-    // installing the others later keeps the player: three menu entries
-    run(&system, &["--install", "editor,screen-spy"]).unwrap();
+    // installing the others later keeps the player: four menu entries
+    run(&system, &["--install", "editor,screen-spy,lut-generator"]).unwrap();
     let got = files(&data);
     assert_eq!(
         got.iter().filter(|f| f.ends_with(".desktop")).count(),
-        3,
+        4,
         "{got:?}"
     );
     assert!(got.contains("mime/packages/videolore.xml"));
@@ -261,7 +268,7 @@ fn the_command_line_is_checked_and_the_window_opens_without_arguments() {
     ] {
         assert!(run(&system, bad).is_err(), "{bad:?}");
     }
-    assert_eq!(cli::programs("all").unwrap().len(), 3);
+    assert_eq!(cli::programs("all").unwrap().len(), 4);
     system.appdir = None;
     let e = run(&system, &["--install", "all"]).unwrap_err();
     assert!(e.contains("no files"), "{e}");
@@ -352,6 +359,7 @@ fn the_window_asks_installs_the_ticked_programs_and_uninstalls() {
     // untick the editor and the recorder: only the player is installed
     click(&ctx, &mut setup, Program::Editor.title());
     click(&ctx, &mut setup, Program::ScreenSpy.title());
+    click(&ctx, &mut setup, Program::LutGenerator.title());
     assert_eq!(setup.chosen, BTreeSet::from([Program::Player]));
     click(&ctx, &mut setup, ui::INSTALL);
     let (text, good) = wait_for_end(&ctx, &mut setup);

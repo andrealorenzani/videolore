@@ -29,10 +29,16 @@ pub enum Program {
     Editor,
     Player,
     ScreenSpy,
+    LutGenerator,
 }
 
 impl Program {
-    pub const ALL: [Program; 3] = [Program::Editor, Program::Player, Program::ScreenSpy];
+    pub const ALL: [Program; 4] = [
+        Program::Editor,
+        Program::Player,
+        Program::ScreenSpy,
+        Program::LutGenerator,
+    ];
 
     /// The name of the executable and of its folder.
     pub fn id(self) -> &'static str {
@@ -40,6 +46,7 @@ impl Program {
             Program::Editor => "videolore",
             Program::Player => "videolore-player",
             Program::ScreenSpy => "videolore-screen-spy",
+            Program::LutGenerator => "videolore-lut-generator",
         }
     }
 
@@ -49,6 +56,7 @@ impl Program {
             Program::Editor => "videolore (video editor)",
             Program::Player => "videolore player",
             Program::ScreenSpy => "videolore screen spy (screen recorder)",
+            Program::LutGenerator => "videolore LUT generator (colour looks)",
         }
     }
 
@@ -58,6 +66,7 @@ impl Program {
             "editor" => Some(Program::Editor),
             "player" => Some(Program::Player),
             "screen-spy" => Some(Program::ScreenSpy),
+            "lut-generator" => Some(Program::LutGenerator),
             _ => None,
         }
     }
@@ -79,6 +88,12 @@ impl Program {
                  Comment=Record the screen with the computer sound and the microphone\n\
                  Exec={quoted}\nIcon=videolore-screen-spy\nTerminal=false\n\
                  Categories=AudioVideo;Video;Recorder;\n"
+            ),
+            Program::LutGenerator => format!(
+                "[Desktop Entry]\nType=Application\nName=videolore LUT generator\n\
+                 Comment=Create a LUT file from a picture\n\
+                 Exec={quoted}\nIcon=videolore-lut-generator\nTerminal=false\n\
+                 Categories=Graphics;Photography;\n"
             ),
         }
     }

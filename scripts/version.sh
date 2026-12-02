@@ -7,7 +7,8 @@
 #   scripts/version.sh check          fail if any location disagrees
 # Locations: Cargo.toml [package] version, player/Cargo.toml [package] version (videolore
 # player, 1.6.0), screen-spy/Cargo.toml (videolore screen spy, 3.1.2), installer/Cargo.toml
-# (the Linux installer, 3.3.0), Cargo.lock (the four packages), README.md version badge.
+# (the Linux installer, 3.3.0), lut-generator/Cargo.toml (videolore LUT generator, 4.0.1),
+# Cargo.lock (the five packages), README.md version badge.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -15,6 +16,8 @@ name=$(sed -n 's/^name = "\(.*\)"/\1/p' Cargo.toml | head -1)
 player_name=$(sed -n 's/^name = "\(.*\)"/\1/p' player/Cargo.toml | head -1)
 spy_name=$(sed -n 's/^name = "\(.*\)"/\1/p' screen-spy/Cargo.toml | head -1)
 setup_name=$(sed -n 's/^name = "\(.*\)"/\1/p' installer/Cargo.toml | head -1)
+lut_name=$(sed -n 's/^name = "\(.*\)"/\1/p' lut-generator/Cargo.toml | head -1)
+lut_get() { sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' lut-generator/Cargo.toml | head -1; }
 setup_get() { sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' installer/Cargo.toml | head -1; }
 spy_get() { sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' screen-spy/Cargo.toml | head -1; }
 get() { sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -1; }
@@ -23,9 +26,9 @@ lock_version() { awk -v n="$1" '$0=="name = \""n"\"" {getline; gsub(/version = |
 readme_version() { sed -n 's/.*badge\/version-\([0-9][0-9.]*\)-.*/\1/p' README.md | head -1; }
 
 check() {
-  local c p s i l pl sl il r; c=$(get); p=$(player_get); s=$(spy_get); i=$(setup_get); l=$(lock_version "$name"); pl=$(lock_version "$player_name"); sl=$(lock_version "$spy_name"); il=$(lock_version "$setup_name"); r=$(readme_version)
-  if [[ "$c" == "$p" && "$c" == "$s" && "$c" == "$i" && "$c" == "$l" && "$c" == "$pl" && "$c" == "$sl" && "$c" == "$il" && "$c" == "$r" ]]; then echo "version $c consistent"; return 0; fi
-  echo "version mismatch: Cargo.toml=$c player/Cargo.toml=$p screen-spy/Cargo.toml=$s installer/Cargo.toml=$i Cargo.lock=$l / $pl / $sl / $il README badge=$r" >&2; return 1
+  local c p s i l pl sl il r g gl; g=$(lut_get); gl=$(lock_version "$lut_name"); c=$(get); p=$(player_get); s=$(spy_get); i=$(setup_get); l=$(lock_version "$name"); pl=$(lock_version "$player_name"); sl=$(lock_version "$spy_name"); il=$(lock_version "$setup_name"); r=$(readme_version)
+  if [[ "$c" == "$p" && "$c" == "$s" && "$c" == "$i" && "$c" == "$l" && "$c" == "$pl" && "$c" == "$sl" && "$c" == "$il" && "$c" == "$r" && "$c" == "$g" && "$c" == "$gl" ]]; then echo "version $c consistent"; return 0; fi
+  echo "version mismatch: Cargo.toml=$c player/Cargo.toml=$p screen-spy/Cargo.toml=$s installer/Cargo.toml=$i Cargo.lock=$l / $pl / $sl / $il README badge=$r lut-generator=$g / $gl" >&2; return 1
 }
 
 case "${1:-}" in
@@ -41,9 +44,10 @@ case "${1:-}" in
     cp player/Cargo.toml "$backup/player-Cargo.toml"
     cp screen-spy/Cargo.toml "$backup/screen-spy-Cargo.toml"
     cp installer/Cargo.toml "$backup/installer-Cargo.toml"
-    restore() { cp "$backup/Cargo.toml" "$backup/Cargo.lock" "$backup/README.md" .; cp "$backup/player-Cargo.toml" player/Cargo.toml; cp "$backup/screen-spy-Cargo.toml" screen-spy/Cargo.toml; cp "$backup/installer-Cargo.toml" installer/Cargo.toml; rm -rf "$backup"; echo "version.sh: failed, nothing changed" >&2; }
+    cp lut-generator/Cargo.toml "$backup/lut-Cargo.toml"
+    restore() { cp "$backup/Cargo.toml" "$backup/Cargo.lock" "$backup/README.md" .; cp "$backup/player-Cargo.toml" player/Cargo.toml; cp "$backup/screen-spy-Cargo.toml" screen-spy/Cargo.toml; cp "$backup/installer-Cargo.toml" installer/Cargo.toml; cp "$backup/lut-Cargo.toml" lut-generator/Cargo.toml; rm -rf "$backup"; echo "version.sh: failed, nothing changed" >&2; }
     trap 'restore; exit 1' ERR
-    sed -i "/^\[package\]/,/^\[/ s/^version = \".*\"/version = \"$v\"/" Cargo.toml player/Cargo.toml screen-spy/Cargo.toml installer/Cargo.toml
+    sed -i "/^\[package\]/,/^\[/ s/^version = \".*\"/version = \"$v\"/" Cargo.toml player/Cargo.toml screen-spy/Cargo.toml installer/Cargo.toml lut-generator/Cargo.toml
     sed -i "s/badge\/version-[0-9][0-9.]*-/badge\/version-$v-/" README.md
     # Rewrite only the entries of our packages in Cargo.lock: no build, no system libraries needed.
     cargo update --workspace --offline -q 2>/dev/null || cargo update --workspace -q

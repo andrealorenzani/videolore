@@ -1,5 +1,4 @@
 New in this version
-The timeline ruler shows finer marks as you zoom in, and a line follows the pointer.
-Clips show snapshots of their picture; Settings can turn them off.
-File > Import project as media adds another project to this one as a single video.
-videolore screen spy reduces the background noise of its recordings.
+The new videolore LUT generator tunes a picture and makes a 3D LUT from two pictures.
+It is installed with the editor, in the same installer.
+Video and screen recording use FFmpeg 9.1.

@@ -39,5 +39,5 @@ Three 144-point `.cube` files of the maintainer's collection (`Black_White_LUT.c
 - A clip has one LUT; a whole-video LUT is a copy on each clip, so a clip added later has none (REQ-147).
 
 ## Out of scope
-- Colour grading controls (wheels, curves, levels), creating or editing LUTs.
+- Colour grading controls (wheels, curves, levels) and creating or editing LUTs in the editor; LUT creation is in the separate [LUT generator](business-lut-generator.md) (4.0.1).
 - Colour management for LUTs (not planned yet); input ranges other than 0 to 1 are handled by REQ-291 (see [New effects](business-effects-frame.md)).

@@ -55,7 +55,7 @@ pub struct Setup {
 }
 
 impl Setup {
-    /// All three programs are chosen to start with (REQ-388).
+    /// All four programs are chosen to start with (REQ-388).
     pub fn new(
         payload: Result<Payload, String>,
         data: PathBuf,
