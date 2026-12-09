@@ -1,4 +1,4 @@
 New in this version
-The Playlist menu moves videos up and down and removes them.
-The length of the whole playlist is shown in brackets.
-File > Take screenshot saves the picture on the screen as a PNG file.
+The player also plays audio files, such as MP3 and WAV.
+A live histogram shows the sound while it plays.
+Audio and video files play one after the other in the same list.

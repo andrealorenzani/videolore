@@ -2,7 +2,7 @@
 
 Back to the [index](code.md).
 
-The interface is egui 0.37 in immediate mode: every frame `ui::frame_ui` draws the whole window
+The interface is egui 0.38 in immediate mode: every frame `ui::frame_ui` draws the whole window
 from `AppState` and collects `Command`s; they run through `AppState::dispatch` at the end of the
 frame (greyed-out controls are never dispatched: `is_enabled` is checked again).
 

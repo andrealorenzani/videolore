@@ -25,8 +25,11 @@ impl AppState {
                 }
                 Command::MoveRow { clip, row, mv } => self.move_row(clip, row, mv, now),
                 Command::PickLut(target) => self.pick_lut(target, now),
+                Command::SendFrameToGenerator => self.send_frame(),
                 Command::SetLut { target, path } => self.set_lut_file(target, &path, now),
                 Command::RemoveLut(target) => self.remove_lut(target, now),
+                Command::SetVignette { clip, vignette } => self.set_vignette(clip, vignette, now),
+                Command::RemoveVignette(clip) => self.remove_vignette(clip, now),
                 Command::SetAspect(a) => self.set_aspect(Some(a), now),
                 Command::RemoveAspect => self.set_aspect(None, now),
                 Command::AddKey { target, effect } => self.add_key(target, effect, now),

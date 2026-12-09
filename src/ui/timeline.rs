@@ -1122,6 +1122,7 @@ fn marker_lane(
                         },
                     ),
                     Instance::Lut(target) => ("Remove effect", Command::RemoveLut(target)),
+                    Instance::Vignette(clip) => ("Remove effect", Command::RemoveVignette(clip)),
                     Instance::Bullet(clip) => {
                         ("Remove effect", Command::SetBullet { clip, bullet: None })
                     }

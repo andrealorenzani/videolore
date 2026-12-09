@@ -46,6 +46,12 @@ Part of [Architecture](architecture.md). Requirements: [player](business-player.
 - **Total:** after the current video's total length, `[hh:mm:ss]` for the whole list when it has two or more videos; dashes until every duration is probed (REQ-375).
 - **File > Take screenshot:** the picture as drawn, PNG through a save dialog in the Pictures folder, named after the video and the frame time; nothing written next to the video (REQ-376, ADR-282).
 
+## Audio files and histogram (4.1.0, planned)
+- **Audio files (REQ-412, ADR-318):** an audio file is a one-clip project with no video stream (decided by the probe). It shares the playlist with the videos and plays through the preview's audio path (audio buffer, sound output, wall clock). The 360 view, subtitles, the Audio menu and Take screenshot are not offered for it.
+- **Histogram (REQ-413):** in the picture area; 32 bands from 40 Hz to 16 kHz, log spaced, from 2048 samples ending at the playhead, Hann window, own radix-2 FFT in `player/src/spectrum.rs` (pure; no crate). Computed on the UI tick; frozen on pause; empty on Stop and in silence.
+- **Cost:** one FFT of 2048 points per UI frame; target at most 5 % of one core during audio playback (ESTIMATE, measured by the PE).
+- Details and tests: [decisions](architecture-decisions.md#planned-in-410-adr-311-to-320), [risks](architecture-risks.md).
+
 ## Installers and identity
 - `scripts/package.sh <target> player`: AppImage and tar.gz (Linux), NSIS setup (Windows), disk image (macOS); the same pinned ffmpeg and ffprobe as the editor; own notices (`rust-crates-player.txt`). Identifier `io.github.andrealorenzani.videolore-player` (editor `…videolore`), so both install side by side. No file association and no Linux menu entry written by the program (2.0.4: "Open with" only).
 - Icon: the same artwork as the editor (decided 2026-11-19).

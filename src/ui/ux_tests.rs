@@ -261,7 +261,17 @@ fn best<'a>(nodes: &'a [Node], label: &str) -> Option<&'a Node> {
     nodes
         .iter()
         .filter(|n| n.label.starts_with(label) && n.rect.width() > 0.0)
-        .min_by_key(|n| (n.label != label, !n.interactive, n.role == Role::TextRun))
+        // the closest label: the order of the nodes comes from a hash map
+        .min_by_key(|n| {
+            (
+                n.label != label,
+                !n.interactive,
+                n.role == Role::TextRun,
+                n.label.len(),
+                n.rect.min.y as i32,
+                n.rect.min.x as i32,
+            )
+        })
 }
 
 pub(super) fn find_in<'a>(nodes: &'a [Node], label: &str) -> Option<&'a Node> {
@@ -935,6 +945,7 @@ fn the_effects_section_lists_the_effects_and_opens_their_popups() {
             "Scale",
             "Move",
             "Apply LUT",
+            "Vignette",
             "Change speed",
             "Reverse bullet time"
         ]

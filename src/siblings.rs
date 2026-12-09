@@ -13,13 +13,15 @@ use std::path::{Path, PathBuf};
 pub const EDITOR: &str = "videolore";
 /// The player's file name.
 pub const PLAYER: &str = "videolore-player";
+/// The LUT generator's file name.
+pub const GENERATOR: &str = "videolore-lut-generator";
 
 /// The message when the other program is not next to this one.
 pub fn missing_message(name: &str) -> String {
-    let what = if name == PLAYER {
-        "videolore player"
-    } else {
-        "videolore (the editor)"
+    let what = match name {
+        PLAYER => "videolore player",
+        GENERATOR => "videolore LUT generator",
+        _ => "videolore (the editor)",
     };
     format!("{what} is not installed next to this program. Install it to use this command.")
 }
@@ -31,13 +33,18 @@ pub fn sibling_in(dir: &Path, name: &str) -> PathBuf {
 
 /// Starts the sibling `name` found in `dir` with `file` as its only argument.
 pub fn launch_in(dir: &Path, name: &str, file: &Path) -> Result<(), String> {
+    launch_args_in(dir, name, &[file.as_os_str().to_os_string()])
+}
+
+/// Starts the sibling `name` found in `dir` with these arguments, none of them read by a
+/// shell.
+pub fn launch_args_in(dir: &Path, name: &str, args: &[OsString]) -> Result<(), String> {
     let exe = sibling_in(dir, name);
     if !dir.is_absolute() || !exe.is_file() {
         return Err(missing_message(name));
     }
-    let arg: OsString = file.as_os_str().to_os_string();
     std::process::Command::new(&exe)
-        .arg(arg)
+        .args(args)
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())

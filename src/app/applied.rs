@@ -73,6 +73,8 @@ pub(super) fn move_label(row: Row, mv: RowMove) -> &'static str {
         ("Move effect", RowMove::Down) => "Move the Move effect down",
         ("Fade", RowMove::Up) => "Move Fade up",
         ("Fade", RowMove::Down) => "Move Fade down",
+        ("Vignette", RowMove::Up) => "Move Vignette up",
+        ("Vignette", RowMove::Down) => "Move Vignette down",
         _ => "Move effect",
     }
 }
@@ -187,6 +189,11 @@ impl AppState {
                     };
                     (name, None, open.clone())
                 }
+                Row::Vignette => (
+                    "Vignette".to_string(),
+                    None,
+                    open_instance(Instance::Vignette(id)),
+                ),
                 Row::Lut => {
                     let path = tl.lut_of(FrameTarget::Clip(id));
                     let name = path.map_or_else(
@@ -203,9 +210,10 @@ impl AppState {
                     let Some(item) = self.project.texts.get(crate::text::TextId(t)) else {
                         continue;
                     };
-                    let name = match &item.picture {
-                        Some(p) => format!("Picture: {}", short(&p.name())),
-                        None => format!("Text: {}", short(&item.text)),
+                    let name = match (&item.picture, item.timer) {
+                        (Some(p), _) => format!("Picture: {}", short(&p.name())),
+                        (None, Some(t)) => format!("Timer: {}", t.mode.name()),
+                        (None, None) => format!("Text: {}", short(&item.text)),
                     };
                     (
                         name,

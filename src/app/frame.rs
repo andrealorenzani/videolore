@@ -114,7 +114,10 @@ impl AppState {
                 self.show_instance(Instance::Move(t));
             }
             EffectKind::ApplyLut => self.show_instance(Instance::Lut(t)),
-            EffectKind::Scale | EffectKind::Move => {
+            EffectKind::Vignette if tl.get(id).is_some_and(|c| c.vignette.is_some()) => {
+                self.show_instance(Instance::Vignette(id));
+            }
+            EffectKind::Scale | EffectKind::Move | EffectKind::Vignette => {
                 self.status = format!(
                     "This clip has no {}: drag it onto the clip, or double-click it to give every clip one",
                     effect.name()
@@ -132,7 +135,8 @@ impl AppState {
         if let Instance::Scale(FrameTarget::Clip(c))
         | Instance::Move(FrameTarget::Clip(c))
         | Instance::Lut(FrameTarget::Clip(c))
-        | Instance::Speed(FrameTarget::Clip(c)) = i
+        | Instance::Speed(FrameTarget::Clip(c))
+        | Instance::Vignette(c) = i
         {
             self.selected_clip = Some(c);
         }

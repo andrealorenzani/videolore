@@ -2,6 +2,15 @@
 
 Part of [Architecture](architecture.md). Each entry names its area document. Product decisions that need Andrea are marked **decision**; technical items are marked **risk**.
 
+## Planned 4.1.0 (round trip, timer, vignette, audio files, upgrades)
+- **decided Q-A2 (Andrea, 2026-12-08):** the picture sent to the LUT generator without the clip's own Apply LUT, other effects as shown.
+- **decided Q-A3 (Andrea, 2026-12-08):** a LUT that comes back to an open editor without a pending send (the picture was imported in the generator) is kept in the Apply LUT favourites with a status line.
+- **decided Q-A4 (Andrea, 2026-12-08):** the vignette in a spherical 360 export is applied after the projection, fixed to the stored frame.
+- Technical: the eframe 0.38 migration (R-41-1) may change what the windows show; the manual pass of the three programs is needed before the release.
+- Technical: harfrust 0.16 may move the text of existing projects by a little (R-41-6); golden text tests decide.
+- Technical: the timer is limited to 2 h (R-41-8); the histogram costs CPU during audio playback (R-41-3); the masks cost memory (16 cached, R-41-5).
+- Technical: both programs start at once in a round trip (R-41-7); the inbox handles it, not yet measured.
+
 ## Planned 4.0.1 (LUT generator and ffmpeg pin)
 - Engine version for the Linux and Windows pins: decided by Andrea (Q-A1, 2026-12-02): the month-end build of 2026-11-30 (FFmpeg 9.1 line). Not chosen: mirroring 9.0.2 in the repository's releases, or building 9.0.2 in CI. The build of 2026-11-27 is expected to disappear around 2026-12-11.
 - Technical: the `.3dl` and `.csp` files are checked only against the editor's own readers; other programs may expect another order or scale.

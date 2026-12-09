@@ -32,3 +32,10 @@ Taken (ADR-218 lever a): `Attempt::check` runs `strict_decode` and `check_ranges
 ## Build and suite
 - Cycle check (`tests/module_cycles.rs`) 1.7 s; the pinned ffmpeg and ffprobe are 173 MB each unpacked.
 - Suite times: [code-testing.md](code-testing.md) § Suite size and time.
+
+## 4.1.0: vignette, frame send, histogram
+Release build, 8 threads, other work on the machine (indicative only).
+- Vignette masks for 1920x1080: 55 ms to compute, 60 ms with the two PNG files; done once per setting and size (16 kept).
+- Export of 10 s of 1080p (x264 medium) with and without the vignette filters: 19.6 to 20.9 s both ways, no difference above the noise.
+- PNG of a 1920x1080 frame for the LUT generator: 22 ms, on a worker thread.
+- Histogram of the player: 0.14 ms per drawn frame.

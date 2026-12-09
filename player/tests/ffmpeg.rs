@@ -527,3 +527,78 @@ fn a_picture_subtitle_track_is_listed_marked_picture_and_drawn_at_its_time_witho
     p.dispatch(Command::ChooseSubtitles(None), Instant::now());
     assert!(p.project.picture_sub.is_none());
 }
+
+/// A sound device the test empties itself.
+#[derive(Clone, Default)]
+struct Speaker(Arc<std::sync::Mutex<Option<Arc<videolore::preview::AudioBuffer>>>>);
+
+impl videolore::preview::AudioSink for Speaker {
+    fn format(&self) -> (u32, u16) {
+        (48_000, 2)
+    }
+    fn play(&mut self, buffer: Arc<videolore::preview::AudioBuffer>) -> bool {
+        *self.0.lock().unwrap() = Some(buffer);
+        true
+    }
+    fn stop(&mut self) {}
+}
+
+// covers: REQ-412
+// covers: REQ-413
+#[test]
+fn an_mp3_and_a_wav_tone_play_and_show_their_band() {
+    let Some(e) = setup() else { return };
+    let speaker = Speaker::default();
+    let mut p = PlayerState::new(
+        Ok(e.info.clone()),
+        Arc::new(SystemRunner),
+        Box::new(NoDialogs),
+        Box::new(speaker.clone()),
+        videolore::machine::Machine::detect(),
+        Folders {
+            cache_dir: None,
+            work_root: e.dir.path().to_path_buf(),
+        },
+        Instant::now(),
+    );
+    for name in ["tone.mp3", "tone.wav"] {
+        let path = e.videos().join(name);
+        e.ffmpeg(&[
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=f=440:d=2",
+            path.to_str().unwrap(),
+        ]);
+        p.dispatch(Command::Open(path), Instant::now());
+        let end = Instant::now() + Duration::from_secs(20);
+        while p.opening() {
+            assert!(Instant::now() < end);
+            std::thread::sleep(Duration::from_millis(5));
+            p.tick(Instant::now());
+        }
+        assert!(p.sound.is_some(), "{:?}", p.notice);
+        assert!((1.9..2.2).contains(&p.duration().as_secs_f64()));
+        p.dispatch(Command::PlayPause, Instant::now());
+        // the device takes the samples as ffmpeg delivers them
+        let buffer = speaker.0.lock().unwrap().clone().unwrap();
+        let end = Instant::now() + Duration::from_secs(20);
+        while buffer.len() < 16_384 {
+            assert!(Instant::now() < end, "no sound arrived");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        buffer.pull(&mut [0i16; 8192], |s| s);
+        p.tick(Instant::now());
+        let loudest = (0..p.bars.len())
+            .max_by(|a, b| p.bars[*a].total_cmp(&p.bars[*b]))
+            .unwrap();
+        use videolore_player::spectrum::edge;
+        assert!(
+            edge(loudest) < 460.0 && edge(loudest + 1) > 420.0,
+            "{loudest}"
+        );
+        assert!(p.bars[loudest] > 0.5);
+        p.dispatch(Command::Stop, Instant::now());
+        assert!(p.bars.iter().all(|v| *v == 0.0));
+    }
+}

@@ -1,4 +1,4 @@
 New in this version
-The new videolore LUT generator tunes a picture and makes a 3D LUT from two pictures.
-It is installed with the editor, in the same installer.
-Video and screen recording use FFmpeg 9.1.
+Add Timer puts a countdown or a count up on the picture.
+The Vignette effect darkens the edge and brightens the centre of a clip.
+Send a frame to the LUT generator and get its LUT back on the clip.

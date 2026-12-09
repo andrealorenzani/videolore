@@ -72,10 +72,10 @@ fn everything() -> Project {
 
 // covers: REQ-029, REQ-378, REQ-383, REQ-385, REQ-386, REQ-387
 #[test]
-fn format_17_keeps_the_new_settings_and_older_programs_are_told_to_update() {
+fn format_17_data_is_kept_and_older_programs_are_told_to_update() {
     let p = everything();
     let json = json_of(&p);
-    assert!(json.contains("\"schema_version\": 17"), "{json}");
+    assert!(json.contains("\"schema_version\": 18"), "{json}");
     for field in [
         "\"bullet\"",
         "\"rotation\": \"vertical\"",
@@ -89,13 +89,13 @@ fn format_17_keeps_the_new_settings_and_older_programs_are_told_to_update() {
     let (q, notes) = reopened(&json);
     assert!(notes.is_empty(), "{notes:?}");
     assert_eq!(q.timeline, p.timeline);
-    let newer = json.replace("\"schema_version\": 17", "\"schema_version\": 18");
+    let newer = json.replace("\"schema_version\": 18", "\"schema_version\": 19");
     assert_eq!(
         from_json(&newer, std::path::Path::new("/tmp")).unwrap_err(),
-        ProjectError::TooNew(18)
+        ProjectError::TooNew(19)
     );
     // a file of 16 has none of them and reads as before
-    let old = json_of(&two_clips()).replace("\"schema_version\": 17", "\"schema_version\": 16");
+    let old = json_of(&two_clips()).replace("\"schema_version\": 18", "\"schema_version\": 16");
     let (q, notes) = reopened(&old);
     assert!(notes.is_empty());
     assert_eq!(q.timeline.clips[0].bullet, None);

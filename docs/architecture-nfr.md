@@ -97,6 +97,13 @@ Status: GATE = checked by a test (fails the build); ESTIMATE = design figure, no
 - **Limits:** picture file 64 MiB, 16,000,000 pixels, decoder allocation 512 MiB.
 - **Installer size:** the generator adds one program (estimate 5 to 10 MB per platform, not measured yet).
 
+## Planned 4.1.0 (ESTIMATE until measured)
+- Frame send to the LUT generator: the editor's window stays within 200 ms per frame during the send (GATE); the PNG encode runs on a worker.
+- Timer: at most 7200 events per timer item (2 h); the project's 20000 text events stay the cap.
+- Vignette: mask generation at 1920x1080 reported by the PE; a clip with a vignette exports within 10 % of the same clip without one (not gated).
+- Histogram: at most 5 % of one core during audio playback (R-41-3).
+- Upgrades: the golden argv of projects without 4.1.0 features unchanged (GATE); the quality suite passes; the binary size of each program changes by at most 5 % (ESTIMATE, reported).
+
 ## Verification of the targets
 - Manual items per release (business verification): real hardware encoders (QG-05), first launch of unsigned installers, the macOS open-document event, Linux file managers, the MKV and WebM 360 marker in a real player, the menu bar on a Mac, the Windows player "Open with".
 - Measurement: the best of up to five samples in tests with printed samples on failure; manual load checks.

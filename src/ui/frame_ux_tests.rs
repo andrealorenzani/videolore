@@ -61,7 +61,8 @@ fn apply(app: &mut AppState, effect: EffectKind, target: Target) {
 fn the_scale_row_opens_a_popup_that_offers_apply_then_the_keyframe_buttons() {
     let (_d, app) = loaded();
     let c0 = FrameTarget::Clip(app.project.timeline.clips[0].id);
-    let mut h = Harness::new(app, 1280.0, 800.0);
+    // tall enough for the Scale row of the Effects section
+    let mut h = Harness::new(app, 1280.0, 900.0);
     // a click on the row of a clip without Scale opens nothing and says why (no whole popup)
     h.click_label("Scale");
     assert!(h.app.status.contains("has no Scale"), "{}", h.app.status);

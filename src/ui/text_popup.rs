@@ -13,6 +13,7 @@ use crate::text::{
     TextId, TextItem, parse_max_size, show_max_size,
 };
 use crate::time::Micros;
+use crate::timer::{self, TimerMode, TimerSpec};
 use eframe::egui::{self, Ui};
 
 /// The note under the font choice when its font is not installed (REQ-164).
@@ -23,6 +24,12 @@ const PERCENT: &str = "%";
 
 /// The label of the "Add" button.
 pub const ADD: &str = "Add";
+
+/// The labels of the timer popup (REQ-407, REQ-408).
+pub const NEW_TIMER: &str = "New timer";
+pub const SET_TIME: &str = "Set time (mm:ss)";
+pub const SET_TIME_REFUSED: &str = "Type minutes and seconds, such as 01:30";
+pub const FADE_AT_ZERO: &str = "Fade out at zero";
 
 fn secs(m: Micros) -> f64 {
     m.as_secs_f64()
@@ -107,12 +114,25 @@ fn fields(
     done |= toggle_time(ui, "Blink every", &mut item.effects.blink);
     done |= slide_row(ui, &mut item.effects.slide);
     ui.separator();
+    let max = app.project.timeline.duration().max(MIN_TTL);
+    done | look_fields(ui, app, item, max_text, max)
+}
+
+/// The time to live (at most `longest`) and the look of a text or timer: colour, font,
+/// readability, shadow and maximum size. True when a change is ready to be stored.
+fn look_fields(
+    ui: &mut Ui,
+    app: &AppState,
+    item: &mut TextItem,
+    max_text: &mut Option<(u64, String)>,
+    longest: Micros,
+) -> bool {
+    let mut done = false;
+    // one row: the popup must stay short (REQ-068)
     ui.horizontal(|ui| {
         ui.label(tr!(TimeToLive));
-        let max = app.project.timeline.duration().max(MIN_TTL);
-        done |= time_value(ui, &mut item.ttl, MIN_TTL, max);
-    });
-    ui.horizontal(|ui| {
+        done |= time_value(ui, &mut item.ttl, MIN_TTL, longest);
+        ui.add_space(8.0);
         ui.label(tr!(Colour));
         let before = item.colour;
         let r = egui::color_picker::color_edit_button_srgb(ui, &mut item.colour);
@@ -224,6 +244,7 @@ fn max_size_field(ui: &mut Ui, item: &mut TextItem, typed: &mut Option<(u64, Str
 /// Body of [`Popup::Text`].
 pub fn text_body(ui: &mut Ui, app: &AppState, cache: &mut UiCache, cmds: &mut Vec<Command>) {
     match app.popups.text {
+        None if app.popups.new_timer => new_timer(ui, app, cache, cmds),
         None => new_text(ui, app, cache, cmds),
         Some(id) => existing(ui, app, cache, id, cmds),
     }
@@ -270,6 +291,10 @@ fn existing(ui: &mut Ui, app: &AppState, cache: &mut UiCache, id: TextId, cmds: 
         picture_body(ui, app, stored, &pic.name(), cmds);
         return;
     }
+    if stored.timer.is_some() {
+        existing_timer(ui, app, cache, stored, cmds);
+        return;
+    }
     ui.strong(tr!(TextWord));
     ui.label(format!(
         "{} – {}",
@@ -292,6 +317,131 @@ fn existing(ui: &mut Ui, app: &AppState, cache: &mut UiCache, id: TextId, cmds: 
     let del = Command::DeleteTexts(vec![id]);
     if ui.button(tr!(Delete)).clicked() {
         cmds.push(del);
+    }
+}
+
+/// The fields of a timer (REQ-407, REQ-408): mode, set time, fade at zero, length and the
+/// look. True when a change is ready to be stored.
+fn timer_fields(
+    ui: &mut Ui,
+    app: &AppState,
+    item: &mut TextItem,
+    typed: &mut Option<(u64, String)>,
+    max_text: &mut Option<(u64, String)>,
+) -> bool {
+    let mut done = false;
+    let mut spec = item.timer.unwrap_or_default();
+    ui.horizontal(|ui| {
+        for mode in TimerMode::ALL {
+            done |= ui
+                .selectable_value(&mut spec.mode, mode, mode.name())
+                .changed();
+        }
+    });
+    if spec.mode == TimerMode::Countdown {
+        done |= set_time_field(ui, item.id, &mut spec, typed);
+        done |= ui
+            .checkbox(&mut spec.fade_out_at_zero, FADE_AT_ZERO)
+            .changed();
+    }
+    item.timer = Some(spec);
+    let video = app.project.timeline.duration().max(MIN_TTL);
+    done | look_fields(ui, app, item, max_text, video.min(timer::MAX_LEN))
+}
+
+/// The time a countdown starts from, typed as `mm:ss`; a value that is refused shows the
+/// message and leaves the stored one.
+fn set_time_field(
+    ui: &mut Ui,
+    id: TextId,
+    spec: &mut TimerSpec,
+    typed: &mut Option<(u64, String)>,
+) -> bool {
+    if typed.as_ref().is_none_or(|(k, _)| *k != id.0) {
+        *typed = Some((id.0, timer::label(u64::from(spec.set_secs))));
+    }
+    let Some((_, text)) = typed.as_mut() else {
+        return false;
+    };
+    let mut done = false;
+    let mut focused = false;
+    ui.horizontal(|ui| {
+        ui.label(SET_TIME);
+        let r = ui.add(egui::TextEdit::singleline(text).desired_width(64.0));
+        focused = r.has_focus();
+        // a value that can be read counts at once, so that Add takes it too
+        if let Some(v) = timer::parse(text)
+            && (r.changed() || r.lost_focus())
+        {
+            spec.set_secs = v;
+            done = r.lost_focus();
+        }
+    });
+    if timer::parse(text).is_none() {
+        ui.colored_label(ui.visuals().error_fg_color, SET_TIME_REFUSED);
+    } else if !focused && timer::parse(text) != Some(spec.set_secs) {
+        // the stored value is shown again after an undo
+        *text = timer::label(u64::from(spec.set_secs));
+    }
+    done
+}
+
+fn new_timer(ui: &mut Ui, app: &AppState, cache: &mut UiCache, cmds: &mut Vec<Command>) {
+    let draft = cache
+        .timer_draft
+        .get_or_insert_with(|| TextItem::new_timer(TextId(0), TimerSpec::default(), Micros::ZERO));
+    ui.strong(NEW_TIMER);
+    ui.weak(format!(
+        "It starts at the playhead ({}), centred on the picture.",
+        crate::time::timecode(app.playhead)
+    ));
+    timer_fields(ui, app, draft, &mut cache.timer_time, &mut cache.max_text);
+    ui.separator();
+    ui.horizontal(|ui| {
+        let cmd = Command::AddTimer(draft.clone());
+        let reason = app.disabled_reason(&cmd);
+        let r = ui.add_enabled(reason.is_none(), egui::Button::new(ADD));
+        let r = match reason {
+            Some(why) => r.on_disabled_hover_text(why),
+            None => r,
+        };
+        if r.clicked() {
+            cmds.push(cmd);
+            cmds.push(Command::ClosePopup(Popup::Text));
+        }
+        if ui.button(tr!(Close)).clicked() {
+            cmds.push(Command::ClosePopup(Popup::Text));
+        }
+    });
+}
+
+fn existing_timer(
+    ui: &mut Ui,
+    app: &AppState,
+    cache: &mut UiCache,
+    stored: &TextItem,
+    cmds: &mut Vec<Command>,
+) {
+    ui.strong(tr!(Timer));
+    ui.label(format!(
+        "{} – {}",
+        crate::time::timecode(stored.start),
+        crate::time::timecode(stored.end())
+    ));
+    let mut item = stored.clone();
+    // the settings changed by a field still being typed are not stored before it is left
+    if timer_fields(
+        ui,
+        app,
+        &mut item,
+        &mut cache.timer_time,
+        &mut cache.max_text,
+    ) {
+        cmds.push(Command::EditText(item));
+    }
+    ui.separator();
+    if ui.button(tr!(Delete)).clicked() {
+        cmds.push(Command::DeleteTexts(vec![stored.id]));
     }
 }
 

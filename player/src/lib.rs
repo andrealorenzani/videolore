@@ -13,6 +13,7 @@ pub mod fullscreen;
 pub mod playlist;
 pub mod screenshot;
 pub mod settings;
+pub mod spectrum;
 pub mod subs;
 pub mod ui;
 
@@ -28,7 +29,10 @@ pub struct NativeDialogs {
     start: Option<PathBuf>,
 }
 
-const VIDEO_EXT: &[&str] = playlist::VIDEO_EXT;
+/// What the Open dialog offers: videos and audio files.
+fn media_ext() -> Vec<&'static str> {
+    [playlist::VIDEO_EXT, playlist::AUDIO_EXT].concat()
+}
 
 impl NativeDialogs {
     fn dialog(&self) -> rfd::FileDialog {
@@ -42,7 +46,7 @@ impl NativeDialogs {
 impl app::Dialogs for NativeDialogs {
     fn pick_videos(&mut self) -> Vec<PathBuf> {
         self.dialog()
-            .add_filter("Video", VIDEO_EXT)
+            .add_filter("Video and audio", &media_ext())
             .add_filter("All files", &["*"])
             .pick_files()
             .unwrap_or_default()

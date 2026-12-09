@@ -1,6 +1,6 @@
 [package]
 name = "videolore-setup"
-version = "4.0.1"
+version = "4.1.0"
 edition = "2024"
 rust-version = "1.100"
 license = "GPL-3.0-only"
@@ -16,9 +16,9 @@ doctest = false
 # output and without speech-to-text: no network code (checked in CI).
 videolore = { path = "..", default-features = false }
 directories = "6.0.0"
-eframe = { version = "0.37.0", default-features = false, features = ["accesskit", "glow", "default_fonts", "wayland", "x11"] }
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
+eframe = { version = "0.38.0", default-features = false, features = ["accesskit", "glow", "default_fonts", "wayland", "x11"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 sha2 = "0.11.3"
 thiserror = "2.0.21"
 

@@ -102,6 +102,14 @@ impl Plan {
         }
     }
 
+    /// The vignette masks the export needs in its working folder.
+    pub fn mask_files(&self) -> &[crate::vignette::MaskFiles] {
+        match self {
+            Plan::Reencode { graph, .. } => &graph.mask_files,
+            Plan::StreamCopy { .. } => &[],
+        }
+    }
+
     /// The camera command files the export needs in its working folder.
     pub fn command_files(&self) -> &[(String, String)] {
         match self {
@@ -478,6 +486,7 @@ pub fn plan_export_choice(
         && choice.audio == format::AudioChoice::Same
         && !project.timeline.any_clean_audio()
         && !project.timeline.any_lut()
+        && !project.timeline.any_vignette()
         && project.timeline.clips.iter().all(|c| !c.has_volume())
         && project.timeline.clips.iter().all(|c| c.audio_track == 0)
         && !project.timeline.any_volume_keys()

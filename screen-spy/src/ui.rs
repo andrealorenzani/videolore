@@ -142,7 +142,7 @@ fn preview(ui: &mut Ui, app: &RecorderState, cache: &RecorderCache) {
     let area = ui.available_rect_before_wrap();
     ui.painter().rect_filled(area, 4.0, Color32::BLACK);
     if let Some(t) = &cache.texture {
-        let r = videolore::ui::fit_rect(area, t.size_vec2());
+        let r = videolore::ui::fit_rect(area, t.resolution_vec2());
         ui.painter().image(
             t.id(),
             r,

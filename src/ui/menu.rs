@@ -37,6 +37,7 @@ pub const APPLY_TO_CLIP: &[ActionId] = &[
     ActionId::ApplyClipScale,
     ActionId::ApplyClipMove,
     ActionId::ApplyClipLut,
+    ActionId::ApplyClipVignette,
     ActionId::ApplyClipBulletTime,
 ];
 /// Effects > Apply to whole video ▸
@@ -49,6 +50,7 @@ pub const APPLY_TO_VIDEO: &[ActionId] = &[
     ActionId::ApplyWholeScale,
     ActionId::ApplyWholeMove,
     ActionId::ApplyWholeLut,
+    ActionId::ApplyWholeVignette,
 ];
 
 /// Edit > Clipboard ▸
@@ -147,7 +149,9 @@ pub fn menus() -> Vec<(&'static str, Vec<Item>)> {
                 A(Scale),
                 A(Move),
                 A(ApplyLut),
+                A(Vignette),
                 A(AddText),
+                A(AddTimer),
                 A(AddOverlap),
                 S,
                 Submenu("Apply to selected clip", APPLY_TO_CLIP),

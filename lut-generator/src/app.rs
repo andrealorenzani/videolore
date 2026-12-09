@@ -12,8 +12,9 @@ use eframe::egui::ColorImage;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use videolore::grade::Grade;
+use videolore::handoff::{Kind, Link, Program, message};
 use videolore::lut::fit::PairFit;
 use videolore::lut::write::Format;
 
@@ -22,6 +23,12 @@ pub const SAMPLE: &[u8] = include_bytes!("../../assets/images/lut-generator-samp
 pub const SAMPLE_NAME: &str = "lut-generator-sample.png";
 /// Most undo steps kept.
 pub const MAX_UNDO: usize = 200;
+/// How often the pictures sent by the editor are looked for.
+pub const LOOK_EVERY: Duration = Duration::from_millis(250);
+/// The name shown for a picture that came from the editor.
+pub const FROM_EDITOR: &str = "Picture from videolore";
+/// The status after a send.
+pub const SENT: &str = "The LUT was sent to videolore";
 
 /// The system's file dialogs (replaced in tests).
 pub trait Dialogs {
@@ -78,6 +85,11 @@ pub struct App {
     drawn: Grade,
     /// The latest preview, until the window takes it.
     pub preview: Option<ColorImage>,
+    /// The round trip with the editor (REQ-403 to REQ-405), set by the real program.
+    link: Option<Link>,
+    /// The token of the editor's frame shown; `None` for a picture of a file.
+    pub frame: Option<String>,
+    looked: Option<Instant>,
 }
 
 impl App {
@@ -117,9 +129,67 @@ impl App {
             stale: false,
             drawn: Grade::default(),
             preview: None,
+            link: None,
+            frame: None,
+            looked: None,
         };
         app.redraw();
         app
+    }
+
+    /// Uses this end of the round trip with the editor.
+    pub fn connect(&mut self, link: Link) {
+        self.link = Some(link);
+    }
+
+    pub fn connected(&self) -> bool {
+        self.link.is_some()
+    }
+
+    /// "Send LUT to videolore": the LUT of the settings at the chosen size goes to the
+    /// editor, for the clip of its frame when the picture came from it.
+    pub fn send_to_editor(&mut self) {
+        let missing = || videolore::siblings::missing_message(videolore::siblings::EDITOR);
+        let Some(link) = &self.link else {
+            self.status = missing();
+            return;
+        };
+        if let Err(why) = link.reachable(Program::Editor) {
+            self.status = why;
+            return;
+        }
+        let sender = Link::sender(
+            link.root().to_path_buf(),
+            Program::Generator,
+            link.programs().to_path_buf(),
+        );
+        self.status = "Sending the LUT…".into();
+        self.send(Job::Send {
+            link: sender,
+            token: self.frame.clone().unwrap_or_else(message::new_token),
+            size: self.choice.size,
+            fit: self.fit.clone(),
+            grade: self.grade,
+        });
+    }
+
+    /// Takes the pictures the editor sent.
+    fn look(&mut self) {
+        if self.looked.is_some_and(|t| t.elapsed() < LOOK_EVERY) {
+            return;
+        }
+        self.looked = Some(Instant::now());
+        let Some(link) = &self.link else {
+            return;
+        };
+        for (m, payload) in link.receive() {
+            if m.kind == Kind::Picture {
+                self.status = "Reading the picture…".into();
+                self.send(Job::Receive(m.token, payload));
+            } else {
+                let _ = std::fs::remove_file(payload);
+            }
+        }
     }
 
     fn send(&mut self, job: Job) {
@@ -239,7 +309,17 @@ impl App {
     fn take(&mut self, done: Done) {
         self.waiting = self.waiting.saturating_sub(1);
         match done {
+            Done::Received { picture, token } => {
+                self.picture = picture;
+                self.fit = None;
+                self.name = FROM_EDITOR.into();
+                self.frame = Some(token);
+                self.status.clear();
+                self.redraw();
+            }
+            Done::Sent => self.status = SENT.into(),
             Done::Opened { picture, fit, name } => {
+                self.frame = None;
                 self.picture = picture;
                 self.fit = fit;
                 self.name = name;
@@ -260,6 +340,7 @@ impl App {
 
     /// Takes the finished work.
     pub fn poll(&mut self) {
+        self.look();
         while let Ok(done) = self.done.try_recv() {
             self.take(done);
         }

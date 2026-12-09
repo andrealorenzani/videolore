@@ -1,6 +1,6 @@
 # Roadmap
 
-Open items after version 4.0.1, most valuable and urgent first. Each band says why it comes there; each item says where it came from. Delivered items are removed (see the [changelog](changelog.md)). Suggested versions and batches: [roadmap tasks](roadmap_tasks.md).
+Open items after version 4.1.0, most valuable and urgent first. Each band says why it comes there; each item says where it came from. Delivered items are removed (see the [changelog](changelog.md)). Suggested versions and batches: [roadmap tasks](roadmap_tasks.md).
 
 ## Priority 1 — Release checks and release notes
 Why first: the 3.3.0 installers have not run on real systems, and several releases need notes that users must read.
@@ -48,6 +48,8 @@ Why: the one installer of 3.3.0 is the first thing a user meets; it leaves old i
 - **Installer with four programs, checked by hand** — the installer now offers the LUT generator too; check its names and text on each system, and its Windows and macOS packages (the NSIS script is not compiled yet). (source: 4.0.1, REQ-401 and architecture part)
 - **Installer size** — the size increase of the fourth program is not measured. (source: 4.0.1)
 - **LUT generator window on a real display** — check the window on a real screen, in each system's own packaging. (source: 4.0.1, not verified on real hardware)
+- **winit 0.31** — upgrade the window library when 0.31 is stable. (source: 4.1.0, postponed from the 4.1.0 request)
+- **Real-display and installed-program checks** — the 4.1.0 round trip and timer were not tried on a real display or between installed programs on the three systems; macOS app bundles may not find each other. (source: 4.1.0, known limitation)
 
 ## Priority 3 — Text on the picture
 Why: captions and titles are what social creators put on a video most often.
@@ -174,6 +176,11 @@ Why: each new effect is new scope with its own requirements; LUT work must keep 
 - **LUT generator: pair mode colours outside the pair** — colours that the original and modified picture do not show are estimated; measure how far such estimates are off. (source: 4.0.1, architecture part)
 - **LUT generator: 16-bit PNG** — a 16-bit PNG is reduced to 8 bits. (source: 4.0.1)
 - **LUT generator: later scope** — drag and drop of pictures, a settings file or remembered settings, cancel of a running worker, its own icon (it shares the videolore icon today), splash picture in the generator, `.cube` file association, 1D LUTs, HALD, colour management, curves, levels and masks. (source: 4.0.1, architecture part)
+- **Timer longer than 2 h** — the timer effect does not cover a time longer than 2 h. (source: 4.1.0, postponed from the 4.1.0 request)
+
+
+- **LUT in a second editor window** — a second editor window does not receive LUTs from the LUT generator. (source: 4.1.0, known limitation)
+- **Cleaning old received LUTs** — nothing removes old LUTs received from the LUT generator from the per-user data folder. (source: 4.1.0, known limitation)
 
 ## Priority 11 — 360 video and reverse bullet time
 Why: a niche with known, bounded gaps; bullet time is new in 3.3.0 and its export is slow.
@@ -192,6 +199,7 @@ Why: a niche with known, bounded gaps; bullet time is new in 3.3.0 and its expor
 - **Movable order of sphere-fixed items** — let them move and the export follow. (source: 2.1.0)
 - **Enlarge word and Typewriter on 360 clips** — drawn as plain text today; draw them on the sphere. (source: 2.1.0)
 - **Stereo 3D, cube maps and 180° video** — scope decision, last in this band. (source: 1.2.6)
+- **Timer on a 360 clip** — the timer effect is not specified for 360 clips; decide how it is drawn on the sphere. (source: 4.1.0, postponed from the 4.1.0 request)
 
 ## Priority 12 — Video player
 Why: the player only watches video; none of these is needed for editing.
@@ -200,6 +208,7 @@ Why: the player only watches video; none of these is needed for editing.
 - **Separate audio tracks in the player** — separate tracks add Audio menu entries in the player. (source: 3.3.0 architecture)
 - **Playlist total shows dashes until every length is known** — the list total of the player's playlist is shown once all lengths are known; a partial total or an earlier total would help. (source: 3.2.0, known limitation)
 - **Lighter ffmpeg build for the player** — measure the installers first. (source: 1.6.0)
+- **Audio decode errors in the player** — an audio file that fails to decode stops silently; a message would tell the user why. (source: 4.1.0, known limitation)
 
 ## Priority 13 — Quality, documentation and tests
 Why: keeps the code and tests healthy and replaces assumed numbers with measured ones; low urgency.
@@ -226,6 +235,11 @@ Why: keeps the code and tests healthy and replaces assumed numbers with measured
 - **Stricter pull request template test** — `tests/community.rs` checks that the pull request checklist names the five local checks; it could compare the list with the commands in `CONTRIBUTING.md` and `.github/workflows/build.yml`. (source: 3.1.3, community tests)
 - **Test memory cap (8 GB) as a written rule for the test runs.** (source: 1.6.2)
 - **Checks not run locally for 4.0.1** — `cargo deny`, `scripts/notices.sh --check` and the clippy passes with `--no-default-features` and `--all-features` were not run on the development machine; run them in CI or by hand. (source: 4.0.1)
+- **Histogram CPU cost** — the live audio histogram in the player may use noticeable processor time; a risk. (source: 4.1.0, R-41-1)
+- **Large frame send** — sending a frame to the LUT generator copies a large picture; a risk. (source: 4.1.0, R-41-2)
+- **Timer above 59 minutes** — the mm:ss format of the timer for minutes above 59 is a risk. (source: 4.1.0, R-41-3)
+- **Library upgrade on other graphics** — the eframe/egui 0.38 upgrade may behave differently on other graphics hardware. (source: 4.1.0, R-41-4)
+- **Move ureq to aws-lc-rs** — ureq uses rustls with ring; switch when CI can verify the aws-lc-rs build. (source: 4.1.0, library decision)
 
 ## Priority 14 — Splash, project page and packaging
 Why: presentation items; they matter when the page or the start screen changes.
@@ -237,6 +251,7 @@ Why: presentation items; they matter when the page or the start screen changes.
 - **Content-Security-Policy hashes on the project page.** (source: 2.0.4)
 - **Package list for the player on crates.io** — only if published. (source: 1.6.2)
 - **Retry for the packaging tools and sources** — `cargo install cargo-packager` and the `git clone` in `scripts/package.sh` have no retry, unlike the other downloads (retry on any error since 3.3.1). (source: 3.3.1, retry after HTTP 618 on the build server)
+- **Newer tool releases not checked** — NSIS, appimagetool, the AppImage runtime and cargo-deny were not checked for newer releases in 4.1.0. (source: 4.1.0, library check)
 
 ## Accepted limits (explained, not planned)
 - **Installers are not code-signed** — each system asks for a one-time confirmation; signing is not planned. (source: 2.0.2, decision)

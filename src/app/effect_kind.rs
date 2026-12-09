@@ -25,6 +25,8 @@ pub enum EffectKind {
     Move,
     /// Changes the colours of the picture with a LUT file (1.6.0, REQ-135).
     ApplyLut,
+    /// Darkens the edges and brightens the centre of the picture (4.1.0, REQ-409).
+    Vignette,
     /// The speed of one clip or of all of them, not keyframed (2.3.0, REQ-281).
     ChangeSpeed,
     /// A 360 clip slows to a stop, the camera turns around, the time starts again
@@ -63,7 +65,7 @@ const fn spec(
 }
 
 /// One row per effect, in the order of the variants and of the Effects section.
-pub const SPECS: [EffectSpec; 10] = {
+pub const SPECS: [EffectSpec; 11] = {
     use EffectKind as E;
     [
         spec(E::Fade, "Fade IN/OUT", "Fade IN/OUT", Popup::Fades, false),
@@ -98,6 +100,7 @@ pub const SPECS: [EffectSpec; 10] = {
         spec(E::Scale, "Scale", "Scale", Popup::Instance, true),
         spec(E::Move, "Move", "Move", Popup::Instance, true),
         spec(E::ApplyLut, "Apply LUT", "Apply LUT", Popup::Instance, true),
+        spec(E::Vignette, "Vignette", "Vignette", Popup::Instance, true),
         spec(
             E::ChangeSpeed,
             "Change speed",
@@ -117,8 +120,8 @@ pub const SPECS: [EffectSpec; 10] = {
 
 impl EffectKind {
     /// Every effect, in the order of the Effects section.
-    pub const ALL: [EffectKind; 10] = {
-        let mut all = [EffectKind::Fade; 10];
+    pub const ALL: [EffectKind; 11] = {
+        let mut all = [EffectKind::Fade; 11];
         let mut i = 0;
         while i < SPECS.len() {
             all[i] = SPECS[i].kind;

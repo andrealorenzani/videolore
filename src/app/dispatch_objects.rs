@@ -50,9 +50,17 @@ impl AppState {
                 Command::OpenText(id) => self.open_text(id, now),
                 Command::OpenNewText => {
                     self.popups.text = None;
+                    self.popups.new_timer = false;
                     self.popups.show(Popup::Text);
                     Ok(())
                 }
+                Command::OpenNewTimer => {
+                    self.popups.text = None;
+                    self.popups.new_timer = true;
+                    self.popups.show(Popup::Text);
+                    Ok(())
+                }
+                Command::AddTimer(draft) => self.add_timer(draft, now),
                 Command::ToggleText(id) => self.toggle_text(id),
                 Command::SelectText(id) => {
                     if self.project.texts.get(id).is_none() {

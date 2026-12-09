@@ -195,6 +195,8 @@ pub struct PreviewRender {
     pub command_files: Vec<(String, String)>,
     /// LUT tables for the working folder.
     pub lut_files: Vec<std::sync::Arc<crate::lut::Lut>>,
+    /// The vignette masks the graph reads from its working folder (REQ-409).
+    pub mask_files: Vec<crate::vignette::MaskFiles>,
 }
 
 pub(super) fn video_render(
@@ -296,6 +298,7 @@ fn video_render_bg(
         subtitles,
         command_files: graph.command_files,
         lut_files: graph.lut_files,
+        mask_files: graph.mask_files,
     })
 }
 
@@ -545,6 +548,41 @@ pub fn preview_audio_args(
     Ok(a)
 }
 
+/// The sound of an audio file alone from `from`, as raw samples on stdout (REQ-412).
+/// `volume` is a percentage (0 = silent).
+pub fn audio_file_args(
+    file: &Path,
+    from: Micros,
+    rate: u32,
+    channels: u16,
+    volume: u8,
+) -> Vec<OsString> {
+    let mut a = head();
+    a.extend(argv([
+        "-protocol_whitelist".to_string(),
+        "file,pipe".to_string(),
+        "-ss".to_string(),
+        from.ff(),
+        "-i".to_string(),
+    ]));
+    a.push(file_arg(file));
+    a.extend(argv([
+        "-map".to_string(),
+        "0:a:0".to_string(),
+        "-vn".to_string(),
+        "-af".to_string(),
+        format!("volume={:.6}", f64::from(volume.min(100)) / 100.0),
+        "-f".to_string(),
+        "s16le".to_string(),
+        "-ac".to_string(),
+        channels.to_string(),
+        "-ar".to_string(),
+        rate.to_string(),
+        "pipe:1".to_string(),
+    ]));
+    a
+}
+
 /// The ambisonic sound a preview from `from` turns by the camera first (REQ-273): the
 /// pre-pass of each clip with such sound, before the audio process starts.
 pub fn preview_spatial(
@@ -608,6 +646,8 @@ pub struct FrameKey {
     pub added_tracks: crate::added::AddedTracks,
     /// The colours of the clip's fades (REQ-385).
     pub fade_colours: (frame::Rgb, frame::Rgb),
+    /// The clip's vignette (REQ-409).
+    pub vignette: Option<crate::vignette::Vignette>,
     /// During a cross dissolve (REQ-383): how far it is, and the outgoing clip's picture.
     pub dissolve: Option<(Micros, Box<FrameKey>)>,
 }
@@ -741,6 +781,7 @@ fn clip_key(
         audio_track: c.audio_track,
         added_tracks: c.added_tracks,
         fade_colours: (c.fade_in_colour, c.fade_out_colour),
+        vignette: c.vignette,
         dissolve: None,
         luts,
         order,
@@ -764,7 +805,8 @@ fn clip_key(
             .shown_at(at)
             .into_iter()
             .map(|t| {
-                let n = if t.effects.any() {
+                // a timer shows another time each second and fades by the frame
+                let n = if t.effects.any() || t.timer.is_some() {
                     export.fps.frame_index(at - t.start)
                 } else {
                     0

@@ -107,6 +107,10 @@ pub struct AudioBuffer {
     owed_silence: AtomicU64,
     /// Decoder reached the end.
     finished: AtomicBool,
+    /// The last samples handed to the device, for who draws the sound (REQ-413); empty and
+    /// never filled unless [`AudioBuffer::keeping`] made the buffer.
+    heard: Mutex<VecDeque<i16>>,
+    keep: usize,
 }
 
 impl Default for AudioBuffer {
@@ -128,7 +132,36 @@ impl AudioBuffer {
             owed_drop: AtomicU64::new(0),
             owed_silence: AtomicU64::new(0),
             finished: AtomicBool::new(false),
+            heard: Mutex::new(VecDeque::new()),
+            keep: 0,
         }
+    }
+
+    /// A buffer that remembers the last `frames` frames it played.
+    pub fn keeping(channels: u16, frames: usize) -> AudioBuffer {
+        let mut b = AudioBuffer::new(channels);
+        b.keep = frames * b.ch();
+        // reserved here: the device callback does not allocate while it fits
+        b.heard = Mutex::new(VecDeque::with_capacity(b.keep + AudioBuffer::CAP));
+        b
+    }
+
+    /// The remembered frames, each mixed to one channel, oldest first.
+    pub fn heard(&self) -> Vec<i16> {
+        let ch = self.ch();
+        let Ok(q) = self.heard.lock() else {
+            return Vec::new();
+        };
+        let mut sum = 0i32;
+        let mut mono = Vec::with_capacity(q.len() / ch);
+        for (i, s) in q.iter().enumerate() {
+            sum += i32::from(*s);
+            if i % ch == ch - 1 {
+                mono.push((sum / ch as i32) as i16);
+                sum = 0;
+            }
+        }
+        mono
     }
 
     fn ch(&self) -> usize {
@@ -166,20 +199,29 @@ impl AudioBuffer {
         let pad = (self.owed_silence.load(Ordering::SeqCst) as usize).min(frames);
         self.owed_silence.fetch_sub(pad as u64, Ordering::SeqCst);
         let mut taken = 0usize;
+        let mut heard = (self.keep > 0).then(|| self.heard.lock().ok()).flatten();
         if let Ok(mut q) = self.samples.lock() {
             for (i, o) in out.iter_mut().enumerate() {
-                if i < pad * ch {
-                    *o = conv(0);
-                    continue;
-                }
-                match q.pop_front() {
-                    Some(s) => {
-                        *o = conv(s);
-                        taken += 1;
+                let sample = if i < pad * ch {
+                    0
+                } else {
+                    match q.pop_front() {
+                        Some(s) => {
+                            taken += 1;
+                            s
+                        }
+                        None => 0,
                     }
-                    None => *o = conv(0),
+                };
+                *o = conv(sample);
+                if let Some(h) = heard.as_mut() {
+                    h.push_back(sample);
                 }
             }
+        }
+        if let Some(h) = heard.as_mut() {
+            let extra = h.len().saturating_sub(self.keep);
+            h.drain(..extra);
         }
         self.consumed
             .fetch_add((taken / ch) as u64, Ordering::SeqCst);
@@ -487,6 +529,44 @@ fn start_playback(job: PlaybackJob, errors: Sender<String>) -> (Worker, Receiver
     (worker, rx)
 }
 
+/// The playback of a sound alone: one process, no pictures.
+fn start_sound(
+    runner: Limited,
+    ffmpeg: PathBuf,
+    args: Vec<OsString>,
+    buffer: Arc<AudioBuffer>,
+    errors: Sender<String>,
+) -> (Worker, Receiver<Frame>) {
+    let worker = Worker::new();
+    let (tx, rx) = sync_channel(1);
+    let stop = Arc::clone(&worker.stop);
+    let processes = Arc::clone(&worker.processes);
+    std::thread::spawn(move || {
+        let runner = runner.cancellable(Arc::clone(&stop));
+        let mut process = match runner.spawn_in(&ffmpeg, &args, None) {
+            Ok(p) => p,
+            Err(e) => {
+                if !stop.load(Ordering::SeqCst) {
+                    let _ = errors.send(e.to_string());
+                }
+                return;
+            }
+        };
+        let out = process.take_stdout();
+        if let Ok(mut ps) = processes.lock() {
+            ps.push(process);
+            if stop.load(Ordering::SeqCst) {
+                ps.iter_mut().for_each(|p| p.kill());
+            }
+        }
+        if let Some(out) = out {
+            read_audio(out, &buffer, &stop);
+        }
+        drop(tx);
+    });
+    (worker, rx)
+}
+
 /// What the still thread has drawn so far.
 #[derive(Debug, Default)]
 struct StillCounters {
@@ -515,6 +595,7 @@ struct StillRequest {
     subtitles: Option<String>,
     command_files: Vec<(String, String)>,
     lut_files: Vec<Arc<crate::lut::Lut>>,
+    mask_files: Vec<crate::vignette::MaskFiles>,
     geometry: Geometry,
     at: Micros,
     key: FrameKey,
@@ -595,7 +676,7 @@ fn render_still(
     if let Some(doc) = &req.subtitles {
         write_subtitles(cwd, doc).ok()?;
     }
-    render::write_command_files(cwd, &req.command_files, &req.lut_files).ok()?;
+    render::write_command_files(cwd, &req.command_files, &req.lut_files, &req.mask_files).ok()?;
     let runner = config.runner.cancellable(Arc::clone(&cancel));
     // a blurred background that did not change is not drawn again (REQ-223); a render that
     // does not work out falls back to the whole picture
@@ -974,7 +1055,7 @@ impl Preview {
         if let Some(doc) = &v.subtitles {
             write_subtitles(&cwd, doc).map_err(|e| e.to_string())?;
         }
-        render::write_command_files(&cwd, &v.command_files, &v.lut_files)
+        render::write_command_files(&cwd, &v.command_files, &v.lut_files, &v.mask_files)
             .map_err(|e| e.to_string())?;
         self.prepare_spatial(&cfg, &cwd, project, from, src)?;
         let (rate, ch) = self.sink.format();
@@ -1032,6 +1113,61 @@ impl Preview {
             self.error = Some(e.clone());
         }
         r
+    }
+
+    /// Plays the sound of an audio file alone, with no picture (REQ-412): the same buffer,
+    /// device, clock and drift correction as a video's sound. The last `window` frames
+    /// played can be read with [`Preview::heard`].
+    pub fn play_sound(
+        &mut self,
+        file: &std::path::Path,
+        from: Micros,
+        end: Micros,
+        volume: u8,
+        window: usize,
+        now: Instant,
+    ) -> Result<(), String> {
+        let Some(cfg) = self.config.clone() else {
+            return Err("ffmpeg is not available".into());
+        };
+        self.end = end;
+        let from = if from >= end { Micros::ZERO } else { from };
+        self.start = from;
+        self.wall_origin = now;
+        self.state = PlayState::Playing;
+        self.supersede();
+        self.stop_workers();
+        self.prepass = Duration::ZERO;
+        self.error = None;
+        let (rate, ch) = self.sink.format();
+        let buf = Arc::new(AudioBuffer::keeping(ch, window));
+        if !self.sink.play(Arc::clone(&buf)) {
+            self.sink.stop();
+            return Ok(());
+        }
+        self.audio = Some(Arc::clone(&buf));
+        let args = render::audio_file_args(file, from, rate, ch, volume);
+        self.playback = Some(start_sound(
+            cfg.runner,
+            cfg.ffmpeg,
+            args,
+            buf,
+            self.errors.0.clone(),
+        ));
+        Ok(())
+    }
+
+    /// The sound played last, one channel, and its sample rate; `None` while no sound is
+    /// playing.
+    pub fn heard(&self) -> Option<(Vec<i16>, u32)> {
+        let buf = self.audio.as_ref()?;
+        Some((buf.heard(), self.sink.format().0))
+    }
+
+    /// Moves a paused sound-only preview: there is no picture to ask for.
+    pub fn move_sound(&mut self, to: Micros, end: Micros) {
+        self.end = end;
+        self.start = to.clamp(Micros::ZERO, end);
     }
 
     /// Pauses at the current position.
@@ -1122,6 +1258,7 @@ impl Preview {
                 subtitles: r.subtitles,
                 command_files: r.command_files,
                 lut_files: r.lut_files,
+                mask_files: r.mask_files,
                 geometry: eg.preview(),
                 at,
                 key,
@@ -1166,6 +1303,49 @@ impl Preview {
         })
     }
 
+    /// The picture of `project` at `at` at the preview size, drawn apart from the one on
+    /// screen: the work is returned to be run on another thread.
+    pub fn grab(
+        &self,
+        project: &Project,
+        at: Micros,
+    ) -> Result<impl FnOnce() -> Result<Frame, String> + Send + 'static, String> {
+        let cfg = self.config.clone().ok_or("ffmpeg is not available")?;
+        let eg = render::output_geometry(project, &cfg.encoders).map_err(|e| e.to_string())?;
+        let dir = tempfile::Builder::new()
+            .prefix("videolore-grab-")
+            .tempdir()
+            .map_err(|e| e.to_string())?;
+        crate::base::private::private_dir(dir.path()).map_err(|e| e.to_string())?;
+        let script = dir.path().join("g.txt");
+        let r = render::still_args(project, at, &eg, cfg.version, &script, self.source())?;
+        let g = eg.preview();
+        Ok(move || {
+            let failed = |e: std::io::Error| format!("The picture could not be made: {e}");
+            if let Some(doc) = &r.subtitles {
+                write_subtitles(dir.path(), doc).map_err(|e| e.to_string())?;
+            }
+            render::write_command_files(dir.path(), &r.command_files, &r.lut_files, &r.mask_files)
+                .map_err(failed)?;
+            let mut process = cfg
+                .runner
+                .spawn_in(&cfg.ffmpeg, &r.args, Some(dir.path()))
+                .map_err(failed)?;
+            let mut rgba = vec![0u8; g.width as usize * g.height as usize * 4];
+            let read = process
+                .take_stdout()
+                .ok_or_else(|| "The picture could not be made".to_string())
+                .and_then(|mut s| s.read_exact(&mut rgba).map_err(failed));
+            process.kill();
+            read.map(|()| Frame {
+                pts: at,
+                width: g.width,
+                height: g.height,
+                rgba,
+            })
+        })
+    }
+
     /// Forgets the shown picture (the next request renders even if the key is the same).
     pub fn forget_frame(&mut self) {
         self.supersede();
@@ -1202,6 +1382,10 @@ impl Preview {
             }
         }
         shown
+    }
+
+    fn sound_only(&self) -> bool {
+        self.audio.as_ref().is_some_and(|a| a.keep > 0)
     }
 
     /// Returns the frame to show now, if a newer one is due. Keeps the audio in sync with
@@ -1256,6 +1440,10 @@ impl Preview {
                     }
                 }
             }
+        }
+        // a sound alone has no frames: its channel is only held open by the worker
+        if ended && self.sound_only() && pos < self.end {
+            ended = false;
         }
         if ended || pos >= self.end {
             self.start = self.end;

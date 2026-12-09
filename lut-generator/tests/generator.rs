@@ -12,9 +12,12 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::Duration;
 use videolore::grade::{Grade, Range};
+use videolore::handoff::{Kind, Link, Message, Program, inbox, message};
 use videolore::lut::parse_by_extension;
 use videolore::lut::write::Format;
-use videolore_lut_generator::app::{App, Dialogs, ExportChoice, MAX_UNDO, SAMPLE_NAME};
+use videolore_lut_generator::app::{
+    App, Dialogs, ExportChoice, FROM_EDITOR, LOOK_EVERY, MAX_UNDO, SAMPLE_NAME, SENT,
+};
 use videolore_lut_generator::{export, picture_io, ui};
 
 #[derive(Default)]
@@ -68,7 +71,7 @@ fn the_sample_is_shown_first_and_an_imported_image_takes_its_place() {
     assert_eq!(app.picture.full.dimensions(), (1206, 1305));
     assert_eq!(app.picture.preview.height(), picture_io::PREVIEW_SIDE);
     let first = app.preview.take().expect("a preview");
-    assert_eq!(first.size[1], 1024);
+    assert_eq!(first.resolution()[1], 1024);
 
     let d = tempfile::tempdir().unwrap();
     let own = picture(&d.path().join("own.png"), 40, 30, 0);
@@ -76,7 +79,7 @@ fn the_sample_is_shown_first_and_an_imported_image_takes_its_place() {
     app.import_image();
     idle(&mut app);
     assert_eq!(app.name, "own.png");
-    assert_eq!(app.preview.take().unwrap().size, [40, 30]);
+    assert_eq!(app.preview.take().unwrap().resolution(), [40, 30]);
     // a cancelled dialog changes nothing
     app.import_image();
     app.import_pair();
@@ -476,4 +479,69 @@ fn the_window_is_named_and_the_program_uses_no_process_or_network() {
     assert!(options.viewport.icon.is_some());
     let manifest = include_str!("../Cargo.toml");
     assert!(manifest.contains("videolore = { path = \"..\", default-features = false }"));
+}
+
+// covers: REQ-403
+// covers: REQ-404
+// covers: REQ-405
+#[test]
+fn the_editors_picture_becomes_the_main_one_and_the_lut_goes_back_with_its_token() {
+    let dir = tempfile::tempdir().unwrap();
+    let (root, bin) = (dir.path().join("handoff"), dir.path().join("bin"));
+    let (mut app, script) = start();
+    // not connected, then no editor open or installed: a message that names it
+    app.send_to_editor();
+    assert!(
+        app.status.contains("videolore (the editor)"),
+        "{}",
+        app.status
+    );
+    app.connect(Link::open(root.clone(), Program::Generator, bin.clone()));
+    app.send_to_editor();
+    assert!(
+        app.status.contains("videolore (the editor)"),
+        "{}",
+        app.status
+    );
+    assert!(!inbox::dir(&root, Program::Editor).exists());
+
+    let editor = Link::open(root, Program::Editor, bin);
+    let sent = picture(&dir.path().join("frame.png"), 40, 20, 3);
+    let token = message::new_token();
+    let m = Message::new(Kind::Picture, token.clone());
+    editor
+        .send(Program::Generator, &m, &std::fs::read(&sent).unwrap())
+        .unwrap();
+    std::thread::sleep(LOOK_EVERY);
+    app.poll();
+    idle(&mut app);
+    assert_eq!(app.name, FROM_EDITOR);
+    assert_eq!(app.picture.full, image::open(&sent).unwrap().into_rgb8());
+    assert_eq!(app.frame.as_deref(), Some(token.as_str()));
+
+    // the LUT of the settings, at the chosen size, with the token of the frame
+    app.grade.tune.brightness = 20.0;
+    app.settle(false);
+    app.choice.size = 17;
+    app.send_to_editor();
+    idle(&mut app);
+    assert_eq!(app.status, SENT);
+    let got = editor.receive();
+    assert_eq!(got.len(), 1);
+    assert_eq!(
+        (got[0].0.kind, got[0].0.token.as_str()),
+        (Kind::Lut, token.as_str())
+    );
+    let lut = videolore::lut::parse(&std::fs::read(&got[0].1).unwrap()).unwrap();
+    assert_eq!(lut.size(), 17);
+
+    // a picture of a file has no clip: another token
+    script.borrow_mut().open.push_back(Some(sent));
+    app.import_image();
+    idle(&mut app);
+    assert_eq!(app.frame, None);
+    app.send_to_editor();
+    idle(&mut app);
+    let got = editor.receive();
+    assert_ne!(got[0].0.token, token);
 }

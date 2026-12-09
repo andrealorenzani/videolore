@@ -26,6 +26,10 @@ Dependency rules: `grade`, `lut::write` and `lut::fit` import nothing from the a
 - **Packaging:** fourth program in the unique installer (ticked by default), in each per-program download and in the Linux AppImage; no splash; no ffmpeg in its package (ADR-308).
 - **Colour basis:** ambience is vibrance (protects skin tones and strong colours); colour ranges are feathered in hue and ignore greys; highlights and shadows are luminance-weighted without a blur radius (ADR-310).
 
+## Round trip with the editor (4.1.0, planned)
+- The generator receives the editor's picture (REQ-403) and sends its LUT back (REQ-404) through files in a private folder, with a lock that says whether each program is open; a closed installed program is started (REQ-405). No network. Design: [round trip](architecture-round-trip.md) (ADR-315 to 317).
+- The generator adds one lock file and one inbox folder, the `handoff` module of the library, a worker export into the inbox and a "Send LUT" button; no new crate.
+
 ## Requirements at a glance
 | REQ | Area | Component |
 |---|---|---|

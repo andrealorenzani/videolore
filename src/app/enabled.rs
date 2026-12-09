@@ -40,6 +40,10 @@ impl AppState {
                 FrameTarget::Clip(c) => tl.get(*c).is_some(),
             },
             Command::RemoveLut(t) => tl.lut_of(*t).is_some(),
+            Command::SendFrameToGenerator => !tl.clips.is_empty(),
+            Command::SetVignette { clip, .. } | Command::RemoveVignette(clip) => {
+                tl.get(*clip).is_some_and(|c| c.vignette.is_some())
+            }
             Command::MoveRow { clip, row, mv } => self.row_move_reason(*clip, *row, *mv).is_none(),
             Command::AddKey { target, .. } | Command::RemoveFrameEffect { target, .. } => {
                 match target {
@@ -139,9 +143,11 @@ impl AppState {
                 !tl.clips.is_empty() && !self.is_generating()
             }
             Command::AddSubtitle => tl.locate(self.playhead).is_some(),
-            Command::AddText(_) | Command::AddPicture(_) | Command::OpenNewText => {
-                !tl.clips.is_empty() && self.playhead < tl.duration()
-            }
+            Command::AddText(_)
+            | Command::AddPicture(_)
+            | Command::OpenNewText
+            | Command::AddTimer(_)
+            | Command::OpenNewTimer => !tl.clips.is_empty() && self.playhead < tl.duration(),
             Command::AddOverlap(_) => tl.locate(self.playhead).is_some(),
             Command::SetOverlapBox { id, .. }
             | Command::SetOverlapTimes { id, .. }
@@ -192,9 +198,11 @@ impl AppState {
                 .unwrap_or("Not available right now"),
             Command::OpenInPlayer => "Select a video in Media or a clip first",
             Command::Split | Command::AddSubtitle => "Move the playhead over a clip first",
-            Command::AddText(_) | Command::AddPicture(_) | Command::OpenNewText => {
-                texts::PLAYHEAD_IN_VIDEO
-            }
+            Command::AddText(_)
+            | Command::AddPicture(_)
+            | Command::OpenNewText
+            | Command::AddTimer(_)
+            | Command::OpenNewTimer => texts::PLAYHEAD_IN_VIDEO,
             Command::AddOverlap(_) => overlap::NO_CLIP_UNDER_PLAYHEAD,
             Command::DeleteTexts(_) => texts::SELECT_A_TEXT,
             Command::Cut | Command::Copy | Command::Delete => "Select a clip first",
@@ -259,7 +267,10 @@ impl AppState {
             | Command::ZoomCamera(_) => sphere::NOT_A_360,
             Command::RemoveKey { .. } | Command::SetKeyEase { .. } => frame::SELECT_A_KEY,
             Command::RemoveLut(_) => "There is no LUT to remove",
-            Command::PickLut(_) | Command::SetLut { .. } => "Add a clip to the timeline first",
+            Command::SetVignette { .. } | Command::RemoveVignette(_) => "That clip has no vignette",
+            Command::PickLut(_) | Command::SetLut { .. } | Command::SendFrameToGenerator => {
+                "Add a clip to the timeline first"
+            }
             Command::ApplyEffect {
                 target: Target::Selected,
                 ..

@@ -42,6 +42,8 @@ pub mod theme;
 pub mod timeline;
 pub mod toolbar;
 pub mod view_menu;
+pub mod vignette_box;
+pub mod vignette_popup;
 pub mod zoom;
 
 use crate::app::{AppState, Command};
@@ -129,6 +131,9 @@ pub struct UiCache {
     pub frame_handle: Option<frame_handles::Grab>,
     /// The new text being filled in (its fields and the text buffer).
     pub text_draft: Option<(crate::text::TextItem, String)>,
+    /// The timer being filled in, and the set time being typed (REQ-406).
+    pub timer_draft: Option<crate::text::TextItem>,
+    pub timer_time: Option<(u64, String)>,
     /// The text of an existing item while it is being typed.
     pub text_edit: Option<(crate::text::TextId, String)>,
     /// What is typed in the Maximum size field of the text popup, with the text it is for
@@ -544,7 +549,9 @@ fn section(
                     if scroll {
                         let area = ScrollArea::both()
                             .id_salt(("section-scroll", title))
-                            .auto_shrink(false);
+                            .auto_shrink(false)
+                            // a very low section scrolls inside itself, not past its edge
+                            .min_scrolled_height(0.0);
                         scroll_body(ui, cache, area, |ui, cache| body(ui, cache, cmds));
                     } else {
                         body(ui, cache, cmds);
@@ -695,11 +702,15 @@ fn picture_panel(ui: &mut Ui, app: &AppState, cache: &mut UiCache, cmds: &mut Ve
         let (area, _) = ui.allocate_exact_size(vec2(w, picture_h), Sense::hover());
         ui.painter().rect_filled(area, 0.0, Color32::BLACK);
         if let Some(t) = &cache.texture {
-            let r = fit_rect(area, t.size_vec2());
+            let r = fit_rect(area, t.resolution_vec2());
             let uv = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
             ui.painter().image(t.id(), r, uv, Color32::WHITE);
             picture::interact(ui, app, cache, cmds, r);
             overlap_box::interact(ui, app, cmds, r);
+            // last, so that its handles are taken before the boxes under them
+            if let Some(frame) = app.output_size() {
+                vignette_box::interact(ui, app, r, frame, cmds);
+            }
         }
         if let Some(e) = &app.preview.error {
             ui.painter().text(

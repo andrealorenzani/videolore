@@ -15,6 +15,7 @@ pub const HELP: &str = "Help";
 pub const IMPORT_IMAGE: &str = "Import image…";
 pub const IMPORT_PAIR: &str = "Import pair…";
 pub const EXPORT_LUT: &str = "Export LUT…";
+pub const SEND_LUT: &str = "Send LUT to videolore";
 pub const UNDO: &str = "Undo";
 pub const ABOUT: &str = "About";
 pub const TUNE: &str = "Tune image";
@@ -63,6 +64,9 @@ impl GeneratorApp {
                 }
                 if ui.button(EXPORT_LUT).clicked() {
                     self.app.open_export();
+                }
+                if ui.button(SEND_LUT).clicked() {
+                    self.app.send_to_editor();
                 }
             });
             ui.menu_button(EDIT, |ui| {
@@ -113,6 +117,20 @@ impl GeneratorApp {
         slider(ui, "Luminance", &mut a.luminance);
         if ui.button(RESET_COLOUR).clicked() {
             self.app.grade.colours = Default::default();
+        }
+        ui.separator();
+        ui.horizontal(|ui| {
+            ui.label("Size");
+            for size in SIZES {
+                ui.radio_value(&mut self.app.choice.size, size, format!("{size} points"));
+            }
+        });
+        if ui
+            .button(SEND_LUT)
+            .on_hover_text("Send this LUT to the editor")
+            .clicked()
+        {
+            self.app.send_to_editor();
         }
     }
 
@@ -170,6 +188,10 @@ impl GeneratorApp {
     pub fn show(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         self.app.poll();
+        if self.app.connected() {
+            // a picture may arrive while the window is idle
+            ctx.request_repaint_after(crate::app::LOOK_EVERY);
+        }
         if let Some(image) = self.app.preview.take() {
             self.texture = Some(ctx.load_texture("preview", image, Default::default()));
         }

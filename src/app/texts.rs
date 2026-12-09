@@ -62,6 +62,47 @@ impl AppState {
         Ok(())
     }
 
+    /// Adds a timer at the playhead, centred on the picture (REQ-406): the settings, look and
+    /// length of the popup's draft.
+    pub(super) fn add_timer(&mut self, draft: TextItem, now: Instant) -> Result<(), String> {
+        let len = self.video_len();
+        if self.project.timeline.clips.is_empty() || self.playhead >= len {
+            return Err(PLAYHEAD_IN_VIDEO.into());
+        }
+        let start = self.playhead;
+        let ttl = self.clamp_ttl(draft.ttl);
+        let spec = draft.timer.unwrap_or_default();
+        let mut added = None;
+        self.edit(now, "Add timer", |e| {
+            let id = e.texts.new_id();
+            let mut item = TextItem::new_timer(id, spec, start);
+            item.ttl = ttl;
+            item.colour = draft.colour;
+            item.font = draft.font;
+            item.readability = draft.readability;
+            item.shadow = draft.shadow;
+            item.max_size = draft.max_size;
+            added = Some(e.texts.add(item).map_err(terr)?);
+            Ok(())
+        })?;
+        if let Some(id) = added {
+            self.selection.select_only(ObjRef::Text(id));
+        }
+        Ok(())
+    }
+
+    /// True while the Text popup shows a timer (a new one, or the item it is open on).
+    pub fn timer_popup(&self) -> bool {
+        match self.popups.text {
+            None => self.popups.new_timer,
+            Some(id) => self
+                .project
+                .texts
+                .get(id)
+                .is_some_and(|t| t.timer.is_some()),
+        }
+    }
+
     /// Adds a PNG picture at the playhead for 3 s, with the box of its proportions in the
     /// middle of the picture (REQ-287).
     pub(super) fn add_picture(
@@ -97,8 +138,9 @@ impl AppState {
 
     pub(super) fn edit_text(&mut self, mut item: TextItem, now: Instant) -> Result<(), String> {
         let cur = self.project.texts.get(item.id).ok_or("no such text")?;
-        item.text = text::clean_text(&item.text).ok_or(TYPE_SOME_TEXT)?;
         item.ttl = self.clamp_ttl(item.ttl);
+        item.sync_timer_text();
+        item.text = text::clean_text(&item.text).ok_or(TYPE_SOME_TEXT)?;
         if *cur == item {
             return Ok(());
         }
@@ -115,6 +157,7 @@ impl AppState {
         let mut item = self.project.texts.get(id).ok_or("no such text")?.clone();
         item.start = start.clamp(Micros::ZERO, self.video_len());
         item.ttl = self.clamp_ttl(ttl);
+        item.sync_timer_text();
         if self.project.texts.get(id) == Some(&item) {
             return Ok(());
         }

@@ -32,6 +32,7 @@ pub mod fonts;
 pub mod format;
 pub mod frame;
 pub mod grade;
+pub mod handoff;
 pub mod history;
 pub mod hwdec;
 pub mod hwenc;
@@ -71,6 +72,8 @@ pub mod subtitles;
 pub mod text;
 pub mod time;
 pub mod timeline;
+pub mod timer;
+pub mod vignette;
 pub mod word_layout;
 pub mod word_styles;
 
@@ -92,6 +95,7 @@ pub fn real_app(project: Option<PathBuf>) -> ui::VideoloreApp {
         settings::Settings::default_path(),
     );
     let mut state = state;
+    state.handoff.link = handoff::Link::of_user(handoff::Program::Editor);
     match project {
         // a start that opens a file shows no splash (REQ-133)
         Some(p) => desktop::push_open_request(p),

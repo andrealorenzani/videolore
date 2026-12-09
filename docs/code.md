@@ -1,6 +1,6 @@
 # Code
 
-videolore is a Rust desktop application (edition 2024, MSRV 1.100) built on egui/eframe 0.37. It never decodes video itself: every read and render is done by the `ffmpeg` and `ffprobe` programs, started as child processes (at most three at a time by default, up to six at "Maximum speed"). The installers ship their own copy of ffmpeg; speech recognition for subtitles is compiled in (whisper.cpp). The repository is a Cargo workspace with more programs that share the editor's library and have no speech engine and no network code: **videolore player** (`player/`), **videolore screen spy** (`screen-spy/`, the screen recorder) **videolore LUT generator** (`lut-generator/`) and the Linux installer **videolore setup** (`installer/`).
+videolore is a Rust desktop application (edition 2024, MSRV 1.100) built on egui/eframe 0.38. It never decodes video itself: every read and render is done by the `ffmpeg` and `ffprobe` programs, started as child processes (at most three at a time by default, up to six at "Maximum speed"). The installers ship their own copy of ffmpeg; speech recognition for subtitles is compiled in (whisper.cpp). The repository is a Cargo workspace with more programs that share the editor's library and have no speech engine and no network code: **videolore player** (`player/`), **videolore screen spy** (`screen-spy/`, the screen recorder) **videolore LUT generator** (`lut-generator/`) and the Linux installer **videolore setup** (`installer/`).
 
 | Document | Contents |
 |---|---|
@@ -20,6 +20,7 @@ videolore is a Rust desktop application (edition 2024, MSRV 1.100) built on egui
 | [code-audio-tracks.md](code-audio-tracks.md) | 3.1.0: audio tracks (model, popups, render, player), Enlarge word from its base (`word_layout`), As subtitle track, the blurred fill fix, the Overlap media row, project format 15 |
 | [code-timeline-project.md](code-timeline-project.md) | 3.2.0: ruler marks, pointer line, picture strips, projects imported as media, project format 16 |
 | [code-clip-effects.md](code-clip-effects.md) | 3.3.0: Reverse bullet time, cross dissolve, fade colour, added audio tracks, project format 17, the one installer |
+| [code-timer-vignette.md](code-timer-vignette.md) | 4.1.0: timer, vignette, audio files and the histogram in the player, the LUT round trip, project format 18 |
 | [code-measurements.md](code-measurements.md) | Every measurement: blur, order spikes, overlap memory, LUT start times, Faster on integrated graphics, speech regions, spatial pre-pass |
 | [code-splash-icons.md](code-splash-icons.md) | Splash screens and icons (Phosphor) |
 | [code-player.md](code-player.md) | The workspace and videolore player |
@@ -76,11 +77,11 @@ At every start videolore reads the machine (cores, memory, OS, processor feature
 Order: the path chosen in Settings → Advanced (`settings.json`), the environment variables `VIDEOLORE_FFMPEG` / `VIDEOLORE_FFPROBE`, the copy next to the executable (or `../Resources` in a macOS app), then `PATH`. A bundled copy that does not work is reported as damaged ("reinstall videolore"), anything else gets install hints. The check runs in the background at start-up; import, preview and export are enabled when it finishes.
 
 ### Dependencies
-The project follows the latest stable Rust; `rust-version` (**1.100**) is raised with the toolchain, and dependencies are kept on their newest releases (every requirement in `Cargo.toml` names the version in `Cargo.lock`). Held back on purpose (3.3.1): `ahash` (indirect, through egui) stays at 0.8.12, because 0.8.15 changes the order of egui's hash maps and four interface tests then pick another widget (menus by label prefix, keyframe marker clicks); `harfrust` and `skrifa` stay at the versions egui's text engine uses; `syn` (tests only) stays at 2.
+The project follows the latest stable Rust; `rust-version` (**1.100**) is raised with the toolchain, and dependencies are kept on their newest releases (every requirement in `Cargo.toml` names the version in `Cargo.lock`). 4.1.0 upgraded every crate with a newer stable release. Kept: `winit` 0.30 (0.31 is a pre-release and eframe chooses the line); `ureq` runs on the `ring` provider of rustls (its default one now builds `aws-lc-rs`, which adds a C and assembly build on every system); egui's own `harfrust` 0.15 and `skrifa` 0.49 stay in the tree next to the newer ones this project measures with.
 
 | Crate | Version | Why |
 |---|---|---|
-| eframe / egui | 0.37 | Window and UI (glow renderer, accesskit, no default features) |
+| eframe / egui | 0.38 | Window and UI (glow renderer, accesskit, no default features) |
 | rfd | 0.18 | Native file dialogs (XDG portal on Linux) |
 | cpal | 0.18 | Preview sound (optional, `audio`); the recorder's two sources on Windows and macOS |
 | serde, serde_json | 1 | Project and settings files |
@@ -90,10 +91,10 @@ The project follows the latest stable Rust; `rust-version` (**1.100**) is raised
 | sha2 | 0.11 | Cache keys, speech file checksums |
 | sysinfo | 0.40 (`system`) | Memory, physical cores, process times |
 | whisper-rs | 0.16 | Speech recognition (optional, `stt`) |
-| ureq | 3.5 (`rustls`) | Speech file download (optional, `stt`) |
+| ureq, rustls | 3.6 (`rustls-no-provider`), 0.23 (`ring`) | Speech file download (optional, `stt`) |
 | image | 0.25 (`gif`, `png`) | Splash image; the player's screenshot (PNG) |
 | fontdb | 0.24 | Installed font families |
-| skrifa, harfrust | 0.44, 0.12 | Text measured with the font (the versions egui's epaint uses) |
+| skrifa, harfrust | 0.50, 0.16 | Text measured with the font |
 | objc2, objc2-foundation, objc2-app-kit | 0.6, 0.3, 0.3 | macOS only: Apple Events, the menu bar |
 | winit | 0.30 | macOS only: switching off the default menu so Cmd+Q reaches the program |
 | display-info | 0.5.10 | Recorder: the connected screens |

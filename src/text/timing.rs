@@ -31,6 +31,9 @@ pub fn phases(item: &TextItem) -> Vec<(Micros, Micros)> {
 
 /// How many ASS events an item needs (computed without building them).
 pub fn event_count(item: &TextItem) -> usize {
+    if let Some(t) = item.timer {
+        return t.piece_count(item.ttl);
+    }
     match item.effects.blink {
         None => 1,
         Some(i) => {
@@ -62,6 +65,9 @@ pub(super) fn envelope(item: &TextItem, t: Micros) -> f64 {
 pub fn alpha_at(item: &TextItem, t: Micros) -> f64 {
     if t < Micros::ZERO || t >= item.ttl {
         return 0.0;
+    }
+    if let Some(timer) = item.timer {
+        return timer.alpha_at(t);
     }
     if let Some(i) = item.effects.blink
         && (t.0 / i.0.max(1)) % 2 == 1

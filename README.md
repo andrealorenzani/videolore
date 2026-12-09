@@ -1,16 +1,16 @@
 # videolore
 
-![version](https://img.shields.io/badge/version-4.0.1-blue)
+![version](https://img.shields.io/badge/version-4.1.0-blue)
 ![rust](https://img.shields.io/badge/rust-1.100%2B-orange?logo=rust)
 ![license](https://img.shields.io/badge/license-GPL--3.0-green)
-![coverage](https://img.shields.io/badge/coverage-94.7%25-green)
-![eframe](https://img.shields.io/badge/egui%2Feframe-0.37-blue)
+![coverage](https://img.shields.io/badge/coverage-94.2%25-green)
+![eframe](https://img.shields.io/badge/egui%2Feframe-0.38-blue)
 ![cpal](https://img.shields.io/badge/cpal-0.18-blue)
 ![display-info](https://img.shields.io/badge/display--info-0.5-blue)
-![jiff](https://img.shields.io/badge/jiff-1.0-blue)
+![jiff](https://img.shields.io/badge/jiff-1.1-blue)
 ![rfd](https://img.shields.io/badge/rfd-0.18-blue)
 ![whisper](https://img.shields.io/badge/whisper--rs-0.16-blue)
-![ureq](https://img.shields.io/badge/ureq-3.5-blue)
+![ureq](https://img.shields.io/badge/ureq-3.6-blue)
 ![serde](https://img.shields.io/badge/serde-1-blue)
 ![serde_json](https://img.shields.io/badge/serde__json-1-blue)
 ![thiserror](https://img.shields.io/badge/thiserror-2-blue)
@@ -19,14 +19,14 @@
 ![sha2](https://img.shields.io/badge/sha2-0.11-blue)
 ![sysinfo](https://img.shields.io/badge/sysinfo-0.40-blue)
 ![fontdb](https://img.shields.io/badge/fontdb-0.24-blue)
-![harfrust](https://img.shields.io/badge/harfrust-0.12-blue)
-![skrifa](https://img.shields.io/badge/skrifa-0.44-blue)
+![harfrust](https://img.shields.io/badge/harfrust-0.16-blue)
+![skrifa](https://img.shields.io/badge/skrifa-0.50-blue)
 ![image](https://img.shields.io/badge/image-0.25-blue)
 ![ffmpeg](https://img.shields.io/badge/ffmpeg-9.1%20bundled-informational)
 [![build](https://github.com/andrealorenzani/videolore/actions/workflows/build.yml/badge.svg)](https://github.com/andrealorenzani/videolore/actions/workflows/build.yml)
 
 ## What it is
-`videolore` is an offline desktop video editor for short clips made for social media. Import video and audio, then cut, copy, paste, merge, trim and move pieces on one timeline that closes its gaps itself. Add fades through black between clips and a music track with its own volume. Set the video's shape (4:3, 16:9 or 9:16), zoom and move pictures with keyframes, and colour them with a LUT (`.cube`, `.3dl` or `.csp`). Add titles and captions as text items, with fades, blinking and sliding effects. Subtitles are generated on your computer from the speech, or taken from the video, in styles with word-by-word highlight, Enlarge word and Typewriter. Watch the result with sound, clean up background noise with Clean audio, and export one file, its sound or its subtitles, optionally with your computer's video hardware. Source files are never modified; projects can be saved, reopened and double-clicked. ffmpeg is included and set up on first start. Nothing is uploaded and no account is needed; the only download is the speech model you approve. 360° videos can be explored and exported flat or as 360 video. A separate player watches videos with sound and subtitles. Multitrack editing and colour grading beyond LUTs are out of scope.
+`videolore` is an offline desktop video editor for short clips made for social media. Import video and audio, then cut, copy, paste, merge, trim and move pieces on one timeline that closes its gaps itself. Add fades through black, a music track, keyframed pictures, LUT colour looks (`.cube`, `.3dl` or `.csp`), titles, captions, timers and vignettes. Subtitles are generated on your computer from the speech, or taken from the video. Watch the result with sound, clean up background noise, and export one file, its sound or its subtitles, optionally with your computer's video hardware. Source files are never modified; projects can be saved, reopened and double-clicked. ffmpeg is included and set up on first start. Nothing is uploaded and no account is needed; the only download is the speech model you approve. 360° videos can be explored and exported flat or as 360 video. A separate player watches videos, a screen spy records a screen, and a LUT generator makes LUT files from pictures. Multitrack editing and colour grading beyond LUTs are out of scope.
 
 ## System requirements
 - **Windows** (64-bit, x86_64) and **Linux** (64-bit, x86_64; current Ubuntu LTS and Fedora).
@@ -228,9 +228,9 @@ The LUT generator opens with a sample picture in its main section; File > Import
 - [Changelog](docs/changelog.md) and [roadmap](docs/roadmap.md): what changed and what comes next.
 
 ## Latest changes
+- **4.1.0** — a round trip between the editor and the LUT generator (Apply LUT sends the frame to the generator, which sends its LUT back); a timer effect (a countdown or a growing mm:ss time, with fade out at zero); a vignette effect (darkened edges with a movable circle); audio files in the player with a live histogram of the sound; the player's Stop button for audio files; a size selector in the LUT generator; project format 18.
 - **4.0.1** — a fourth program, the videolore LUT generator, in the same installer (tune a picture and make a 3D LUT from two pictures); the bundled ffmpeg is FFmpeg 9.1 on every system (was 9.0.2); the project page shows the screen recorder beside its text and opens the timeline at the latest release.
 - **3.3.0** — reverse bullet time on 360 videos, one per clip, which lengthens the clip; added audio tracks with Mix or Separate (separate tracks add entries to the player's Audio menu); Cross dissolve between two clips and a fade colour; one installer for the editor, the player and the screen spy, with a separate download of each program; project format 17 (versions up to 3.2.x refuse it).
-- **3.2.0** — the timeline has ruler marks that change with the zoom, a vertical pointer line and a picture strip on each clip (a setting turns the strips off); File > Import project as media… adds another videolore project as one media item, rebuilt when that project is reopened; the player's Playlist menu moves and removes videos, shows the list total and takes a screenshot to PNG; the screen spy has a noise reduction filter on the recorded sound; project format 16 (versions up to 3.1.x refuse it and leave the file untouched).
 
 Older changes: [changelog](docs/changelog.md) and the release notes in [releases](releases/).
 

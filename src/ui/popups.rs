@@ -44,6 +44,7 @@ pub fn popup_icon(app: &AppState, p: Popup) -> &'static str {
         Popup::CleanAudio => i::WAVEFORM,
         Popup::ClipDetails => i::SLIDERS,
         Popup::Shortcuts => i::KEYBOARD,
+        Popup::Text if app.timer_popup() => i::TIMER,
         Popup::Text => i::TEXT_T,
         Popup::Splash => i::INFO,
         Popup::Instance => match app.popups.instance {
@@ -56,6 +57,7 @@ pub fn popup_icon(app: &AppState, p: Popup) -> &'static str {
             Some(Instance::Scale(_)) => i::ARROWS_OUT,
             Some(Instance::Move(_)) => i::ARROWS_OUT_CARDINAL,
             Some(Instance::Lut(_)) => i::PALETTE,
+            Some(Instance::Vignette(_)) => i::CIRCLE_DASHED,
             Some(Instance::Speed(_)) => i::SLIDERS,
             Some(Instance::Bullet(_)) => i::ARROWS_CLOCKWISE,
             None => i::LIST,
@@ -192,6 +194,10 @@ pub fn instance_label(app: &AppState, i: Instance) -> String {
         Instance::Scale(t) => format!("Scale of {}", target_name(app, t)),
         Instance::Move(t) => format!("Move of {}", target_name(app, t)),
         Instance::Lut(t) => format!("Apply LUT of {}", target_name(app, t)),
+        Instance::Vignette(c) => format!(
+            "Vignette of {}",
+            target_name(app, crate::timeline::FrameTarget::Clip(c))
+        ),
         Instance::Speed(t) => format!("Change speed of {}", target_name(app, t)),
         Instance::Bullet(c) => format!(
             "Reverse bullet time of {}",
@@ -326,6 +332,7 @@ pub fn instance_body(ui: &mut Ui, app: &AppState, cache: &mut UiCache, cmds: &mu
             super::frame_popups::key_body(ui, app, cache, t, crate::app::FrameFx::Move, cmds)
         }
         Some(Instance::Lut(t)) => super::lut_popup::lut_body(ui, app, t, cmds),
+        Some(Instance::Vignette(c)) => super::vignette_popup::vignette_body(ui, app, c, cmds),
         Some(Instance::Speed(t)) => effects::speed_body(ui, app, t, cmds),
         Some(Instance::Bullet(c)) => super::clip_popups::bullet_body(ui, app, c, cmds),
     }

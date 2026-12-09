@@ -306,6 +306,8 @@ pub enum Instance {
     Lut(FrameTarget),
     /// Change speed of one clip, or its chooser for every clip (`Whole`) (2.3.0, REQ-281).
     Speed(FrameTarget),
+    /// The vignette of one clip (4.1.0, REQ-409).
+    Vignette(ClipId),
 }
 
 /// Scale or Move, as the commands of the keyframes name them.
@@ -339,6 +341,8 @@ pub struct Popups {
     pub chooser: Option<Vec<Instance>>,
     /// The text item shown by [`Popup::Text`]; `None` = a new text.
     pub text: Option<crate::text::TextId>,
+    /// With no item, [`Popup::Text`] is the popup of a new timer (REQ-406).
+    pub new_timer: bool,
     /// What each effect popup was last applied to (shown in its title).
     pub targets: Vec<(Popup, Target)>,
     /// The keyframe selected in the Scale or Move popup (its key time).
@@ -601,6 +605,8 @@ pub struct AppState {
     lut_prep: Option<crate::lut::Prep>,
     /// LUT files whose preparation failed (not tried again until the project changes).
     lut_failed: Vec<String>,
+    /// The LUT round trip with the LUT generator (REQ-403 to REQ-405).
+    pub handoff: handoff::Session,
     /// The preview restarted with a prepared LUT, until its first picture.
     lut_start: Option<lut::LutStart>,
     pub settings: Settings,
@@ -879,6 +885,7 @@ impl AppState {
             applied_builds: std::sync::atomic::AtomicU32::new(0),
             lut_prep: None,
             lut_failed: Vec::new(),
+            handoff: Default::default(),
             lut_start: None,
             settings,
             settings_path: None,
@@ -1396,6 +1403,10 @@ impl AppState {
             Instance::ClipVolume(c) | Instance::CleanAudio(c) | Instance::Bullet(c) => {
                 tl.index_of(c).map(|i| tl.start_of(i))
             }
+            Instance::Vignette(c) => {
+                tl.get(c).and_then(|c| c.vignette)?;
+                tl.index_of(c).map(|i| tl.start_of(i))
+            }
             Instance::Pov(m, t) => self.pov_position(m, t),
             Instance::Aspect
             | Instance::Lut(FrameTarget::Whole)
@@ -1623,6 +1634,7 @@ impl AppState {
     fn load_project(&mut self, p: Project, path: Option<PathBuf>, now: Instant) {
         self.clear_autosave(now);
         self.cancel_project_jobs();
+        self.handoff.forget();
         self.preview.invalidate(now);
         self.preview.forget_frame();
         self.saved = p.doc();
@@ -1949,6 +1961,7 @@ mod effects;
 mod enabled;
 mod export_flow;
 mod frame;
+pub mod handoff;
 pub mod imports;
 mod lut;
 pub mod overlap;
@@ -1960,6 +1973,7 @@ mod subs_create;
 pub mod subs_import;
 mod texts;
 mod tick;
+mod vignette;
 pub use subs_create::pick_track;
 
 #[cfg(test)]
@@ -2006,3 +2020,5 @@ mod ux_tests;
 mod v31_tests;
 #[cfg(test)]
 mod v33_tests;
+#[cfg(test)]
+mod v41_tests;

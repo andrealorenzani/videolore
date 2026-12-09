@@ -55,6 +55,8 @@ pub fn project_arg<I: IntoIterator<Item = std::ffi::OsString>>(args: I) -> Optio
     args.into_iter()
         .skip(1)
         .find(|a| !a.to_string_lossy().starts_with("-psn_"))
+        // a start by the LUT generator opens no project: the LUT waits in the inbox
+        .filter(|a| a != crate::handoff::START_FLAG)
         .map(PathBuf::from)
 }
 

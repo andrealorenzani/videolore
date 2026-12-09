@@ -139,6 +139,10 @@ pub struct Clip {
     /// The audio tracks played besides the main one (REQ-386; absent = none).
     #[serde(default, skip_serializing_if = "AddedTracks::is_empty")]
     pub added_tracks: AddedTracks,
+    /// The darkened edges and brightened centre of the picture (4.1.0, REQ-409, format 18;
+    /// absent = none).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vignette: Option<crate::vignette::Vignette>,
 }
 
 /// Normal playing speed, in thousandths.
@@ -183,6 +187,7 @@ impl Clip {
             fade_in_colour: Rgb::BLACK,
             fade_out_colour: Rgb::BLACK,
             added_tracks: AddedTracks::default(),
+            vignette: None,
         }
     }
 
@@ -358,6 +363,7 @@ pub const DIFFERENT_FRAMES: &str = "The clips have different frame settings";
 /// Why two clips cannot be merged: their Apply LUT files differ (1.6.0).
 pub const DIFFERENT_SPEEDS: &str = "The clips have different speeds";
 pub const DIFFERENT_LUTS: &str = "The clips have different colour effects";
+pub const DIFFERENT_VIGNETTES: &str = "The clips have different vignettes";
 
 /// What a Scale, Move or Apply LUT is applied to (REQ-130). `Whole` is not a state of its
 /// own (since 1.6.1, and in 2.2.0 it has no popup either): it only means "a copy on every
@@ -918,6 +924,8 @@ impl Timeline {
             Some(DIFFERENT_FRAMES)
         } else if self.lut_of(FrameTarget::Clip(a.id)) != self.lut_of(FrameTarget::Clip(b.id)) {
             Some(DIFFERENT_LUTS)
+        } else if a.vignette != b.vignette {
+            Some(DIFFERENT_VIGNETTES)
         } else {
             None
         }
@@ -1508,6 +1516,31 @@ impl Timeline {
             .filter_map(|o| o.kept_part(keep_from, keep_to))
             .collect();
         self.put_overlaps(id, items);
+    }
+
+    /// Sets or removes the vignette of one clip (REQ-409).
+    pub fn set_vignette(
+        &mut self,
+        clip: ClipId,
+        vignette: Option<crate::vignette::Vignette>,
+    ) -> Result<(), EditError> {
+        let i = self.index_of(clip).ok_or(EditError::NoSuchClip)?;
+        self.clips[i].vignette = vignette.map(crate::vignette::Vignette::clamped);
+        Ok(())
+    }
+
+    /// Gives every clip that has none its own copy of `vignette` (REQ-409, REQ-147).
+    pub fn add_vignette_everywhere(&mut self, vignette: crate::vignette::Vignette) {
+        for c in &mut self.clips {
+            c.vignette.get_or_insert(vignette);
+        }
+    }
+
+    /// True when a clip's picture is changed by a vignette.
+    pub fn any_vignette(&self) -> bool {
+        self.clips
+            .iter()
+            .any(|c| c.vignette.is_some_and(|v| !v.is_neutral()))
     }
 
     /// True when any clip has Clean audio.

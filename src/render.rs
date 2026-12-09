@@ -86,6 +86,7 @@ pub mod overlay;
 mod plan;
 mod segments;
 pub mod steps;
+mod vignette;
 
 pub use self::args::*;
 pub use self::graph::*;

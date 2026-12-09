@@ -241,6 +241,7 @@ fn a_keyframe_marker_is_twelve_pixels_picked_within_eight_and_moved_by_the_arrow
                 && n.rect.height() < 40.0
                 && n.rect.width() > 200.0
                 && n.rect.height() > 20.0
+                && n.label.starts_with("Click a keyframe")
         })
         .map(|n| n.rect)
         .next()
@@ -338,7 +339,7 @@ fn a_click_on_an_empty_place_of_the_keyframe_bar_moves_the_playhead_and_deselect
         .nodes
         .iter()
         .filter(|n| n.interactive && n.rect.height() < 40.0 && n.rect.width() > 200.0)
-        .filter(|n| n.rect.height() > 20.0)
+        .filter(|n| n.rect.height() > 20.0 && n.label.starts_with("Click a keyframe"))
         .map(|n| n.rect)
         .next()
         .expect("the keyframe bar");

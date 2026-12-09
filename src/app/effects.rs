@@ -99,6 +99,7 @@ impl AppState {
                 self.apply_frame_effect(effect, clip, now)
             }
             EffectKind::BulletTime => unreachable!("handled above"),
+            EffectKind::Vignette => self.apply_vignette(clip, now),
             EffectKind::ApplyLut => {
                 // nothing is set until a file is chosen: the popup asks for it
                 self.show_instance(Instance::Lut(
@@ -146,6 +147,10 @@ impl AppState {
             (Popup::Instance, Some(Instance::Scale(t))) => return self.frame_title("Scale", t),
             (Popup::Instance, Some(Instance::Move(t))) => return self.frame_title("Move", t),
             (Popup::Instance, Some(Instance::Lut(t))) => return self.frame_title("Apply LUT", t),
+            (Popup::Instance, Some(Instance::Vignette(c))) => {
+                return self.frame_title("Vignette", FrameTarget::Clip(c));
+            }
+            (Popup::Text, _) if self.timer_popup() => "Timer",
             (Popup::Instance, Some(Instance::Speed(t))) => {
                 return self.frame_title("Change speed", t);
             }

@@ -12,6 +12,7 @@ use crate::fullscreen::{EscapeResult, FullScreen};
 use crate::playlist::Playlist;
 use crate::screenshot::{self, Shot};
 use crate::settings::PlayerSettings;
+use crate::spectrum;
 use crate::subs::{self, Source, Subs};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -55,6 +56,8 @@ pub enum Command {
     /// (REQ-355).
     OpenVideos(Vec<PathBuf>),
     PlayPause,
+    /// Stops an audio file: back to the start with empty bars (REQ-413).
+    Stop,
     Seek(Micros),
     /// Moves by whole frames (negative = back).
     Step(i32),
@@ -164,6 +167,10 @@ pub struct PlayerState {
     work_root: PathBuf,
     pub project: Project,
     pub file: Option<PathBuf>,
+    /// The audio file open instead of a video: it has no picture and no timeline (REQ-412).
+    pub sound: Option<MediaItem>,
+    /// The bars of the histogram of the sound, 0..1 each (REQ-413).
+    pub bars: [f32; spectrum::BANDS],
     pub preview: Preview,
     pub playhead: Micros,
     pub frame: Option<Frame>,
@@ -249,6 +256,8 @@ impl PlayerState {
             work_root,
             project: Project::default(),
             file: None,
+            sound: None,
+            bars: [0.0; spectrum::BANDS],
             preview: Preview::new(config, sink),
             playhead: Micros::ZERO,
             frame: None,
@@ -302,8 +311,8 @@ impl PlayerState {
         next.volume = self.project.mix.video_volume;
         next.muted = self.project.mix.video_muted;
         next.fullscreen = self.fullscreen.on;
-        // a project without a video keeps what was remembered
-        if !self.has_video() {
+        // with nothing open, what was remembered is kept
+        if !self.has_media() {
             next.volume = self.settings.volume;
             next.muted = self.settings.muted;
         }
@@ -355,12 +364,19 @@ impl PlayerState {
     }
 
     pub fn duration(&self) -> Micros {
-        self.project.timeline.duration()
+        self.sound
+            .as_ref()
+            .map_or_else(|| self.project.timeline.duration(), |m| m.duration)
     }
 
     /// A video is open and ready.
     pub fn has_video(&self) -> bool {
         !self.project.timeline.clips.is_empty()
+    }
+
+    /// A video or an audio file is open and ready.
+    pub fn has_media(&self) -> bool {
+        self.has_video() || self.sound.is_some()
     }
 
     /// The 360 clip is shown (the file says so).
@@ -425,6 +441,7 @@ impl PlayerState {
         }
         if self.preview.is_playing() {
             self.playhead = self.preview.position(now);
+            self.tick_bars();
         } else if self.preview.position(now) != self.playhead
             && self.preview.position(now) == self.duration()
         {
@@ -434,12 +451,48 @@ impl PlayerState {
         // after the last (REQ-254)
         let ended = self.was_playing
             && !self.preview.is_playing()
-            && self.has_video()
+            && self.has_media()
             && self.playhead >= self.duration();
         self.was_playing = self.preview.is_playing();
         if ended {
+            // the sound is over: the bars are empty
+            self.bars = [0.0; spectrum::BANDS];
             self.after_end(now);
         }
+    }
+
+    /// The bars follow the sound being played; they keep their values on pause.
+    fn tick_bars(&mut self) {
+        if let Some((samples, rate)) = self.preview.heard()
+            && !samples.is_empty()
+        {
+            self.bars = spectrum::bands(&samples, rate);
+        }
+    }
+
+    /// Plays the audio file from `from`.
+    fn play_sound(&mut self, from: Micros, now: Instant) -> Result<(), String> {
+        let Some(m) = &self.sound else {
+            return Ok(());
+        };
+        let volume = if self.project.mix.video_muted {
+            0
+        } else {
+            self.project.mix.video_volume
+        };
+        self.preview
+            .play_sound(&m.path, from, m.duration, volume, spectrum::WINDOW, now)
+    }
+
+    fn stop(&mut self, now: Instant) -> Result<(), String> {
+        self.preview.pause(now);
+        self.bars = [0.0; spectrum::BANDS];
+        self.playhead = Micros::ZERO;
+        if self.sound.is_some() {
+            self.preview.move_sound(Micros::ZERO, self.duration());
+            return Ok(());
+        }
+        self.seek(Micros::ZERO, now)
     }
 
     /// The video played to its end: the next one of the playlist starts playing; after the
@@ -608,7 +661,9 @@ impl PlayerState {
         }
         let mut added = Vec::new();
         for p in files {
-            if crate::playlist::is_video(&p) && !is_project_file(&p) && self.playlist.add(p.clone())
+            if crate::playlist::is_playable(&p)
+                && !is_project_file(&p)
+                && self.playlist.add(p.clone())
             {
                 added.push(p);
             }
@@ -619,7 +674,7 @@ impl PlayerState {
             many => self.status = format!("Added {} videos to the playlist", many.len()),
         }
         // with nothing open, the first video added starts
-        if !self.has_video() && self.probe.is_none() {
+        if !self.has_media() && self.probe.is_none() {
             let first = added.swap_remove(0);
             return self.open(first, now);
         }
@@ -654,6 +709,7 @@ impl PlayerState {
             Command::Open(p) => self.open(p, now),
             Command::OpenVideos(files) => self.open_videos(files, now),
             Command::PlayPause => self.play_pause(now),
+            Command::Stop => self.stop(now),
             Command::Seek(t) => self.seek(t, now),
             Command::Step(n) => {
                 let to = self.playhead + Micros(self.frame_len().0 * i64::from(n));
@@ -831,12 +887,14 @@ impl PlayerState {
             self.placed_memory.insert(memory_key(f), placed);
         }
         // the volume and the sound stay what they were (REQ-252)
-        if self.has_video() {
+        if self.has_media() {
             self.settings.volume = self.project.mix.video_volume.min(100);
             self.settings.muted = self.project.mix.video_muted;
         }
         self.project = Project::default();
         self.file = None;
+        self.sound = None;
+        self.bars = [0.0; spectrum::BANDS];
         self.subs = Subs::default();
         self.live = None;
         self.drag_pos = None;
@@ -862,21 +920,46 @@ impl PlayerState {
                 self.notice = Some(e);
                 self.status.clear();
             }
-            Ok(m) if !m.has_video() => {
+            Ok(m) if !m.has_video() && !m.format.has_audio() => {
                 self.notice = Some(format!(
-                    "{} has no picture. videolore player plays video files.",
+                    "{} has no picture and no sound. videolore player plays video and audio files.",
                     display_name(&path)
                 ));
                 self.status.clear();
             }
             Ok(m) => {
-                self.loaded(m, path);
+                if m.has_video() {
+                    self.loaded(m, path);
+                } else {
+                    self.loaded_sound(m, path);
+                }
                 if std::mem::take(&mut self.pending_play) {
                     let _ = self.play_pause(Instant::now());
                 }
             }
         }
         self.pending_play = false;
+    }
+
+    /// An audio file is probed: it is played as it is, without a project.
+    fn loaded_sound(&mut self, m: MediaItem, path: PathBuf) {
+        if m.duration <= Micros::ZERO {
+            self.notice = Some(format!("{} is empty.", m.name));
+            self.status.clear();
+            return;
+        }
+        self.project.mix.video_volume = self.settings.volume;
+        self.project.mix.video_muted = self.settings.muted;
+        self.playlist.play(&path);
+        self.playlist.set_length(path.clone(), Some(m.duration));
+        if let Some(dir) = path.parent() {
+            let dir = dir.to_path_buf();
+            self.remember_folder(&dir);
+        }
+        self.file = Some(path);
+        self.status = format!("Opened {}", m.name);
+        self.preview.move_sound(Micros::ZERO, m.duration);
+        self.sound = Some(m);
     }
 
     /// The video is probed: build the one-clip project and show its first picture.
@@ -1033,7 +1116,7 @@ impl PlayerState {
     }
 
     fn play_pause(&mut self, now: Instant) -> Result<(), String> {
-        if !self.has_video() {
+        if !self.has_media() {
             return Ok(());
         }
         if self.is_playing() {
@@ -1045,17 +1128,27 @@ impl PlayerState {
         } else {
             self.playhead
         };
-        let shown = self.shown_project().into_owned();
         self.playhead = from;
+        if self.sound.is_some() {
+            return self.play_sound(from, now);
+        }
+        let shown = self.shown_project().into_owned();
         self.preview.play(&shown, from, now)
     }
 
     fn seek(&mut self, to: Micros, now: Instant) -> Result<(), String> {
-        if !self.has_video() {
+        if !self.has_media() {
             return Ok(());
         }
         let to = to.clamp(Micros::ZERO, self.duration());
         self.playhead = to;
+        if self.sound.is_some() {
+            if self.is_playing() {
+                return self.play_sound(to, now);
+            }
+            self.preview.move_sound(to, self.duration());
+            return Ok(());
+        }
         let shown = self.shown_project().into_owned();
         self.preview.seek(&shown, to, now)
     }
@@ -1065,6 +1158,9 @@ impl PlayerState {
         if self.is_playing() {
             let at = self.preview.position(now);
             self.playhead = at;
+            if self.sound.is_some() {
+                return self.play_sound(at, now);
+            }
             let shown = self.shown_project().into_owned();
             return self.preview.play(&shown, at, now);
         }

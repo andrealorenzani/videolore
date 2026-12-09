@@ -110,6 +110,10 @@ impl Runner for Fake {
                 _ if last.ends_with("sphere.mp4") => out(SPHERE),
                 _ if last.ends_with("tracks.mkv") => out(TRACKS),
                 _ if last.ends_with("sounds.mkv") => out(TWO_SOUNDS),
+                _ if last.ends_with("words.mkv") => out(r#"{"streams":[
+  {"codec_type":"subtitle","codec_name":"subrip"}],
+  "format":{"format_name":"matroska,webm","duration":"5.0"}}"#),
+                _ if last.ends_with(".wav") => out(&AUDIO.replace("mp3", "wav")),
                 _ if last.ends_with(".mp3") => out(AUDIO),
                 _ if last.ends_with(".mp4") => out(VIDEO),
                 _ => Ok(CmdOutput {
@@ -299,9 +303,10 @@ fn a_project_file_is_refused_by_its_name_without_being_read() {
 fn files_that_cannot_be_played_are_refused_with_a_message() {
     let d = tempfile::tempdir().unwrap();
     let mut p = player(d.path());
-    open(&mut p, file(d.path(), "song.mp3"));
-    assert!(p.notice.as_deref().unwrap().contains("no picture"));
-    assert!(!p.has_video());
+    // neither a picture nor a sound: nothing to play (audio files play, REQ-412)
+    open(&mut p, file(d.path(), "words.mkv"));
+    assert!(p.notice.is_some());
+    assert!(!p.has_media());
     p.dispatch(Command::DismissNotice, now());
     open(&mut p, file(d.path(), "broken.bin"));
     assert!(p.notice.is_some() && !p.has_video());
@@ -334,6 +339,7 @@ fn the_player_has_no_save_export_or_edit_command() {
             | Command::Open(_)
             | Command::OpenVideos(_)
             | Command::PlayPause
+            | Command::Stop
             | Command::Seek(_)
             | Command::Step(_)
             | Command::Skip(_)
@@ -1353,4 +1359,146 @@ fn a_screenshot_is_written_only_where_the_user_chooses() {
             assert!(p.status.contains("could not be saved"), "{}", p.status);
         }
     }
+}
+
+/// A sound device the test reads from itself.
+#[derive(Clone, Default)]
+struct Speaker(Arc<std::sync::Mutex<Option<Arc<videolore::preview::AudioBuffer>>>>);
+
+impl videolore::preview::AudioSink for Speaker {
+    fn format(&self) -> (u32, u16) {
+        (48_000, 2)
+    }
+    fn play(&mut self, buffer: Arc<videolore::preview::AudioBuffer>) -> bool {
+        *self.0.lock().unwrap() = Some(buffer);
+        true
+    }
+    fn stop(&mut self) {}
+}
+
+impl Speaker {
+    /// Plays `frames` frames of a tone of `hz` (0 = silence), as the device would.
+    fn hear(&self, hz: f32, frames: usize) {
+        let buffer = self.0.lock().unwrap().clone().expect("a stream");
+        let samples: Vec<i16> = (0..frames)
+            .flat_map(|i| {
+                let t = i as f32 / 48_000.0;
+                let v = (16_000.0 * (std::f32::consts::TAU * hz * t).sin()) as i16;
+                [v, v]
+            })
+            .collect();
+        buffer.push(&samples);
+        buffer.pull(&mut vec![0i16; frames * 2], |s| s);
+    }
+}
+
+// covers: REQ-412
+// covers: REQ-413
+#[test]
+fn an_audio_file_plays_with_a_live_histogram_that_freezes_and_empties() {
+    let d = tempfile::tempdir().unwrap();
+    let speaker = Speaker::default();
+    let mut p = PlayerState::new(
+        Ok(info()),
+        Arc::new(Fake),
+        Box::new(FakeDialogs {
+            videos: Vec::new(),
+            srt: None,
+        }),
+        Box::new(speaker.clone()),
+        Machine::detect(),
+        Folders {
+            cache_dir: None,
+            work_root: d.path().to_path_buf(),
+        },
+        now(),
+    );
+    open(&mut p, file(d.path(), "song.mp3"));
+    assert!(p.has_media() && !p.has_video() && p.notice.is_none());
+    assert_eq!(p.duration(), Micros(30_000_000));
+    assert_eq!(p.title(), "song.mp3 — videolore player");
+    assert!(p.audio_tracks().is_empty() && !p.is_360());
+    // no picture: no screenshot and no subtitles
+    p.dispatch(Command::TakeScreenshot, now());
+    assert!(!p.shooting);
+    let flat = [0.0f32; crate::spectrum::BANDS];
+    assert_eq!(p.bars, flat);
+
+    let t = now();
+    p.dispatch(Command::PlayPause, t);
+    assert!(p.is_playing());
+    speaker.hear(440.0, 4096);
+    p.tick(t + Duration::from_millis(50));
+    let loudest = (0..flat.len())
+        .max_by(|a, b| p.bars[*a].total_cmp(&p.bars[*b]))
+        .unwrap();
+    assert!(crate::spectrum::edge(loudest) < 460.0 && crate::spectrum::edge(loudest + 1) > 420.0);
+    assert!(p.playhead > Micros::ZERO);
+    // pause freezes the bars
+    p.dispatch(Command::PlayPause, t + Duration::from_millis(100));
+    let frozen = p.bars;
+    p.tick(t + Duration::from_millis(200));
+    assert!(!p.is_playing() && p.bars == frozen);
+    // seek, volume and mute work paused and playing
+    p.dispatch(Command::Seek(Micros(10_000_000)), now());
+    assert_eq!(p.playhead, Micros(10_000_000));
+    let t = now();
+    p.dispatch(Command::PlayPause, t);
+    p.dispatch(Command::SetVolume(40), t);
+    p.dispatch(Command::ToggleMute, t);
+    p.dispatch(Command::Seek(Micros(20_000_000)), t);
+    assert!(p.is_playing() && p.volume() == 40 && p.muted());
+    // silence shows empty bars
+    speaker.hear(0.0, 4096);
+    p.tick(t + Duration::from_millis(10));
+    assert_eq!(p.bars, flat);
+    speaker.hear(1000.0, 4096);
+    p.tick(t + Duration::from_millis(20));
+    assert_ne!(p.bars, flat);
+    // Stop empties them and goes back to the start
+    p.dispatch(Command::Stop, t + Duration::from_millis(30));
+    assert!(!p.is_playing());
+    assert_eq!((p.bars, p.playhead), (flat, Micros::ZERO));
+    // the end of the sound stops it
+    let t = now();
+    p.dispatch(Command::PlayPause, t);
+    p.tick(t + Duration::from_secs(31));
+    assert!(!p.is_playing());
+    assert_eq!(p.playhead, p.duration());
+}
+
+// covers: REQ-412
+#[test]
+fn a_list_mixes_audio_and_video_in_its_order() {
+    let d = tempfile::tempdir().unwrap();
+    let mut p = player(d.path());
+    for name in ["b.mp4", "a.mp3", "c.wav", "notes.txt"] {
+        file(d.path(), name);
+    }
+    p.dispatch(Command::OpenFolderPath(d.path().to_path_buf()), now());
+    settle(&mut p);
+    let names: Vec<String> = p
+        .playlist
+        .items
+        .iter()
+        .map(|f| f.file_name().unwrap().to_string_lossy().into_owned())
+        .collect();
+    assert_eq!(names, ["a.mp3", "b.mp4", "c.wav"]);
+    assert!(p.sound.is_some());
+    p.dispatch(Command::Next, now());
+    settle(&mut p);
+    assert!(p.has_video() && p.sound.is_none());
+    // the end of a video starts the audio file after it, playing
+    assert!(p.after_end(now()));
+    settle(&mut p);
+    assert!(p.sound.is_some() && p.is_playing());
+    // added by File > Add to playlist as well
+    let mut q = player(d.path());
+    q.dispatch(
+        Command::AddToPlaylistPaths(vec![d.path().join("c.wav"), d.path().join("notes.txt")]),
+        now(),
+    );
+    settle(&mut q);
+    assert_eq!(q.playlist.items.len(), 1);
+    assert!(q.sound.is_some());
 }

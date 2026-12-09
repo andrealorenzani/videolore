@@ -21,6 +21,9 @@ pub fn file_text(app: &AppState, target: FrameTarget) -> String {
     }
 }
 
+/// The button of the LUT round trip (REQ-403).
+pub const SEND_FRAME: &str = "Send frame to LUT generator";
+
 /// The body of the Apply LUT popup of `target`.
 pub fn lut_body(ui: &mut Ui, app: &AppState, target: FrameTarget, cmds: &mut Vec<Command>) {
     if let FrameTarget::Clip(c) = target
@@ -78,6 +81,13 @@ pub fn lut_body(ui: &mut Ui, app: &AppState, target: FrameTarget, cmds: &mut Vec
             }
         });
     }
+    super::button(
+        ui,
+        app,
+        &icons::label(icons::UPLOAD_SIMPLE, SEND_FRAME),
+        Command::SendFrameToGenerator,
+        cmds,
+    );
     favourites(ui, app, target, path, cmds);
 }
 

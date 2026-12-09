@@ -9,6 +9,7 @@ impl AppState {
     /// Per-frame housekeeping: background results, preview frames, playhead, export.
     pub fn tick(&mut self, now: Instant) {
         self.tick_camera(now);
+        self.tick_handoff(now);
         self.tick_lut_load(now);
         self.tick_lut_prep(now);
         self.tick_autosave(now);
@@ -316,6 +317,7 @@ impl AppState {
             || !self.probe_cancel.is_empty()
             || !self.proxy_jobs.is_empty()
             || self.imports.busy()
+            || self.handoff.busy()
             || (self.settings.show_picture_strips && self.strips.busy())
     }
 

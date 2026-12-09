@@ -1333,7 +1333,13 @@ fn the_camera_path_becomes_one_command_file_for_each_moving_clip() {
     assert!(graph.graph.contains("fps=30/1,sendcmd=f=cam0.txt,v360@c0="));
     assert_eq!(plan.command_files().len(), 1);
     let dir = tempfile::tempdir().unwrap();
-    write_command_files(dir.path(), plan.command_files(), plan.lut_files()).unwrap();
+    write_command_files(
+        dir.path(),
+        plan.command_files(),
+        plan.lut_files(),
+        plan.mask_files(),
+    )
+    .unwrap();
     assert_eq!(
         std::fs::read_to_string(dir.path().join("cam0.txt")).unwrap(),
         *text
@@ -1450,6 +1456,7 @@ fn graph_of(p: &Project) -> (Graph, Geometry, bool) {
                 graph: String::new(),
                 command_files: vec![],
                 lut_files: vec![],
+                mask_files: vec![],
                 spatial: vec![],
             },
             Geometry {

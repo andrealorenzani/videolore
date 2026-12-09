@@ -2,7 +2,7 @@
 
 Back to the [index](code.md).
 
-**videolore-lut-generator** (`lut-generator/`, crate `videolore-lut-generator`) turns colour settings, or an original and a modified picture, into a LUT file (REQ-393 to REQ-401). It uses the library without audio and speech, starts no process, uses no network and ships without ffmpeg.
+**videolore-lut-generator** (`lut-generator/`, crate `videolore-lut-generator`) turns colour settings, or an original and a modified picture, into a LUT file (REQ-393 to REQ-401). It uses the library without audio and speech, uses no network and ships without ffmpeg; the only process it starts is the editor, when a LUT is sent to it ([code-timer-vignette.md](code-timer-vignette.md)).
 
 ## Modules
 

@@ -902,3 +902,21 @@ fn take_screenshot_captures_the_picture_without_anything_over_it() {
     assert!(!h.app.shooting);
     assert_eq!(h.app.status, "The screenshot could not be taken");
 }
+
+// covers: REQ-412
+// covers: REQ-413
+#[test]
+fn an_audio_file_shows_bars_and_stop_instead_of_picture_menus() {
+    let d = tempfile::tempdir().unwrap();
+    let mut h = Harness::new(state(d.path()));
+    open_video(&mut h, d.path(), "song.mp3");
+    assert!(h.app.sound.is_some());
+    assert!(h.has("Stop"));
+    assert!(!h.has("Subtitles") && !h.has("Audio"));
+    h.click_label("File");
+    assert!(!h.has("Take screenshot"));
+    let area = Rect::from_min_size(Pos2::ZERO, vec2(200.0, 100.0));
+    let bars = crate::ui::bar_rects(area, &[0.0, 0.5, 1.0]);
+    assert_eq!(bars[0].height(), 0.0);
+    assert!((bars[2].height() - 2.0 * bars[1].height()).abs() < 0.01);
+}

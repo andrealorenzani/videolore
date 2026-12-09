@@ -83,7 +83,7 @@ fn centre_with(env: &Env, p: &Project, at: Micros, src: Source) -> [i32; 3] {
     let dir = tempfile::tempdir().unwrap();
     let r =
         render::still_args(p, at, &eg, env.info.version, &dir.path().join("g.txt"), src).unwrap();
-    render::write_command_files(dir.path(), &r.command_files, &r.lut_files).unwrap();
+    render::write_command_files(dir.path(), &r.command_files, &r.lut_files, &r.mask_files).unwrap();
     let o = Command::new(&env.info.ffmpeg)
         .args(&r.args)
         .current_dir(dir.path())

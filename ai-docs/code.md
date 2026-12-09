@@ -2,6 +2,14 @@
 
 <!-- AI-only. Owner: principal-engineer. Find a paragraph: grep -n here, then sed -n 'A,Bp' <doc>. Regenerate the index: scripts/doc-index.sh docs/code*.md. Code facts: scripts/code-map.sh, req-code.sh, symbol.sh, module-deps.sh (docs/scripts.md). Earlier versions: git and releases/. -->
 
+## 4.1.0 (REQ-403..414): facts, deviations, debt (code: docs/code-timer-vignette.md)
+- Upgrades done (guard `tests/dependencies.rs`); `ahash` now 0.8.16 (the 3.3.1 hold is lifted). `ureq` 3.6 `rustls-no-provider` + direct `rustls` with `ring`; `default_provider` is deprecated (allow in `stt.rs`).
+- Deviations: vignette masks made in `write_command_files` (ADR-313 said a preparation thread); handoff start argument is never read (the receiver only reads its own inbox), so no path check of it; received LUT is `received/generator-<12 hex>.cube` in the per-user data folder (`handoff::received_root`, `Link::received`); a `--handoff` start = new project + favourites (a project has no place to hold an unused LUT); player got a Stop button for audio only (REQ-413 asks for Stop); the generator got a size selector next to Send.
+- Suite 2026-12-09: fmt, clippy (default, no-default), test (1120 lib, 137 integration, player 65+5, recorder 49+7+1, generator 9), line 94.2 %, feature 392/392, deny, notices. Timing gates (`align::tests::ten_thousand_cues_*`, `v22::the_blurred_fill_*`, `ui::tests::borders_and_popups_*`) fail with load > ~20 from other work: wait, rerun the whole suite.
+- egui 0.38 traps for UI tests: labels with hover text and scroll bars are AccessKit nodes (pick the keyframe bar by its hint text); `ux_tests::best` breaks ties by position (node order is a hash); a `ScrollArea` is at least 64 px high unless `min_scrolled_height(0.0)`; popup rows must be few (a footer button below `max_height` is clipped and unclickable).
+- Coverage with the target on `/`: `CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0`.
+- Debt: macOS bundles may not be siblings (as ADR-184); a second editor window does not receive; audio decode errors in the player are silent; not tried on a real display or between installed programs.
+
 ## 4.0.1 (REQ-390..402): facts, deviations, debt
 - Pin: BtbN autobuild-2026-11-30-12-45 (9.1-7-gb19b76de55) + Riedl macOS 9.1 (`1795207104_9.1`). A bump also touches CONTRIBUTING.md and `Version:` in packaging/notices/third-party*.txt (tests/ffmpeg_pin.rs). README ffmpeg badge is the documenter's.
 - New: `src/grade/`, `src/lut/{fit,write}.rs`, `Lut::{from_fn,sample}`, crate `lut-generator/` (docs/code-lut-generator.md).
@@ -28,6 +36,7 @@
 - 3.1.2 recorder: depends on `videolore` with NO features; cpal only windows/macos; deps `jiff`, macOS `block2`, `objc2-core-audio`, `objc2-core-foundation`; macOS computer sound = own tap + private device (`macos::SystemTap`); sources opened first, screen last, `-isync <screen>` on pulse inputs; avfoundation input by name `Capture screen N`; TCP audio always stereo; weak CoreAudio via `.cargo/config.toml` `-weak_framework`, CI `nm -m`; all `unsafe` in `macos.rs`. Editor fix `AppState.probe_rejected`.
 
 ## Requirement -> test (recent; older: scripts/req-code.sh)
+- 403..405 `handoff/tests.rs`, `app/handoff/tests.rs`, generator the_editors_picture_*, `v41.rs:a_lut_of_the_generator_*`; 406..408 `timer.rs`, `app/v41_tests.rs`, `v41.rs:an_exported_timer_*`; 409..411 `vignette.rs`, `ui/vignette_box.rs`, `app/v41_tests.rs`, `v41.rs:the_vignette_*`; persistence `project/v18_tests.rs`; 412/413 `player/src/{spectrum,tests,ui_tests}.rs`, `player/tests/ffmpeg.rs`; 414 `tests/dependencies.rs`.
 - 390..392 `tests/page.rs`; 393 `lut-generator/tests/generator.rs` the_sample_*, the_window_has_*; 394/395 `src/grade/tests.rs`; 396 every_change_*, the_same_settings_*; 397 `lut/fit.rs`, a_pair_of_pictures_*; 398 `lut/write.rs`, the_export_*; 399 png_and_jpeg_*; 400 `tests/lut_generator_quality.rs`; 401 `installer/tests/setup.rs`, `packaging.rs`, generator the_window_is_named_*; 402 `tests/ffmpeg_pin.rs`.
 - 378..381 `bullet.rs`, `timeline/v33_tests.rs`, `app/v33_tests.rs`, `ui/clip_ux_tests.rs`, `v33.rs`; 382 `v33.rs:a_360_export_*`; 383/384 `timeline/v33_tests.rs`, `v33.rs:a_cross_dissolve_*`; 385 `v33.rs:fades_come_from_white_*`; 386 `added.rs`, `v33.rs:a_mixed_track_*`; 387 `v33.rs:separate_tracks_*`, `an_audio_only_*`, player `the_audio_menu_lists_every_track_*`; 388 `installer/tests/setup.rs`, `installer/src/payload.rs`, `ffmpeg.rs`, `packaging.rs`; 389 `packaging.rs:a_release_has_one_installer_*`.
 - 367 `ui/ruler.rs` marks_*, `timeline_aids_ux_tests` the_ruler_*; 368 `a_line_follows_the_pointer_*`; 369 `strips/tests.rs`, `each_clip_shows_snapshots_*`, `v32.rs` the_snapshots_*; 370 `the_settings_switch_*`, `imports_tests` the_strip_setting_*; 371..373 `nested/tests.rs`, `imports_tests.rs`, `v15_tests` format_16_*, `v32.rs`; 372 `every_import_asks_first_*`, `the_file_menu_imports_*`; 374 `playlist.rs` order_tests, player `next_and_previous_follow_*`, `the_playlist_menu_*`; 375 the_total_*; 376 `screenshot.rs`, a_screenshot_is_written_*, take_screenshot_*; 377 screen-spy `the_mixed_track_*`, `tests/ffmpeg.rs` steady_noise_*, the_noise_reduction_does_not_move_*.
@@ -47,7 +56,7 @@
 - CI shell: ubuntu-24.04 runner has no `xmllint` (`python3 -I` minidom); `! cmd` never fails a `bash -e` step; macOS bash 3.2 does not stop on a failed `[[ ]]` (`|| exit 1`). Installer-config steps replay in `docker run -i ubuntu:24.04` (tar over stdin).
 - A new packaged file: `release_assets` + `package.sh` + build.yml globs + packaging tests. `rm -rf "$a/$b"` in a heredoc is refused by the harness: write `${a:?}`.
 - Schema bump: `sed` over `schema_version` in tests also needs `TooNew(n)` in project*.rs.
-- egui 0.37: `App::ui`, `run_ui`, `Id::unique`; screenshot `Context::request_screenshot` (tests take `ViewportCommand::Screenshot` from `FullOutput::viewport_output`, call `complete`); FullOutput with texture deltas panics on drop (`drop_without_applying_deltas`); a drag starts a few px after the press; `RawInput` has no modifiers (`Event::ModifiersChanged`).
+- egui 0.38: textures `resolution_vec2()`, `ColorImage` `resolution()`/`pixels()`; `App::ui`, `run_ui`, `Id::unique`; screenshot `Context::request_screenshot` (tests take `ViewportCommand::Screenshot` from `FullOutput::viewport_output`, call `complete`); FullOutput with texture deltas panics on drop (`drop_without_applying_deltas`); a drag starts a few px after the press; `RawInput` has no modifiers (`Event::ModifiersChanged`).
 - UI tests: AccessKit node order is not stable (pick row buttons by rect y, click exact labels, `popups::instance_label`); the Effects section holds 9-10 rows at 1280x800 (lower rows: 1000 px window); timeline zoom below "fit" is clamped (derive spacings from `app.zoom`); Settings "Appearance and start-up" needs a wheel scroll before and after opening; the player's Escape does not close a menu.
 - Test helpers: `app::imports_tests::runner`, `nested::tests::write_project`, `strips::tests::pictures`, `app_tests::{rig, rig_with, Options, World, Scripted}` (recorder; `ffmpeg::fake` is cfg(test) of the lib only). Fonts: unique nine-character family names, `fonts::install_patched`; `include!` of tests/support/patched_font.rs needs `extern crate self as videolore`. Test filters match module paths.
 - Methods in an app/ (or timeline/) child need `pub(super)`; `use super::*` sees the parent's imports. Dispatch areas keep `?`/`return` inside a closure + `pass`.
@@ -160,19 +169,19 @@
 - docs/code-index.md § Programs and start-up — L5-15 (11 lines)
 - docs/code-index.md § Application core — L16-25 (10 lines)
 - docs/code-index.md § Media and project model — L26-34 (9 lines)
-- docs/code-index.md § Effects — L35-45 (11 lines)
-- docs/code-index.md § Order of the effects and the Applied effects column — L46-50 (5 lines)
-- docs/code-index.md § Overlap media and picture items — L51-57 (7 lines)
-- docs/code-index.md § Subtitles and texts — L58-67 (10 lines)
-- docs/code-index.md § 360° video — L68-72 (5 lines)
-- docs/code-index.md § Preview — L73-77 (5 lines)
-- docs/code-index.md § Export — L78-83 (6 lines)
-- docs/code-index.md § Hardware export ([code-hardware.md](code-hardware.md)) — L84-89 (6 lines)
-- docs/code-index.md § Interface — L90-97 (8 lines)
-- docs/code-index.md § videolore player — L98-100 (3 lines)
-- docs/code-index.md § videolore screen spy ([code-screen-spy.md](code-screen-spy.md)) — L101-103 (3 lines)
-- docs/code-index.md § videolore LUT generator ([code-lut-generator.md](code-lut-generator.md)) — L104-106 (3 lines)
-- docs/code-index.md § Packaging, build and quality — L107-112 (6 lines)
+- docs/code-index.md § Effects — L35-49 (15 lines)
+- docs/code-index.md § Order of the effects and the Applied effects column — L50-54 (5 lines)
+- docs/code-index.md § Overlap media and picture items — L55-61 (7 lines)
+- docs/code-index.md § Subtitles and texts — L62-71 (10 lines)
+- docs/code-index.md § 360° video — L72-76 (5 lines)
+- docs/code-index.md § Preview — L77-81 (5 lines)
+- docs/code-index.md § Export — L82-87 (6 lines)
+- docs/code-index.md § Hardware export ([code-hardware.md](code-hardware.md)) — L88-93 (6 lines)
+- docs/code-index.md § Interface — L94-101 (8 lines)
+- docs/code-index.md § videolore player — L102-105 (4 lines)
+- docs/code-index.md § videolore screen spy ([code-screen-spy.md](code-screen-spy.md)) — L106-108 (3 lines)
+- docs/code-index.md § videolore LUT generator ([code-lut-generator.md](code-lut-generator.md)) — L109-111 (3 lines)
+- docs/code-index.md § Packaging, build and quality — L112-117 (6 lines)
 - docs/code-layers.md § Code — effect order, overlaps and project formats 12 to 14 (2.1.0 to 2.3.0) — L1-4 (4 lines)
 - docs/code-layers.md § Large LUTs and their preparation (REQ-300, 301, 312) — L5-16 (12 lines)
 - docs/code-layers.md § Text and subtitle styles (REQ-306 to 310, 318, 319, 323, 333) — L17-22 (6 lines)
@@ -196,21 +205,22 @@
 - docs/code-lut.md § Verification of `lut3d` — L70-77 (8 lines)
 - docs/code-lut.md § Tests — L78-85 (8 lines)
 - docs/code-lut.md § Known limits — L86-89 (4 lines)
-- docs/code.md § Code — L1-34 (34 lines)
-- docs/code.md § How to add an effect or a command — L35-39 (5 lines)
-- docs/code.md § Build, test, run — L40-54 (15 lines)
-- docs/code.md § System requirements for building — L55-60 (6 lines)
-- docs/code.md § Settings and machine detection — L61-63 (3 lines)
-- docs/code.md § CPU baseline for speech recognition — L64-66 (3 lines)
-- docs/code.md § Cargo features — L67-74 (8 lines)
-- docs/code.md § Finding ffmpeg — L75-77 (3 lines)
-- docs/code.md § Dependencies — L78-104 (27 lines)
+- docs/code.md § Code — L1-35 (35 lines)
+- docs/code.md § How to add an effect or a command — L36-40 (5 lines)
+- docs/code.md § Build, test, run — L41-55 (15 lines)
+- docs/code.md § System requirements for building — L56-61 (6 lines)
+- docs/code.md § Settings and machine detection — L62-64 (3 lines)
+- docs/code.md § CPU baseline for speech recognition — L65-67 (3 lines)
+- docs/code.md § Cargo features — L68-75 (8 lines)
+- docs/code.md § Finding ffmpeg — L76-78 (3 lines)
+- docs/code.md § Dependencies — L79-105 (27 lines)
 - docs/code-measurements.md § Code — measurements — L1-4 (4 lines)
 - docs/code-measurements.md § Rendering — L5-11 (7 lines)
 - docs/code-measurements.md § LUTs — L12-15 (4 lines)
 - docs/code-measurements.md § Hardware export (REQ-315, 2.2.0, system ffmpeg 6.1.1, VA-API H.264) — L16-27 (12 lines)
 - docs/code-measurements.md § Speech — L28-31 (4 lines)
-- docs/code-measurements.md § Build and suite — L32-34 (3 lines)
+- docs/code-measurements.md § Build and suite — L32-35 (4 lines)
+- docs/code-measurements.md § 4.1.0: vignette, frame send, histogram — L36-41 (6 lines)
 - docs/code-modules.md § Code — patterns and conventions — L1-4 (4 lines)
 - docs/code-modules.md § Main patterns — L5-22 (18 lines)
 - docs/code-modules.md § Module structure — L23-28 (6 lines)
@@ -280,6 +290,13 @@
 - docs/code-timeline-project.md § Project format 16 (REQ-029) — L23-25 (3 lines)
 - docs/code-timeline-project.md § Tests — L26-28 (3 lines)
 - docs/code-timeline-project.md § Known limits — L29-33 (5 lines)
+- docs/code-timer-vignette.md § Timer, vignette, audio in the player and the LUT round trip (4.1.0) — L1-4 (4 lines)
+- docs/code-timer-vignette.md § Timer (REQ-406 to REQ-408) — L5-15 (11 lines)
+- docs/code-timer-vignette.md § Vignette (REQ-409 to REQ-411) — L16-27 (12 lines)
+- docs/code-timer-vignette.md § Audio files in the player (REQ-412, REQ-413) — L28-30 (3 lines)
+- docs/code-timer-vignette.md § LUT round trip (REQ-403 to REQ-405) — L31-36 (6 lines)
+- docs/code-timer-vignette.md § Project format 18 — L37-39 (3 lines)
+- docs/code-timer-vignette.md § Tests — L40-41 (2 lines)
 - docs/code-ui.md § Code — the window (UI) — L1-8 (8 lines)
 - docs/code-ui.md § Window structure — L9-23 (15 lines)
 - docs/code-ui.md § Layout — L24-47 (24 lines)

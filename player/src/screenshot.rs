@@ -21,10 +21,8 @@ pub struct Shot {
 /// The part of the capture `window` that shows the picture drawn at `picture` (points, with
 /// `pixels_per_point` pixels in each); `None` when none of it is in the capture.
 pub fn crop(window: &ColorImage, picture: Rect, pixels_per_point: f32) -> Option<Shot> {
-    let [w, h] = window.size;
-    if window.pixels.len() != w.checked_mul(h)? {
-        return None;
-    }
+    // the pixels always fill the size: `ColorImage` checks it when it is built
+    let [w, h] = window.resolution();
     // a float that is not a number or is negative becomes 0
     let edge = |v: f32, max: usize| ((v * pixels_per_point).round() as usize).min(max);
     let (x0, x1) = (edge(picture.min.x, w), edge(picture.max.x, w));
@@ -34,7 +32,7 @@ pub fn crop(window: &ColorImage, picture: Rect, pixels_per_point: f32) -> Option
     }
     let mut rgba = Vec::with_capacity((x1 - x0) * (y1 - y0) * 4);
     for y in y0..y1 {
-        for p in &window.pixels[y * w + x0..y * w + x1] {
+        for p in &window.pixels()[y * w + x0..y * w + x1] {
             // the window is opaque: its colours are kept as they are
             rgba.extend_from_slice(&[p.r(), p.g(), p.b(), 255]);
         }
@@ -139,9 +137,6 @@ mod tests {
         let outside = Rect::from_min_max(pos2(50.0, 0.0), pos2(60.0, 2.0));
         assert_eq!(crop(&window(), outside, 1.0), None);
         assert_eq!(crop(&window(), all, f32::NAN), None);
-        let mut damaged = window();
-        damaged.pixels.pop();
-        assert_eq!(crop(&damaged, all, 1.0), None);
     }
 
     // covers: REQ-376

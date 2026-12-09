@@ -36,6 +36,8 @@ pub struct Graph {
     /// The LUT tables the graph reads, each as `lut-<hash>.cube` in the working folder
     /// (written once per content by [`write_command_files`], ADR-206).
     pub lut_files: Vec<std::sync::Arc<crate::lut::Lut>>,
+    /// The vignette masks the graph reads, written by [`write_command_files`] (REQ-409).
+    pub mask_files: Vec<crate::vignette::MaskFiles>,
     /// The ambisonic sound turned by the camera that the graph reads as inputs (REQ-273): run
     /// [`crate::spatial::prepare`] for each into the working folder before ffmpeg starts.
     pub spatial: Vec<crate::spatial::SpatialJob>,
@@ -59,7 +61,11 @@ pub fn write_command_files(
     dir: &Path,
     files: &[(String, String)],
     luts: &[std::sync::Arc<crate::lut::Lut>],
+    masks: &[crate::vignette::MaskFiles],
 ) -> io::Result<()> {
+    for m in masks {
+        m.write(dir)?;
+    }
     for l in luts {
         crate::lut::store::write_copy(dir, l)?;
     }
@@ -795,6 +801,9 @@ pub fn build_graph_pics(
     let g = &spec.geometry;
     let mut command_files: Vec<(String, String)> = Vec::new();
     let mut lut_files: Vec<std::sync::Arc<crate::lut::Lut>> = Vec::new();
+    let mut mask_files: Vec<crate::vignette::MaskFiles> = Vec::new();
+    // the background alone is made without the vignette, which goes over the composed frame
+    let vignettes = !matches!(bg, Background::Only);
     let separate = if spec.audio && spec.separate {
         separate_ordinals(segs)
     } else {
@@ -1026,7 +1035,16 @@ pub fn build_graph_pics(
                     pics: &seg_pics[i],
                     sphere: s.sphere.is_some(),
                 };
-                steps::chain(&mut parts, &ctx, c, (&mut lut_files, &mut command_files))
+                steps::chain(
+                    &mut parts,
+                    &ctx,
+                    c,
+                    steps::Files {
+                        luts: &mut lut_files,
+                        documents: &mut command_files,
+                        masks: &mut mask_files,
+                    },
+                )
             } else {
                 if let Some(f) = fr {
                     c = compose_frame(&mut parts, i, s, f, spec, c, bg);
@@ -1039,6 +1057,17 @@ pub fn build_graph_pics(
                             pf = spec.pix_fmt
                         ));
                     }
+                }
+                // the vignette goes over the composed picture, before the fades (REQ-409)
+                if let Some(v) = s.vignette.filter(|_| vignettes) {
+                    let look = vignette::Look {
+                        label: format!("vg{i}"),
+                        vignette: v,
+                        size: outer,
+                        layer: false,
+                        end: spec.pix_fmt,
+                    };
+                    c = vignette::apply(&mut parts, c, &look, &mut mask_files);
                 }
                 // two frames: sources often start a few milliseconds late, which costs one
                 let early = if s.to_black {
@@ -1319,6 +1348,7 @@ pub fn build_graph_pics(
         graph: parts.join(";"),
         command_files,
         lut_files,
+        mask_files,
         spatial: spatial_jobs,
         separate: separate
             .into_iter()

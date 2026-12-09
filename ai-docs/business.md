@@ -7,18 +7,19 @@ AI-only notes. Only the product-manager edits this file and its sub-documents. D
 - docs/business.md § Purpose — L3-7 (5 lines)
 - docs/business.md § Users — L8-15 (8 lines)
 - docs/business.md § Constraints — L16-22 (7 lines)
-- docs/business.md § Key decisions — L23-44 (22 lines)
-- docs/business.md § Documents — L45-47 (3 lines)
-- docs/business.md § Editing and projects — L48-55 (8 lines)
-- docs/business.md § Effects and frame — L56-65 (10 lines)
-- docs/business.md § Text and subtitles — L66-72 (7 lines)
-- docs/business.md § Picture, 360 and LUT — L73-80 (8 lines)
-- docs/business.md § Export, audio and performance — L81-87 (7 lines)
-- docs/business.md § Player and installation — L88-94 (7 lines)
-- docs/business.md § Community — L95-97 (3 lines)
-- docs/business.md § Versions 3.1.0 to 3.3.0 — L98-105 (8 lines)
-- docs/business.md § Known limitations — L106-108 (3 lines)
-- docs/business.md § Out of scope — L109-115 (7 lines)
+- docs/business.md § Key decisions — L23-45 (23 lines; 4.1.0 bullet L43)
+- docs/business.md § Documents — L46-48 (3 lines)
+- docs/business.md § Editing and projects — L49-56 (8 lines)
+- docs/business.md § Effects and frame — L57-67 (11 lines; timer-vignette line L65)
+- docs/business.md § Text and subtitles — L68-74 (7 lines)
+- docs/business.md § Picture, 360 and LUT — L75-82 (8 lines)
+- docs/business.md § Export, audio and performance — L83-89 (7 lines)
+- docs/business.md § Player and installation — L90-96 (7 lines)
+- docs/business.md § Community — L97-99 (3 lines)
+- docs/business.md § Versions 3.1.0 to 3.3.0 — L100-107 (8 lines)
+- docs/business.md § 4.1.0 (built) — L108-114 (7 lines)
+- docs/business.md § Known limitations — L115-117 (3 lines)
+- docs/business.md § Out of scope — L118-125 (8 lines)
 - docs/business-editing.md § intro — L1-4 (4 lines)
 - docs/business-editing.md § Features — L5-13 (9 lines)
 - docs/business-editing.md § Requirements — L14-15 (2 lines)
@@ -54,7 +55,13 @@ AI-only notes. Only the product-manager edits this file and its sub-documents. D
 - docs/business-effects.md § intro — L1-6 (6 lines)
 - docs/business-effects.md § Requirements — L7-8 (2 lines)
 - docs/business-effects.md § Effects (REQ-075, 107, 082, 147, 076, 077) — L9-26 (18 lines)
-- docs/business-effects.md § Key decisions — L27-30 (4 lines)
+- docs/business-effects.md § Key decisions — L27-31 (5 lines; 4.1.0 pointer L28)
+- docs/business-timer-vignette.md § title — L1-4 (4 lines; 4.1.0)
+- docs/business-timer-vignette.md § Users — L5-8 (4 lines)
+- docs/business-timer-vignette.md § Features — L9-12 (4 lines)
+- docs/business-timer-vignette.md § Requirements (REQ-406..411) — L13-20 (8 lines)
+- docs/business-timer-vignette.md § Key decisions (4.1.0) — L21-25 (5 lines)
+- docs/business-timer-vignette.md § Out of scope — L26-28 (3 lines)
 - docs/business-text.md § intro — L1-6 (6 lines)
 - docs/business-text.md § Features — L7-15 (9 lines)
 - docs/business-text.md § Requirements (REQ-108..111, 115, 116) — L16-17 (2 lines)
@@ -147,37 +154,39 @@ AI-only notes. Only the product-manager edits this file and its sub-documents. D
 - docs/business-splash.md § Known limitations — L29-34 (6 lines)
 - docs/business-splash.md § Out of scope — L35-36 (2 lines)
 - docs/business-lut.md § intro — L1-6 (6 lines)
-- docs/business-lut.md § Features — L7-13 (7 lines)
-- docs/business-lut.md § Requirements — L14-15 (2 lines)
-- docs/business-lut.md § Apply LUT (REQ-135) — L16-18 (3 lines)
-- docs/business-lut.md § LUT files and export (REQ-136) — L19-21 (3 lines)
-- docs/business-lut.md § Project file (REQ-137) — L22-24 (3 lines)
-- docs/business-lut.md § Importing the user's LUT files (2.1.0; REQ-300, 301) — L25-29 (5 lines)
-- docs/business-lut.md § Key decisions — L30-35 (6 lines)
-- docs/business-lut.md § Known limitations — L36-40 (5 lines)
-- docs/business-lut.md § Out of scope — L41-43 (3 lines)
+- docs/business-lut.md § Features — L7-14 (8 lines; round-trip bullet L14)
+- docs/business-lut.md § Requirements — L15-16 (2 lines)
+- docs/business-lut.md § Apply LUT (REQ-135) — L17-19 (3 lines)
+- docs/business-lut.md § LUT files and export (REQ-136) — L20-22 (3 lines)
+- docs/business-lut.md § Project file (REQ-137) — L23-25 (3 lines)
+- docs/business-lut.md § Importing the user's LUT files (2.1.0; REQ-300, 301) — L26-30 (5 lines)
+- docs/business-lut.md § Key decisions — L31-36 (6 lines)
+- docs/business-lut.md § Known limitations — L37-41 (5 lines)
+- docs/business-lut.md § Out of scope — L42-44 (3 lines)
 - docs/business-lut-generator.md § title — L1-6 (6 lines; 4.0.1)
 - docs/business-lut-generator.md § Users — L7-10 (4 lines)
 - docs/business-lut-generator.md § Features — L11-18 (8 lines)
 - docs/business-lut-generator.md § Requirements (REQ-393..401) — L19-29 (11 lines)
 - docs/business-lut-generator.md § Key decisions — L30-35 (6 lines)
-- docs/business-lut-generator.md § Out of scope — L36-38 (3 lines)
-- docs/business-lut-generator.md § Known limitations (REQ-400 and .3dl limits) — L39-44 (6 lines)
-- docs/business-lut-generator.md § Decisions (4.0.1) — L45-47 (3 lines)
+- docs/business-lut-generator.md § Round trip with the editor (REQ-403..405, 4.1.0) — L36-41 (6 lines)
+- docs/business-lut-generator.md § Out of scope — L42-44 (3 lines)
+- docs/business-lut-generator.md § Known limitations (REQ-400 and .3dl limits) — L45-50 (6 lines)
+- docs/business-lut-generator.md § Decisions (4.0.1) — L51-53 (3 lines)
 - docs/business-player.md § intro — L1-6 (6 lines)
-- docs/business-player.md § Features — L7-15 (9 lines)
-- docs/business-player.md § Requirements — L16-17 (2 lines)
-- docs/business-player.md § The program (REQ-138) — L18-20 (3 lines)
-- docs/business-player.md § 360 video (REQ-139) — L21-23 (3 lines)
-- docs/business-player.md § Subtitles (REQ-140) — L24-26 (3 lines)
-- docs/business-player.md § Audio track (REQ-338) — L27-29 (3 lines)
-- docs/business-player.md § Full screen (REQ-141) — L30-32 (3 lines)
-- docs/business-player.md § Start screen (REQ-150) — L33-35 (3 lines)
-- docs/business-player.md § Opening, preferences and playlist (REQ-248..256, 355, 356) — L36-48 (13 lines)
-- docs/business-player.md § Playlist and picture (REQ-374..376, 3.2.0) — L49-53 (5 lines)
-- docs/business-player.md § Key decisions — L54-59 (6 lines)
-- docs/business-player.md § Known limitations — L60-67 (8 lines)
-- docs/business-player.md § Out of scope — L68-71 (4 lines)
+- docs/business-player.md § Features — L7-16 (10 lines; audio files bullet L16)
+- docs/business-player.md § Requirements — L17-18 (2 lines)
+- docs/business-player.md § The program (REQ-138) — L19-21 (3 lines)
+- docs/business-player.md § 360 video (REQ-139) — L22-24 (3 lines)
+- docs/business-player.md § Subtitles (REQ-140) — L25-27 (3 lines)
+- docs/business-player.md § Audio track (REQ-338) — L28-30 (3 lines)
+- docs/business-player.md § Full screen (REQ-141) — L31-33 (3 lines)
+- docs/business-player.md § Start screen (REQ-150) — L34-36 (3 lines)
+- docs/business-player.md § Opening, preferences and playlist (REQ-248..256, 355, 356) — L37-49 (13 lines)
+- docs/business-player.md § Playlist and picture (REQ-374..376, 3.2.0) — L50-54 (5 lines)
+- docs/business-player.md § Audio files (REQ-412, 413, 4.1.0) — L55-58 (4 lines)
+- docs/business-player.md § Key decisions — L59-64 (6 lines)
+- docs/business-player.md § Known limitations — L65-72 (8 lines)
+- docs/business-player.md § Out of scope — L73-76 (4 lines)
 - docs/business-screen-spy.md § intro — L1-6 (6 lines)
 - docs/business-screen-spy.md § Features (3.1.2) — L7-15 (9 lines)
 - docs/business-screen-spy.md § Requirements (intro) — L16-17 (2 lines)
@@ -246,8 +255,9 @@ AI-only notes. Only the product-manager edits this file and its sub-documents. D
 - docs/business-platforms.md § Installers and file managers (REQ-229, 231) — L11-14 (4 lines)
 - docs/business-platforms.md § Windows and Linux: one window (REQ-230) — L15-17 (3 lines)
 - docs/business-platforms.md § macOS and Wayland (REQ-232, 233) — L18-21 (4 lines)
-- docs/business-platforms.md § Key decisions — L22-27 (6 lines)
-- docs/business-platforms.md § Out of scope — L28-30 (3 lines)
+- docs/business-platforms.md § Libraries (REQ-414, 4.1.0) — L22-24 (3 lines)
+- docs/business-platforms.md § Key decisions — L25-30 (6 lines)
+- docs/business-platforms.md § Out of scope — L31-33 (3 lines)
 - docs/business-interface.md § intro — L1-4 (4 lines)
 - docs/business-interface.md § Window and popups (REQ-234..239) — L5-12 (8 lines)
 - docs/business-interface.md § Toolbar and shortcuts (REQ-240..242, 247) — L13-18 (6 lines)
@@ -340,7 +350,7 @@ Line range convention: heading to the line before the next heading. Re-check aft
   - § Assumptions — L68-71 (4 lines)
 
 ## Status (STATUS 3.3.0, updated at RELEASE 3.3.1)
-- Implemented: all REQ-001..402 except REQ-177 and REQ-315 (planned); REQ-333 reads "(implemented; replaced by REQ-334)". Planned (not met, measured result in the text): REQ-177 (accuracy target: 43% speech-region, 82% Fast) and REQ-315 (integrated graphics, about 9% against 20%). Unassigned: REQ-353, 354. Removed: REQ-283 (line kept). Implemented at 4.0.1 (STATUS 2026-12-02): REQ-390..402 (see below). Next free ID: REQ-403.
+- Implemented: all REQ-001..402 except REQ-177 and REQ-315 (planned); REQ-333 reads "(implemented; replaced by REQ-334)". Planned (not met, measured result in the text): REQ-177 (accuracy target: 43% speech-region, 82% Fast) and REQ-315 (integrated graphics, about 9% against 20%). Unassigned: REQ-353, 354. Removed: REQ-283 (line kept). Implemented at 4.0.1 (STATUS 2026-12-02): REQ-390..402 (see below). Implemented at 4.1.0 (STATUS 2026-12-09): REQ-403..414 (see STATUS 4.1.0 below). Next free ID: REQ-415.
 - Latest STATUS per version: 3.1.0 (2026-11-24), 3.1.2 (2026-11-26; 16 requirements), 3.1.3 (2026-11-26; 8), 3.2.0 (2026-11-28; 11), 3.3.0 (2026-11-30; 12; pending STATUS amendments of REQ-011, 040, 041, 042, 341, 388, 389 applied). The texts of each version are in docs/business.md "Versions 3.1.0 to 3.3.0" and the owning documents.
 - Open questions: none.
 - Open for Andrea (roadmap, not blocking): the second speech clip and the decisions REQ-177 and REQ-315; manual checks 36-37, 38-41, 42-50 and 51-57 (docs/business-verification.md); assumptions A-3.3-2, A-3.3-3, A-3.3-5, A-3.3-6 (not confirmed at STATUS 3.3.0); manual steps of 3.1.3 on github.com and the mailbox community@andrealorenzani.name.
@@ -439,5 +449,38 @@ Line range convention: heading to the line before the next heading. Re-check aft
 - Future work for other agents: architect: the ffmpeg fixed build (pin first in the batch, REQ-402), the pair math (colour pairs to LUT, interpolation outside the pair), the generator's module layout and the quality test, the installer and packaging with four programs (stage, zip, AppImage entry, .pkg component); principal-engineer: page REQ-390..392 in github_page/ (image left-aligned, popups for each "More in this release" item, timeline at the end), the generator's download entries, the pin test (REQ-402); documenter: roadmap items for REQ-390..402, the new doc link, installer text naming four programs when built.
 - Changes at PLAN and REFINE 4.0.1: docs/business-quality.md (REQ-390..392), docs/business-lut-generator.md (new; decisions), docs/business-install.md (REQ-402; installer line), docs/business.md (Users, Documents, Key decisions, Out of scope, installer line), docs/business-lut.md (Out of scope pointer), ai-docs/business-requirements.md (map).
 
+## PLAN 4.1.0 (2026-12-08; target 4.1.0; Andrea's five items)
+- Scope: all five items of the request go into 4.1.0: LUT round trip (REQ-403..405), timer (406..408), vignette (409..411), player audio files with histogram (412, 413), library upgrades (414). Human docs: docs/business-timer-vignette.md (new), docs/business-lut-generator.md (round trip section), docs/business-player.md (audio files), docs/business-platforms.md (libraries), docs/business-effects.md and docs/business-lut.md (pointers), docs/business.md (Key decisions, Documents, Planned 4.1.0, Out of scope).
+- Impact on existing: REQ-075 is amended by two new rows (Vignette after Apply LUT, Add Timer after Add Text; texts in 406 and 409). REQ-412 amends REQ-138 and REQ-254 (audio files in the player; not renumbered). The timer and the vignette are new project data: the architect decides the project format number (a new format is expected; older versions refuse it, REQ-029).
+- [MINOR] Timer is a picture item (like text, own start and length, own lane, box moved and resized), not a clip effect; the request's "effect" is read as an Effects list row. Andrea may change it.
+- [MINOR] Timer defaults: countdown or growing (default countdown, set time in popup); minutes do not wrap; Fade out at zero default off; fade length 1 s.
+- [MINOR] Vignette is a clip effect (drag, popup, whole-video copies per REQ-147), no keyframes. Defaults: Dark edge 50%, Bright centre 20%, Softness 80%, circle centred with diameter 80% of the shorter side, Keep circle off.
+- [MINOR] Player histogram = live frequency bars, frozen on pause, empty on Stop; audio files share the playlist with videos; no 360, subtitles, Audio menu or screenshot for audio.
+- [MINOR] Send frame = the picture as shown in the preview at the playhead. Received LUT = Apply LUT of the clip the frame came from, replacing its LUT, one undo step.
+- [MINOR] Library upgrade = every crate and bundled library with a newer release; kept old only with a written reason; ffmpeg stays on its fixed build (REQ-402) unless a newer fixed build exists. No visible change allowed.
+- Rejected: timer as a clip effect with keyframes; a waveform in the player; a network channel between the programs (offline rule).
+- Assumptions: A-4.1-1 the two programs exchange data on the same computer only; A-4.1-2 the vignette and timer are shown on the flat picture; 360 behaviour not specified (MINOR).
+- Risks: R-41-1 the library upgrade is large and can break behaviour that the tests do not cover (quality suite and a manual pass of export and preview are needed); R-41-2 a frame send of a large picture may be slow (preview copy used); R-41-3 a histogram in the player costs CPU during audio playback; R-41-4 timer minutes above 59 may look odd (MINOR, stated).
+
+## REFINE 4.1.0 (2026-12-08)
+- DECIDED Q-41-1 (Andrea, REFINE 2026-12-08), option (a): a LUT sent from the generator to an editor that is installed but not open starts the editor, which opens a new unsaved project holding the received LUT; the user applies it to a clip from Apply LUT. REQ-405 text changed (acceptance added); docs/business-lut-generator.md (round trip) and docs/business.md (Planned 4.1.0 line) changed. No change to REQ-403, REQ-404. Neither installed: message, nothing changes (unchanged).
+- [MINOR] The LUT is held by the new project only; it is not applied to any clip by the send itself.
+
+## REFINE 4.1.0 (2nd, 2026-12-08; Andrea's three decisions)
+- DECIDED (Andrea, 2026-12-08) REQ-403: the picture sent to the generator is as shown in the preview except the clip's own Apply LUT (left out); other effects shown. Text amended in docs/business-lut-generator.md (same line, no line count change).
+- DECIDED (Andrea, 2026-12-08) REQ-404/405: a LUT with no clip context (generator picture imported from a file) arriving at an open editor is kept in the Apply LUT favourites (REQ-294) with a status line; no clip changes. Amended in REQ-404 and, by [MINOR] (the same rule for the editor started by a send, not stated by Andrea), in REQ-405. docs/business.md round-trip line updated.
+- DECIDED (Andrea, 2026-12-08) REQ-409: in a spherical 360 export the vignette is applied after the projection, fixed to the stored frame. Out of scope line in docs/business-timer-vignette.md narrowed: the timer on 360 stays unspecified (MINOR). Assumption A-4.1-2 is now: the vignette on 360 as REQ-409; timer on 360 not specified.
+- No new or removed requirement IDs; all 403-414 stay (planned). Index ranges unchanged (edits kept line counts).
+
+## STATUS 4.1.0 (2026-12-09; target 4.1.0)
+- Implemented: REQ-403..414 (12 ids, Principal Engineer's list; suite 392/392 features, line 94.2 % per code.md). Every one already read `(implemented)` in docs/business*.md; the status of the 4.1.0 items is no longer "planned" anywhere in the human docs (headings and index titles changed: docs/business.md "4.1.0 (built)", timer-vignette, lut-generator, player, platforms, effects, lut).
+- Requirement wording aligned to the Principal Engineer's deviations ([MINOR], no new IDs): REQ-404 the generator's Size selector sits next to Send LUT to videolore and sets the size (17/33/65, REQ-398); REQ-405 a send that starts the closed editor opens a new unsaved project whose Apply LUT favourites (REQ-294) hold the LUT, applied to a clip only by the user; REQ-413 the player's Stop button is offered for audio files only. docs/business.md round-trip line (Planned 4.1.0 block) follows REQ-405.
+- Deviations with no requirement change (kept in ai-docs/code.md): vignette masks made in write_command_files; a `--handoff` start argument is not read; received LUT stored as received/generator-<hex>.cube in the per-user data folder.
+- Product risks still open for 4.1.0: R-41-1 library upgrade not checked on a real display or other vendors' graphics (code.md: window on a real display not verified; Windows and macOS packaging of the generator not verified); R-41-2 and R-41-3 as in PLAN 4.1.0; `.3dl` and `.csp` read by other programs not verified.
+- Index refreshed by hand (titles only; no line count changed in docs/business*.md at this STATUS). Next session with a shell: run scripts/doc-index.sh.
+
+## Questions
+none (4.1.0).
+
 ## Open questions
-- none (Q-LG1 and Q-LG2 decided at REFINE 4.0.1).
+- none.

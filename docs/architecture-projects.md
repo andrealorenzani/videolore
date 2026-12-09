@@ -24,6 +24,7 @@ Projects are JSON files (`.vlproj`) with a format number. The writer always writ
 | 15 | 3.1.0 | per clip audio track (`Clip.audio_track`, not written when 0; ADR-245); the subtitle style "As subtitle track" (`as_track`); each media item records its audio tracks (`audio_tracks`, cached `ffprobe` data like the subtitle tracks); 1 to 15 open, newer refused (ADR-244) |
 | 16 | 3.2.0 | project as media: a media kind `Project` with its source path (ADR-279); every save writes 16 (ADR-280); 15 and older refuse it |
 | 17 | 3.3.0 | bullet time per clip (`Clip.bullet`, ADR-285 to 289); fade colours (`fade_in_colour`, `fade_out_colour`, ADR-291); added audio tracks (`Clip.added_tracks`, ADR-293); every save writes 17, 1 to 17 open, newer refused (ADR-292) |
+| 18 | 4.1.0 (planned) | timer items (`TextItem.timer`: mode, set time, fade at zero; ADR-312) and clip vignettes (`Clip.vignette`; ADR-313); every save writes 18, 1 to 18 open, newer refused (ADR-311) |
 
 - Nothing is written in versions 0.3.0, 0.4.0 or 1.1.0 (1.1 timeline markers are computed; layout and recent projects are settings).
 - **Why a new number for 2.2.0:** a 2.1.0 program would otherwise lose rows it does not know; older programs refuse 13 with their newer-version message (REQ-029). Migration 12 to 13 in memory; written on save only.

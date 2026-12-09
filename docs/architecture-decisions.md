@@ -180,5 +180,16 @@ Part of [Architecture](architecture.md). One line per decision: the choice and i
 - **Fourth program in the installers, the archives and the AppImage; no splash; no ffmpeg in its package (ADR-308).**
 - **Tests: pure parts unit-tested, quality on the sample picture, state with fakes (ADR-309); colour basis from vibrance, Hue/Saturation ranges and tonal weights (ADR-310).**
 
+## Planned in 4.1.0 (ADR-311 to 320)
+- **Project format 18: timer and vignette fields; older programs refuse the file (ADR-311).**
+- **Timer is a text item kind: one ASS event per second, zero fade by an ASS transform; 2 h limit (ADR-312).**
+- **Vignette is a clip effect after the LUT: two grey masks, multiply and screen; masks made once per size (ADR-313).**
+- **Vignette after the 360 projection, as the LUT; the spherical case is a question (ADR-314).**
+- **LUT round trip by files in a private folder, a lock for "open" and the sibling start; no socket, no network (ADR-315).**
+- **Frame sent as an 8-bit PNG at preview size; the receiver copies what it gets (ADR-316, 317).**
+- **Player audio files: a one-clip project with no video; the histogram is an own 2048-point FFT, no new crate (ADR-318).**
+- **Library upgrades: eframe 0.38, harfrust 0.16, skrifa 0.50, serde and serde_json, ureq 3.6, jiff 1.1, syn 3 (dev); winit and the ffmpeg pin kept with reasons (ADR-319).**
+- **New versions keep the 1.100 floor and GPL-3.0-compatible licences (ADR-320).**
+
 ## Open choices
-Listed in [risks](architecture-risks.md#open-product-decisions): the blur divisor, the picture item limits, the Faster target, REQ-177, the boxed shadow design, the default 360 choice.
+Listed in [risks](architecture-risks.md#open-product-decisions): the blur divisor, the picture item limits, the Faster target, REQ-177, the boxed shadow design, the default 360 choice. Decided by Andrea for 4.1.0 (Q-A2 to Q-A4): the frame sent without the clip's own Apply LUT, a LUT received without a clip kept in the Apply LUT favourites with a status line, the vignette after the 360 projection.

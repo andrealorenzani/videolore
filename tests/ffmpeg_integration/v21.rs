@@ -460,7 +460,8 @@ fn typewriter_shows_the_letters_of_the_word_on_their_times_and_not_the_next_word
             render::Source::Export,
         )
         .unwrap();
-        render::write_command_files(dir.path(), &r.command_files, &r.lut_files).unwrap();
+        render::write_command_files(dir.path(), &r.command_files, &r.lut_files, &r.mask_files)
+            .unwrap();
         std::fs::write(
             dir.path().join(videolore::ass::ASS_FILE),
             r.subtitles.as_ref().unwrap(),

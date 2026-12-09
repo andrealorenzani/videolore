@@ -35,6 +35,8 @@ mod v14_tests;
 mod v15_tests;
 #[cfg(test)]
 mod v17_tests;
+#[cfg(test)]
+mod v18_tests;
 pub use v13::Conversion;
 mod v9;
 
@@ -43,8 +45,9 @@ mod v9;
 /// keyframes; 6 since 1.4.0: text widths; 5 since 1.3.0: text items and 360 anchors; 4 since 1.2.6: subtitle sizes, the 360° switch and
 /// the camera paths; 3 since 1.2.0: clip volumes, fades at the video's edges, subtitle
 /// positions, subtitle tracks of media; 12 since 2.1.0: text shadows and the subtitle
-/// style settings; 14 since 2.3.0: overlap media, no crop). 13 is converted in memory when it is opened (`v13`).
-pub const SCHEMA_VERSION: u64 = 17;
+/// style settings; 14 since 2.3.0: overlap media, no crop; 18 since 4.1.0: timer items and clip
+/// vignettes). 13 is converted in memory when it is opened (`v13`).
+pub const SCHEMA_VERSION: u64 = 18;
 /// Oldest schema that can still be opened (0.1.x).
 pub const OLDEST_SCHEMA: u64 = 1;
 pub const MAX_PROJECT_BYTES: u64 = 96 * 1024 * 1024;
@@ -742,6 +745,7 @@ fn validate_clip_effects(
 ) {
     let (mut tracks, mut effects) = (0usize, 0usize);
     for c in &mut tl.clips {
+        c.vignette = c.vignette.map(crate::vignette::Vignette::clamped);
         let m = media.iter().find(|m| m.id == c.media);
         let count = m
             .and_then(|m| m.format.audio_tracks.as_ref())

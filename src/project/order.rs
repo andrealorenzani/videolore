@@ -46,6 +46,7 @@ impl Project {
                 scale: !tl.scale_keys(FrameTarget::Clip(c.id)).is_empty(),
                 moved: !tl.move_keys(FrameTarget::Clip(c.id)).is_empty(),
                 fade,
+                vignette: c.vignette.is_some(),
                 ..Default::default()
             };
             let mut sphere_texts = Vec::new();
@@ -210,7 +211,8 @@ impl Project {
                     | Row::Frame
                     | Row::Scale
                     | Row::Move
-                    | Row::Fade => true,
+                    | Row::Fade
+                    | Row::Vignette => true,
                 };
                 if ok && !rows.contains(r) {
                     rows.push(*r);

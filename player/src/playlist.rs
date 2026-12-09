@@ -16,11 +16,17 @@ pub const VIDEO_EXT: &[&str] = &[
     "mp4", "mov", "m4v", "mkv", "webm", "avi", "mts", "m2ts", "ts",
 ];
 
-/// True for a file name with a video extension.
-pub fn is_video(p: &Path) -> bool {
-    p.extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| VIDEO_EXT.iter().any(|v| v.eq_ignore_ascii_case(e)))
+/// The audio types, the ones the editor imports (REQ-002, REQ-412).
+pub const AUDIO_EXT: &[&str] = &["mp3", "m4a", "aac", "wav", "flac", "ogg", "opus"];
+
+/// True for a file name with a video or audio extension.
+pub fn is_playable(p: &Path) -> bool {
+    p.extension().and_then(|e| e.to_str()).is_some_and(|e| {
+        VIDEO_EXT
+            .iter()
+            .chain(AUDIO_EXT)
+            .any(|v| v.eq_ignore_ascii_case(e))
+    })
 }
 
 /// The videos of a folder in name order (not its subfolders), at most [`MAX_ENTRIES`].
@@ -32,7 +38,7 @@ pub fn list_folder(dir: &Path) -> Vec<PathBuf> {
         .filter_map(Result::ok)
         .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
         .map(|e| e.path())
-        .filter(|p| is_video(p))
+        .filter(|p| is_playable(p))
         .collect();
     files.sort_by_key(|p| {
         p.file_name()

@@ -36,6 +36,8 @@ pub enum Row {
     Move,
     /// The clip's Fade IN/OUT (every fade the clip has), a row of the picture group.
     Fade,
+    /// The clip's Vignette (4.1.0, REQ-409), a row of the picture group.
+    Vignette,
     /// A row read from a damaged file: never made by the program, removed when a project is
     /// opened (with a note).
     Unknown,
@@ -43,7 +45,7 @@ pub enum Row {
 
 /// The names of the rows without an id, as written in the project file: the single list
 /// read by [`Row::name`] and [`Row::parse`] (a new kind of row is one entry here).
-const NAMED: [(Row, &str); 10] = [
+const NAMED: [(Row, &str); 11] = [
     (Row::Lut, "lut"),
     (Row::Subtitles, "subtitles"),
     (Row::Volume, "volume"),
@@ -53,6 +55,7 @@ const NAMED: [(Row, &str); 10] = [
     (Row::Scale, "scale"),
     (Row::Move, "move"),
     (Row::Fade, "fade"),
+    (Row::Vignette, "vignette"),
     (Row::Unknown, "unknown"),
 ];
 
@@ -133,6 +136,7 @@ pub struct Present {
     pub moved: bool,
     /// The clip has a fade (at the start, at the end or with a neighbour).
     pub fade: bool,
+    pub vignette: bool,
 }
 
 impl Present {
@@ -158,6 +162,7 @@ impl Present {
             Row::Scale => self.scale,
             Row::Move => self.moved,
             Row::Fade => self.fade,
+            Row::Vignette => self.vignette,
             // the sound rows are ordered apart from the picture rows
             Row::Volume | Row::Clean | Row::Unknown => false,
         }
@@ -187,9 +192,10 @@ impl Row {
 }
 
 /// The picture rows that act on the picture, top first, in the order the picture has been built
-/// since 1.5.0: the fade is applied last, then the frame (the background under the picture), the
-/// picture is moved and scaled first (Apply LUT sits below Scale, see [`legacy`]).
-pub const FIXED: [Row; 4] = [Row::Fade, Row::Frame, Row::Move, Row::Scale];
+/// since 1.5.0: the fade is applied last, before it the vignette (4.1.0), then the frame (the
+/// background under the picture); the picture is moved and scaled first (Apply LUT sits below
+/// Scale, see [`legacy`], so by default it is applied before the vignette).
+pub const FIXED: [Row; 5] = [Row::Fade, Row::Vignette, Row::Frame, Row::Move, Row::Scale];
 
 /// The place of a fixed row in [`FIXED`] (0 = the top).
 fn rank(r: Row) -> Option<usize> {
@@ -323,6 +329,7 @@ pub fn noun(r: Row) -> &'static str {
         Row::Scale => "Scale",
         Row::Move => "Move effect",
         Row::Fade => "Fade",
+        Row::Vignette => "Vignette",
         Row::Unknown => "row",
     }
 }
@@ -352,6 +359,7 @@ mod tests {
             scale: true,
             moved: true,
             fade: true,
+            vignette: true,
         }
     }
 
@@ -367,6 +375,7 @@ mod tests {
                 Overlap(7),
                 Picture(5),
                 Fade,
+                Vignette,
                 Frame,
                 Move,
                 Scale,

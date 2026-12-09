@@ -123,6 +123,10 @@ fn events_with(
     } else {
         karaoke_text(&text, &item.karaoke)
     };
+    if let Some(timer) = item.timer {
+        let place = format!("{base}\\pos({cx:.0},{cy:.0})");
+        return timer_events(item, timer, (place, margins), video_end, windows);
+    }
     let mut out = Vec::new();
     for (ps0, pe0) in phases(item) {
         // the part of the phase that lies in the video and in the windows
@@ -192,6 +196,52 @@ fn events_with(
                 end: e,
                 tags,
                 text: text.clone(),
+                margins,
+                boxed: item.readability == Readability::Box,
+                shadow: item.shadow,
+            });
+        }
+    }
+    out
+}
+
+/// The events of a timer (REQ-407, REQ-408): one a second with the time it shows, and the
+/// fade at zero as a transform of the alpha. The text is digits and a colon.
+fn timer_events(
+    item: &TextItem,
+    timer: crate::timer::TimerSpec,
+    (place, margins): (String, Option<(u32, u32)>),
+    video_end: Micros,
+    windows: Option<&[Window]>,
+) -> Vec<AssEvent> {
+    let mut out = Vec::new();
+    for piece in timer.pieces(item.ttl) {
+        let (from, to) = (item.start + piece.from, item.start + piece.to);
+        let all = [(from, to)];
+        for (a, b) in windows.unwrap_or(&all) {
+            let (s, e) = ((*a).max(from), (*b).min(to).min(video_end));
+            if e <= s {
+                continue;
+            }
+            let mut tags = place.clone();
+            if piece.fading {
+                // a part of the fade starts where the fade has already got to
+                let init = timer.alpha_at(s - item.start);
+                if init < 1.0 {
+                    tags.push_str(&format!("\\alpha{}", alpha_hex(init)));
+                }
+                let end = e - item.start;
+                tags.push_str(&format!(
+                    "\\t(0,{},\\alpha{})",
+                    ms(e - s),
+                    alpha_hex(timer.alpha_at(end))
+                ));
+            }
+            out.push(AssEvent {
+                start: s,
+                end: e,
+                tags,
+                text: piece.label.clone(),
                 margins,
                 boxed: item.readability == Readability::Box,
                 shadow: item.shadow,

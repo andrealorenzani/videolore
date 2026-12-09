@@ -50,10 +50,12 @@ pub enum ActionId {
     Scale,
     Move,
     ApplyLut,
+    Vignette,
     ToggleFadeAtPlayhead,
     GenerateSubtitles,
     AddSubtitleLine,
     AddText,
+    AddTimer,
     AddOverlap,
     ApplyClipFade,
     ApplyClipSubtitles,
@@ -62,6 +64,7 @@ pub enum ActionId {
     ApplyClipScale,
     ApplyClipMove,
     ApplyClipLut,
+    ApplyClipVignette,
     ApplyClipBulletTime,
     ApplyWholeFade,
     ApplyWholeSubtitles,
@@ -71,6 +74,7 @@ pub enum ActionId {
     ApplyWholeScale,
     ApplyWholeMove,
     ApplyWholeLut,
+    ApplyWholeVignette,
     AlignHorizontal,
     AlignVertical,
     MoveInside,
@@ -326,6 +330,12 @@ pub const ACTIONS: &[Action] = &[
         "Change the colours of the picture with a LUT file"
     ),
     action!(
+        Vignette,
+        "Vignette…",
+        [],
+        "Darken the edges and brighten the centre of a clip"
+    ),
+    action!(
         ToggleFadeAtPlayhead,
         "Add/remove fade at playhead",
         [],
@@ -348,6 +358,12 @@ pub const ACTIONS: &[Action] = &[
         "Add text at playhead",
         [],
         "Opens a popup to add a text at the playhead"
+    ),
+    action!(
+        AddTimer,
+        "Add timer at playhead",
+        [],
+        "Opens a popup to add a timer at the playhead"
     ),
     action!(
         AddOverlap,
@@ -396,6 +412,12 @@ pub const ACTIONS: &[Action] = &[
         "Apply LUT",
         [],
         "Change the colours of the selected clip with a LUT file"
+    ),
+    action!(
+        ApplyClipVignette,
+        "Vignette",
+        [],
+        "Darken the edges and brighten the centre of the selected clip"
     ),
     action!(
         ApplyClipBulletTime,
@@ -450,6 +472,12 @@ pub const ACTIONS: &[Action] = &[
         "Apply LUT",
         [],
         "Change the colours of the whole video with a LUT file"
+    ),
+    action!(
+        ApplyWholeVignette,
+        "Vignette",
+        [],
+        "Darken the edges and brighten the centre of every clip"
     ),
     action!(
         AlignHorizontal,
@@ -617,6 +645,7 @@ impl ActionId {
             Scale => (E::Scale, EffectUse::Open),
             Move => (E::Move, EffectUse::Open),
             ApplyLut => (E::ApplyLut, EffectUse::Open),
+            Vignette => (E::Vignette, EffectUse::Open),
             ApplyClipFade => (E::Fade, clip),
             ApplyClipSubtitles => (E::Subtitles, clip),
             ApplyClipVolume => (E::Volume, clip),
@@ -624,6 +653,7 @@ impl ActionId {
             ApplyClipScale => (E::Scale, clip),
             ApplyClipMove => (E::Move, clip),
             ApplyClipLut => (E::ApplyLut, clip),
+            ApplyClipVignette => (E::Vignette, clip),
             ApplyClipBulletTime => (E::BulletTime, clip),
             ApplyWholeFade => (E::Fade, whole),
             ApplyWholeSubtitles => (E::Subtitles, whole),
@@ -633,6 +663,7 @@ impl ActionId {
             ApplyWholeScale => (E::Scale, whole),
             ApplyWholeMove => (E::Move, whole),
             ApplyWholeLut => (E::ApplyLut, whole),
+            ApplyWholeVignette => (E::Vignette, whole),
             _ => return None,
         })
     }
@@ -692,6 +723,7 @@ impl ActionId {
             GenerateSubtitles => Command::GenerateSubtitles,
             AddSubtitleLine => Command::AddSubtitle,
             AddText => Command::OpenNewText,
+            AddTimer => Command::OpenNewTimer,
             AddOverlap => Command::AddOverlap(None),
             AlignHorizontal => Command::AlignSelected(Axis::Horizontal),
             AlignVertical => Command::AlignSelected(Axis::Vertical),
@@ -728,6 +760,7 @@ impl ActionId {
             | Scale
             | Move
             | ApplyLut
+            | Vignette
             | ApplyClipFade
             | ApplyClipSubtitles
             | ApplyClipVolume
@@ -735,6 +768,7 @@ impl ActionId {
             | ApplyClipScale
             | ApplyClipMove
             | ApplyClipLut
+            | ApplyClipVignette
             | ApplyClipBulletTime
             | ApplyWholeFade
             | ApplyWholeSubtitles
@@ -743,7 +777,8 @@ impl ActionId {
             | ApplyWholeChangeAspect
             | ApplyWholeScale
             | ApplyWholeMove
-            | ApplyWholeLut => {
+            | ApplyWholeLut
+            | ApplyWholeVignette => {
                 unreachable!("effect actions are answered by ActionId::effect")
             }
         }
@@ -797,6 +832,7 @@ impl ActionId {
             | Scale
             | Move
             | ApplyLut
+            | Vignette
             | ApplyClipFade
             | ApplyClipSubtitles
             | ApplyClipVolume
@@ -804,6 +840,7 @@ impl ActionId {
             | ApplyClipScale
             | ApplyClipMove
             | ApplyClipLut
+            | ApplyClipVignette
             | ApplyClipBulletTime
             | ApplyWholeFade
             | ApplyWholeSubtitles
@@ -812,11 +849,13 @@ impl ActionId {
             | ApplyWholeChangeAspect
             | ApplyWholeScale
             | ApplyWholeMove
-            | ApplyWholeLut => {
+            | ApplyWholeLut
+            | ApplyWholeVignette => {
                 effects::effect_icon(self.effect().map_or(EffectKind::Fade, |(e, _)| e))
             }
             GenerateSubtitles => i::MAGIC_WAND,
             AddText => i::TEXT_T,
+            AddTimer => i::TIMER,
             AddOverlap => i::IMAGE,
             AlignHorizontal => i::ALIGN_CENTER_HORIZONTAL,
             AlignVertical => i::ALIGN_CENTER_VERTICAL,
@@ -891,6 +930,7 @@ mod tests {
             (Scale, open(EffectKind::Scale)),
             (Move, open(EffectKind::Move)),
             (ApplyLut, open(EffectKind::ApplyLut)),
+            (Vignette, open(EffectKind::Vignette)),
             (ApplyClipFade, apply(EffectKind::Fade, clip)),
             (ApplyClipSubtitles, apply(EffectKind::Subtitles, clip)),
             (ApplyClipVolume, apply(EffectKind::Volume, clip)),
@@ -898,6 +938,7 @@ mod tests {
             (ApplyClipScale, apply(EffectKind::Scale, clip)),
             (ApplyClipMove, apply(EffectKind::Move, clip)),
             (ApplyClipLut, apply(EffectKind::ApplyLut, clip)),
+            (ApplyClipVignette, apply(EffectKind::Vignette, clip)),
             (ApplyClipBulletTime, apply(EffectKind::BulletTime, clip)),
             (ApplyWholeFade, apply(EffectKind::Fade, whole)),
             (ApplyWholeSubtitles, apply(EffectKind::Subtitles, whole)),
@@ -910,6 +951,7 @@ mod tests {
             (ApplyWholeScale, apply(EffectKind::Scale, whole)),
             (ApplyWholeMove, apply(EffectKind::Move, whole)),
             (ApplyWholeLut, apply(EffectKind::ApplyLut, whole)),
+            (ApplyWholeVignette, apply(EffectKind::Vignette, whole)),
         ];
         let effects = want.clone().map(|(id, _)| id);
         for (id, cmd) in want {

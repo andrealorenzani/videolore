@@ -43,6 +43,10 @@ Where each important part of the code is, by area: the module, the main types an
 - Whole video as copies — `src/timeline/frames.rs:add_scale`, `add_move`, `set_lut` with `FrameTarget::Whole` (REQ-076, 083, 129, 131, 147, 148, 200..202, 303)
 - Reverse bullet time, cross dissolve, fade colour, added tracks ([code-clip-effects.md](code-clip-effects.md)) — `src/bullet.rs:Bullet`, `Map`; `src/added.rs:AddedTracks`; `src/timeline.rs:Timeline::spans`, `dissolve_at`, `set_bullet`, `set_added_track`; `src/camera.rs:command_lines_turn`, `sphere_filter`; `src/render/graph.rs:clip_sound`, `join_dissolves`, `separate_ordinals`; `src/app/clip_effects.rs`; `src/ui/clip_popups.rs`; tests `timeline/v33_tests.rs`, `app/v33_tests.rs`, `ui/clip_ux_tests.rs`, `v33.rs` (REQ-378..387)
 
+- Timer — `src/timer.rs`, `src/text/events.rs:timer_events`, `src/app/texts.rs:add_timer`, `src/ui/text_popup.rs`; tests `app/v41_tests.rs`, `project/v18_tests.rs`, `tests/ffmpeg_integration/v41.rs` (REQ-406..408)
+- Vignette — `src/vignette.rs`, `src/render/vignette.rs`, `src/app/vignette.rs`, `src/ui/vignette_popup.rs`, `vignette_box.rs`; tests as the timer's (REQ-409..411)
+- LUT round trip — `src/handoff/{mod,message,inbox,lock}.rs`, `src/app/handoff.rs`, `src/preview.rs:Preview::grab`, `lut-generator/src/{app,worker}.rs`; tests `handoff/tests.rs`, `app/handoff/tests.rs`, `lut-generator/tests/generator.rs` (REQ-403..405)
+
 ## Order of the effects and the Applied effects column
 - Rows — `src/effect_order.rs:Row`, `NAMED`, `FIXED`, `legacy`, `resolve`, `to_store`, `overlay_form`, `needs_steps`; sound `src/order_chain.rs`; per clip `src/project/order.rs:clip_rows`, `changed_orders`, `put_on_top`, `repair_orders`, `sound_swapped` (REQ-302..305, 320..322)
 - Build — `src/render/overlay.rs:attach`, `OverlayStep`; `src/render/steps.rs:Step`, `Ctx`, `chain`, `Build::{fit, compose, crop, place_picture, fade, matte}`; `src/render/graph.rs:overlay_chain`; `src/frame.rs:Stack::{scale,move}_offset_{x,y}`; tests `render/overlay_tests.rs`, `project/order_tests.rs`, `v21.rs`, `v22order.rs`
@@ -96,6 +100,7 @@ Where each important part of the code is, by area: the module, the main types an
 - Popups and dialogs — `src/ui/popups.rs` (`clip_aspect_rows`), `modals.rs`, `settings.rs` (`INTEGRATED_NOTE`, `REPEATING`, graphics card), `status.rs`; `src/dialogs.rs` (native, rfd), `src/app.rs:Dialogs` (faked in tests)
 
 ## videolore player
+- Audio files and histogram — `PlayerState::sound`, `bars`, `play_sound`; `player/src/spectrum.rs:bands`; `src/preview.rs:Preview::play_sound`, `heard`, `AudioBuffer::keeping`; `src/render/args.rs:audio_file_args` (REQ-412, 413)
 - `player/src/lib.rs:real_app`; `player/src/app.rs:PlayerState`, `Command`; `player/src/ui.rs:PlayerApp`, `audio_menu`; `PlayerState::audio_tracks`, `choose_audio` (REQ-338); `player/src/subs.rs:Subs`, `Source::Picture`; `player/src/fullscreen.rs`; `player/src/settings.rs`, `player/src/playlist.rs:Playlist::replace`, `place`, `move_up`, `move_down`, `remove`, `total`, `player/src/ui.rs:playlist_menu`, `time_text`, `player/src/screenshot.rs:crop`, `save`, `Command::OpenVideos`, `AddToPlaylistPaths`; tests `player/src/tests.rs`, `player/src/ui_tests.rs`, `player/tests/ffmpeg.rs` (REQ-138..142, 150, 248..256, 338, 355, 356, 374..376)
 
 ## videolore screen spy ([code-screen-spy.md](code-screen-spy.md))

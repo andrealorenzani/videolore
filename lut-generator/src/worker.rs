@@ -11,6 +11,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use videolore::grade::Grade;
+use videolore::handoff::{Kind, Link, Message, Program};
 use videolore::lut::fit::{Accumulator, PairFit};
 use videolore::lut::write::Format;
 
@@ -19,6 +20,16 @@ pub enum Job {
     Open(PathBuf),
     /// An original and a modified picture.
     Pair(PathBuf, PathBuf),
+    /// The picture the editor sent, with the token of its frame; the file is removed.
+    Receive(String, PathBuf),
+    /// Sends the LUT of the settings to the editor.
+    Send {
+        link: Link,
+        token: String,
+        size: usize,
+        fit: Option<Arc<PairFit>>,
+        grade: Grade,
+    },
     Render {
         picture: Arc<Picture>,
         fit: Option<Arc<PairFit>>,
@@ -41,6 +52,12 @@ pub enum Done {
     },
     Rendered(ColorImage),
     Exported(PathBuf),
+    /// A picture of the editor.
+    Received {
+        picture: Arc<Picture>,
+        token: String,
+    },
+    Sent,
     /// The job failed; nothing changed.
     Failed(String),
 }
@@ -106,6 +123,30 @@ fn run(job: Job) -> Done {
             name: name_of(&path),
         }),
         Job::Pair(original, modified) => pair(original, modified),
+        Job::Receive(token, path) => {
+            let picture = picture_io::load(&path);
+            let _ = std::fs::remove_file(&path);
+            picture.map(|full| Done::Received {
+                picture: Arc::new(Picture::of(full)),
+                token,
+            })
+        }
+        Job::Send {
+            link,
+            token,
+            size,
+            fit,
+            grade,
+        } => {
+            let table = export::table(&grade, fit.as_deref(), size);
+            Format::Cube
+                .bytes(&table)
+                .map_err(|e| format!("The LUT could not be made: {e}"))
+                .and_then(|bytes| {
+                    link.send(Program::Editor, &Message::new(Kind::Lut, token), &bytes)
+                })
+                .map(|()| Done::Sent)
+        }
         Job::Render {
             picture,
             fit,

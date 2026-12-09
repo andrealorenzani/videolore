@@ -60,10 +60,18 @@ pub fn install(db: fontdb::Database) {
             d.push_face_info(f.clone());
         }
     }
+    #[cfg(test)]
+    if PINNED.load(std::sync::atomic::Ordering::SeqCst) {
+        return;
+    }
     if let Ok(mut c) = coverage().lock() {
         c.get_or_insert_with(BTreeSet::new).extend(covered);
     }
 }
+
+/// Set while a test fixes the covered scripts: a scan finishing meanwhile must not change them.
+#[cfg(test)]
+static PINNED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// The scripts some installed font covers, known when the first scan has finished (`None`
 /// before: no note is shown then, REQ-187).
@@ -79,7 +87,9 @@ pub(crate) fn with_coverage<R>(covered: Option<BTreeSet<Script>>, f: impl FnOnce
     static LOCK: Mutex<()> = Mutex::new(());
     let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let before = std::mem::replace(&mut *coverage().lock().unwrap(), covered);
+    PINNED.store(true, std::sync::atomic::Ordering::SeqCst);
     let r = f();
+    PINNED.store(false, std::sync::atomic::Ordering::SeqCst);
     *coverage().lock().unwrap() = before;
     r
 }

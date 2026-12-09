@@ -102,7 +102,7 @@ flowchart LR
   FF2 -->|"ExportEvent"| T
 ```
 
-The same project value feeds the preview and the export: `render` builds both command lines from it (one graph builder: `render::build_graph`, `compose_frame`, the overlay stage and the step builder), so what is seen is what is exported. Project files go through `project::save` (atomic) and `project::load` (capped, validated; `project::v9` and `project::v13` convert older formats in memory; the writer makes format 17). `autosave` writes a clone of an unsaved project to the cache every two minutes.
+The same project value feeds the preview and the export: `render` builds both command lines from it (one graph builder: `render::build_graph`, `compose_frame`, the overlay stage and the step builder), so what is seen is what is exported. Project files go through `project::save` (atomic) and `project::load` (capped, validated; `project::v9` and `project::v13` convert older formats in memory; the writer makes format 18). `autosave` writes a clone of an unsaved project to the cache every two minutes.
 
 ## A command, from the click to the undo step
 ```mermaid

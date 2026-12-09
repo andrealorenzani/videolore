@@ -8,6 +8,10 @@
 - Large files (debt): `app.rs` ≈ 2100 lines core; `render.rs` split into `render/` (2.0.4); `ui/mod.rs` large.
 - Module list and roles: `docs/architecture-components.md` (human) and `docs/code-architecture.md` (PE, mermaid).
 
+## Planned 4.1.0 (architect PLAN 2026-12-08; details in architecture-plan-4.1.0.md)
+- New: `src/handoff/` (message, inbox, lock; both programs), `src/timer.rs` (pure), `src/vignette.rs` (pure), `player/src/spectrum.rs` (pure FFT), `src/app/handoff.rs`, `lut-generator/src/handoff.rs`. Changed: `text` (timer kind), `timeline` (Clip.vignette), `effect_order` (Vignette row after LUT), `render/steps.rs` and `graph.rs` (mask step), `project` (SCHEMA 18), `siblings` reused for the start, player `playlist` and `app` (audio-only), upgrades in every member.
+- Rules kept: pure modules import nothing from app, ui or render; `handoff` imports no ffmpeg; the generator still imports the library without audio and speech.
+
 ## Role notes useful for changes (short)
 - `timeline`: clips, cuts, fades (`fade_in`/`fade_out` flags since 1.6.1), volume, clean audio, speed (`Clip::len`, `src_len`, `to_timeline`, `to_src`), `clip_aspects`, `clip_overlaps` (2.3.0), `clip_order`; pure.
 - `project`: formats 1..17; writer 17 (ADR-292; 16 from 3.2.0, ADR-280; 15 from 3.1.0, ADR-244); `v9` (8 to 9) and `v13` (13 to 14, 2.3.0; picture item becomes overlap) conversions in memory; `Project.converted: Option<Conversion>`; `project/order.rs` (repair, put_on_top); `read_limited`/`write_atomic` via `base::io`.

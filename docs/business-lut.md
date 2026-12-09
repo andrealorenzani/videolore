@@ -10,6 +10,7 @@ Back to the [index](business.md).
 - **One per clip**: a clip has one LUT; a clip added later has none.
 - **Preview and export**: the same colours; the export is always a re-encode.
 - **Strength, favourites, background loading**: REQ-289, REQ-294 and REQ-300 below.
+- **Round trip with the LUT generator** (4.1.0): send the frame at the playhead to the [LUT generator](business-lut-generator.md), and receive its LUT back on the clip (REQ-403, REQ-404).
 
 ## Requirements
 

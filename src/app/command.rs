@@ -308,6 +308,8 @@ pub enum Command {
     },
     /// Asks for a LUT file and applies it to a clip or the whole video (REQ-135).
     PickLut(FrameTarget),
+    /// "Send frame to LUT generator" (REQ-403).
+    SendFrameToGenerator,
     /// Applies the LUT file at `path` (the file chosen in the dialog).
     SetLut {
         target: FrameTarget,
@@ -315,6 +317,13 @@ pub enum Command {
     },
     /// Removes the Apply LUT of a clip or the whole video.
     RemoveLut(FrameTarget),
+    /// New settings or shape of a clip's vignette (REQ-410, REQ-411).
+    SetVignette {
+        clip: ClipId,
+        vignette: crate::vignette::Vignette,
+    },
+    /// Takes the vignette off a clip.
+    RemoveVignette(ClipId),
     /// Sets Change aspect of the whole video (REQ-124).
     SetAspect(FrameAspect),
     /// Removes Change aspect.
@@ -469,6 +478,10 @@ pub enum Command {
     SelectText(crate::text::TextId),
     /// Opens the popup of a new text (REQ-108).
     OpenNewText,
+    /// Opens the popup of a new timer (REQ-406).
+    OpenNewTimer,
+    /// Adds a timer at the playhead with the settings of its popup.
+    AddTimer(crate::text::TextItem),
     /// Adds a text item to the selection or takes it out (Ctrl/Cmd/Shift+click).
     ToggleText(crate::text::TextId),
     /// Selects the lines whose timeline start is in `[from, to]` (`add`: keeps the
@@ -691,7 +704,11 @@ impl Command {
             Command::SetAspect(_) => "Change aspect",
             Command::MoveRow { row, mv, .. } => super::applied::move_label(*row, *mv),
             Command::SetLut { .. } => "Apply LUT",
+            Command::SendFrameToGenerator => "Send frame to LUT generator",
             Command::RemoveLut(_) => "Remove LUT",
+            Command::SetVignette { .. } => "Vignette settings",
+            Command::RemoveVignette(_) => "Remove vignette",
+            Command::AddTimer(_) => "Add timer",
             Command::RemoveAspect | Command::RemoveFrameEffect { .. } => "Remove effect",
             Command::AddKey { .. } => "Add keyframe",
             Command::RemoveKey { .. } => "Remove keyframe",

@@ -1252,11 +1252,21 @@ pub mod download {
             if !url.starts_with("https://") {
                 return Err(fail("only HTTPS downloads are allowed".into()));
             }
+            // ring stays the crypto provider: ureq 3.6 would otherwise build aws-lc-rs, a
+            // second C library. rustls marks ring's provider as lacking post-quantum key
+            // exchange; the model is a public file checked by its SHA-256.
+            #[allow(deprecated)]
+            let provider = rustls::crypto::ring::default_provider();
             let agent: ureq::Agent = ureq::Agent::config_builder()
                 .https_only(true)
                 .max_redirects(5)
                 .timeout_connect(Some(Duration::from_secs(30)))
                 .timeout_per_read(Some(Duration::from_secs(60)))
+                .tls_config(
+                    ureq::tls::TlsConfig::builder()
+                        .unversioned_rustls_crypto_provider(std::sync::Arc::new(provider))
+                        .build(),
+                )
                 .build()
                 .into();
             let resp = agent.get(url).call().map_err(|e| fail(e.to_string()))?;

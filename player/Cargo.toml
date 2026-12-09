@@ -1,6 +1,6 @@
 [package]
 name = "videolore-player"
-version = "4.0.1"
+version = "4.1.0"
 edition = "2024"
 rust-version = "1.100"
 license = "GPL-3.0-only"
@@ -15,9 +15,9 @@ rfd = { version = "0.18.0", default-features = false, features = ["xdg-portal"] 
 directories = "6.0.0"
 # PNG for Take screenshot: the version the engine already uses for the GIF splash
 image = { version = "0.25.10", default-features = false, features = ["png"] }
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
-eframe = { version = "0.37.0", default-features = false, features = ["accesskit", "glow", "default_fonts", "wayland", "x11"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+eframe = { version = "0.38.0", default-features = false, features = ["accesskit", "glow", "default_fonts", "wayland", "x11"] }
 
 [dev-dependencies]
 tempfile = "3.27.0"

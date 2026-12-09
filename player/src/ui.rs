@@ -79,6 +79,7 @@ pub mod icon {
     pub const ABOUT: &str = i::INFO;
     pub const PLAY: &str = i::PLAY;
     pub const PAUSE: &str = i::PAUSE;
+    pub const STOP: &str = i::STOP;
     pub const VOLUME: &str = i::SPEAKER_HIGH;
     pub const MUTED: &str = i::SPEAKER_SLASH;
     pub const SKIP_BACK: &str = i::SKIP_BACK;
@@ -267,7 +268,7 @@ fn menu_bar(ui: &mut Ui, app: &PlayerState, cmds: &mut Vec<Command>) {
                 cmds.push(Command::PickOpen);
                 ui.close();
             }
-            let has = app.has_video();
+            let has = app.has_media();
             for (icon, text, tip, cmd, on) in [
                 (
                     icon::PLAYLIST,
@@ -300,10 +301,15 @@ fn menu_bar(ui: &mut Ui, app: &PlayerState, cmds: &mut Vec<Command>) {
                     ui.close();
                 }
             }
-            if ui
-                .add_enabled(has, Button::new(label(icon::SCREENSHOT, "Take screenshot")))
-                .on_hover_text("Save the picture on the screen as a PNG file")
-                .clicked()
+            // an audio file has no picture to take (REQ-412)
+            if app.sound.is_none()
+                && ui
+                    .add_enabled(
+                        app.has_video(),
+                        Button::new(label(icon::SCREENSHOT, "Take screenshot")),
+                    )
+                    .on_hover_text("Save the picture on the screen as a PNG file")
+                    .clicked()
             {
                 cmds.push(Command::TakeScreenshot);
                 ui.close();
@@ -327,8 +333,10 @@ fn menu_bar(ui: &mut Ui, app: &PlayerState, cmds: &mut Vec<Command>) {
             }
         });
         ui.menu_button("Playlist", |ui| playlist_menu(ui, app, cmds));
-        ui.menu_button("Audio", |ui| audio_menu(ui, app, cmds));
-        ui.menu_button("Subtitles", |ui| subtitles_menu(ui, app, cmds));
+        if app.sound.is_none() {
+            ui.menu_button("Audio", |ui| audio_menu(ui, app, cmds));
+            ui.menu_button("Subtitles", |ui| subtitles_menu(ui, app, cmds));
+        }
         ui.menu_button("Help", |ui| {
             if ui
                 .button(label(icon::ABOUT, "About videolore player"))
@@ -439,7 +447,7 @@ fn subtitles_menu(ui: &mut Ui, app: &PlayerState, cmds: &mut Vec<Command>) {
 
 /// The playback controls: play/pause, time, seek bar, mute and volume.
 fn controls(ui: &mut Ui, app: &PlayerState, cmds: &mut Vec<Command>) {
-    let has = app.has_video();
+    let has = app.has_media();
     ui.horizontal(|ui| {
         let (icon, text) = if app.is_playing() {
             (icon::PAUSE, "Pause")
@@ -452,6 +460,14 @@ fn controls(ui: &mut Ui, app: &PlayerState, cmds: &mut Vec<Command>) {
             .clicked()
         {
             cmds.push(Command::PlayPause);
+        }
+        if app.sound.is_some()
+            && ui
+                .button(label(icon::STOP, "Stop"))
+                .on_hover_text("Stop and go back to the start")
+                .clicked()
+        {
+            cmds.push(Command::Stop);
         }
         if ui
             .add_enabled(has, Button::new(label(icon::SKIP_BACK, "Start")))
@@ -579,8 +595,10 @@ fn picture(
     let area = ui.max_rect();
     ui.painter().rect_filled(area, 0.0, Color32::BLACK);
     cache.picture = None;
-    if let Some(t) = &cache.texture {
-        let r = videolore::ui::fit_rect(area, t.size_vec2());
+    if app.sound.is_some() {
+        histogram(ui, area, &app.bars);
+    } else if let Some(t) = &cache.texture {
+        let r = videolore::ui::fit_rect(area, t.resolution_vec2());
         ui.painter().image(
             t.id(),
             r,
@@ -624,6 +642,30 @@ fn picture(
                     controls(ui, app, cmds);
                 });
             });
+    }
+}
+
+/// The rectangle of each bar of the histogram in `area`, from the lowest band on the left.
+pub fn bar_rects(area: Rect, bars: &[f32]) -> Vec<Rect> {
+    let inner = area.shrink2(vec2(area.width() * 0.05, area.height() * 0.15));
+    let step = inner.width() / bars.len().max(1) as f32;
+    bars.iter()
+        .enumerate()
+        .map(|(i, v)| {
+            let left = inner.left() + step * i as f32;
+            Rect::from_min_max(
+                pos2(left, inner.bottom() - inner.height() * v.clamp(0.0, 1.0)),
+                pos2(left + step * 0.8, inner.bottom()),
+            )
+        })
+        .collect()
+}
+
+/// The live histogram of an audio file (REQ-413).
+fn histogram(ui: &Ui, area: Rect, bars: &[f32]) {
+    for r in bar_rects(area, bars) {
+        ui.painter()
+            .rect_filled(r, 1.0, Color32::from_rgb(90, 170, 255));
     }
 }
 

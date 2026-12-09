@@ -20,6 +20,10 @@ use serde::{Deserialize, Serialize};
 pub const MIN_TTL: Micros = Micros(100_000);
 /// Time to live of a new text.
 pub const DEFAULT_TTL: Micros = Micros(3_000_000);
+/// Time to live and box of a new timer (4.1.0, REQ-406): the box is in thousandths.
+pub const DEFAULT_TIMER_TTL: Micros = Micros(12_000_000);
+pub const DEFAULT_TIMER_WIDTH: u16 = 400;
+pub const DEFAULT_TIMER_HEIGHT: u16 = 200;
 /// Shortest and longest setting of an effect.
 pub const EFFECT_MIN: Micros = Micros(100_000);
 pub const EFFECT_MAX: Micros = Micros(5_000_000);
@@ -224,6 +228,10 @@ pub struct TextItem {
     /// text is its file name, shown on the timeline.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub picture: Option<Box<crate::picture::Picture>>,
+    /// A timer (4.1.0, REQ-406): the box shows a countdown or a growing time instead of the
+    /// text, which is the longest time it shows (the box is fitted to it). Format 18.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timer: Option<crate::timer::TimerSpec>,
     /// The duration of each word in hundredths of a second, for the word highlight of a
     /// subtitle line fixed to the sphere (REQ-257); never saved, empty for a text item.
     #[serde(skip)]
@@ -268,7 +276,30 @@ impl TextItem {
             anchor: None,
             max_size: None,
             picture: None,
+            timer: None,
             karaoke: Vec::new(),
+        }
+    }
+
+    /// A new timer item at `start` (REQ-406): 10 s, centred on the picture, with a box that
+    /// alone decides the size.
+    pub fn new_timer(id: TextId, spec: crate::timer::TimerSpec, start: Micros) -> TextItem {
+        let mut t = TextItem::new(id, String::new(), start);
+        t.timer = Some(spec);
+        t.ttl = DEFAULT_TIMER_TTL;
+        t.place = Pos { x: 5000, y: 5000 };
+        t.width = DEFAULT_TIMER_WIDTH;
+        t.height = DEFAULT_TIMER_HEIGHT;
+        t.max_size = Some(MAX_SIZE_MAX);
+        t.sync_timer_text();
+        t
+    }
+
+    /// Writes the longest time of a timer as its text, after its settings or its length
+    /// changed (nothing for another item).
+    pub fn sync_timer_text(&mut self) {
+        if let Some(spec) = self.timer {
+            self.text = spec.widest(self.ttl);
         }
     }
 
@@ -302,6 +333,14 @@ impl TextItem {
 
     /// Checks every value of an item (a project file is untrusted input).
     pub fn validate(&self) -> Result<(), String> {
+        if let Some(t) = self.timer {
+            if self.ttl > crate::timer::MAX_LEN {
+                return Err(crate::timer::TOO_LONG.into());
+            }
+            if t.set_secs > crate::timer::MAX_SET || self.picture.is_some() {
+                return Err("text item with an invalid timer".into());
+            }
+        }
         if clean_text(&self.text).as_deref() != Some(self.text.as_str()) {
             return Err("text item with an invalid text".into());
         }
@@ -380,7 +419,8 @@ impl Texts {
     }
 
     /// Adds an item; refused when it, or the project, would carry too many events.
-    pub fn add(&mut self, item: TextItem) -> Result<TextId, TextError> {
+    pub fn add(&mut self, mut item: TextItem) -> Result<TextId, TextError> {
+        item.sync_timer_text();
         item.validate().map_err(TextError::Invalid)?;
         if self.items.len() >= MAX_ITEMS
             || self.total_events() + event_count(&item) > MAX_EVENTS_TOTAL
@@ -396,7 +436,8 @@ impl Texts {
     }
 
     /// Replaces the item with the same id.
-    pub fn replace(&mut self, item: TextItem) -> Result<(), TextError> {
+    pub fn replace(&mut self, mut item: TextItem) -> Result<(), TextError> {
+        item.sync_timer_text();
         item.validate().map_err(TextError::Invalid)?;
         let i = self
             .items

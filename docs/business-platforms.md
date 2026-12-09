@@ -19,6 +19,9 @@ Back to the [index](business.md). The installers stay unsigned (Andrea, 2026-11-
 - REQ-232 (implemented): On macOS the menu bar is at the top of the screen, with the standard Hide, Hide Others and Minimize items. Cmd+Q still goes through the unsaved-changes prompt (REQ-028). Amends REQ-069. Acceptance: on a Mac the menu bar is at the top, Hide and Minimize work, Cmd+Q asks about unsaved changes (checked by hand, see [verification](business-verification.md)); the menu definition contains the three items (test).
 - REQ-233 (implemented): Where the windowing library reports dropped files (Wayland sessions, when the library supports it), dropping media and projects works as on X11 (REQ-081). Otherwise File > Import media… and File > Open… remain the way in. Acceptance: on a Wayland session with support, a dropped video is imported; without support the known limitation stays and the File menu works.
 
+## Libraries (4.1.0)
+- REQ-414 (implemented): Every library the programs use with a newer released version is upgraded: the Rust crates of the project and the other bundled libraries (MINOR; the bundled ffmpeg keeps its fixed build of REQ-402 unless a newer fixed build is published). A library is kept at its old version only when the newer one would break a requirement; the reason is written in the changelog (MINOR). No user-visible behaviour changes: the tests and the quality suite pass. Acceptance: no library with a newer release is left out of the upgrade without a written reason; the changelog lists what was upgraded; the quality suite passes after the upgrade.
+
 ## Key decisions
 - One window for double-clicked projects is built although single-instance detection was rejected earlier; the data goes through the running window, not through a new process.
 - Intel Macs, ARM Windows and ARM Linux stay out of scope (the build targets of REQ-040 are unchanged).

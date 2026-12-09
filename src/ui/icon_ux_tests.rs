@@ -59,7 +59,8 @@ fn every_menu_item_and_toolbar_button_shows_its_icon() {
                     let n = h
                         .nodes
                         .iter()
-                        .find(|n| n.label.starts_with(&label) && n.raw != n.label)
+                        .filter(|n| n.label.starts_with(&label) && n.raw != n.label)
+                        .min_by_key(|n| n.label.len())
                         .unwrap_or_else(|| panic!("{title} > {label}: {:#?}", h.labels()));
                     assert!(has_icon(n, id.icon()), "{title} > {label}: {:?}", n.raw);
                 }
@@ -71,7 +72,8 @@ fn every_menu_item_and_toolbar_button_shows_its_icon() {
                         let n = h
                             .nodes
                             .iter()
-                            .find(|n| n.label.starts_with(&label) && n.raw != n.label)
+                            .filter(|n| n.label.starts_with(&label) && n.raw != n.label)
+                            .min_by_key(|n| n.label.len())
                             .unwrap_or_else(|| panic!("{name} > {label}"));
                         assert!(has_icon(n, id.icon()));
                     }

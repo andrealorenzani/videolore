@@ -12,6 +12,7 @@ Back to the [index](business.md).
 - **Audio track** (3.1.0): an Audio menu chooses which audio track of the video plays; the first one by default (REQ-338).
 - **Full screen**: only the picture and its controls remain; Esc leaves it.
 - **Start screen**: a splash screen like the editor's (REQ-150).
+- **Audio files** (4.1.0): MP3, WAV and the other audio formats play in the same list; the picture area shows a live histogram of the sound (REQ-412, REQ-413).
 
 ## Requirements
 
@@ -50,6 +51,10 @@ Back to the [index](business.md).
 - REQ-374 (implemented): Amends REQ-254 and REQ-356. A **Playlist** menu shows the list in its order. The chosen video can be moved up or down, or removed; the order changes at once and Next and Previous follow it. Removing the playing video starts the next one, or stops after the last one (MINOR). Acceptance: with three videos, move the third to the first place: Next and Previous follow the new order; remove the second: it is not played; remove the playing video: the next one plays.
 - REQ-375 (implemented): When a list of two or more videos is open, the time shown after the current video's total length is the total length of the whole list in brackets, `[hh:mm:ss]`, for example "00:01:30 / 00:03:00 [01:15:00]". It changes when the list changes. Until the length of every video in the list is known, the bracket shows dashes instead of a time, never a partial total (MINOR). A single video shows no bracket (MINOR). Acceptance: a 1-minute and a 2-minute video show [00:03:00]; removing the 2-minute video changes it to [00:01:00].
 - REQ-376 (implemented): The player's menu has **Take screenshot**: it saves the picture on the screen at the current moment, as shown (subtitle lines drawn, the 360 view as turned), to a PNG file chosen in a save dialog. The dialog opens in the Pictures folder with the name "video name" plus the time of the frame (MINOR). Nothing is written next to the video (REQ-251, REQ-252). Acceptance: pause on a frame with a subtitle line and choose Take screenshot: the PNG shows the same picture and line; the video's folder has no new file.
+
+### Audio files (4.1.0)
+- REQ-412 (implemented) (amends REQ-138 and REQ-254): The player also plays **audio files** (the audio formats the editor imports, REQ-002). They open with File > Open…, Add to playlist and Open folder…, and play in the playlist with the videos in their order (MINOR). An audio file has no picture: the picture area shows its histogram (REQ-413) while it plays. Play/Pause, the seek bar, volume, mute and Next and Previous work as for videos; the 360 view, subtitles, the Audio menu and Take screenshot are not offered for an audio file (MINOR). Acceptance: open an MP3 and a WAV: both play with Play/Pause, seek bar and volume; the picture area shows the histogram; Take screenshot is not offered for audio; a list that mixes audio and video plays in order.
+- REQ-413 (implemented): The histogram is **live**: one bar per frequency band of the sound at the current moment (MINOR: a frequency histogram, not a waveform). It follows playback, freezes at its last values on pause and empties on Stop (MINOR). The player's Stop button is offered for audio files only (MINOR). Acceptance: a 440 Hz tone shows its energy in the band around 440 Hz; silence shows empty bars; pause freezes the bars; Stop empties them.
 
 ## Key decisions
 - The player is a separate program so that people who only watch videos get a small, simple tool.

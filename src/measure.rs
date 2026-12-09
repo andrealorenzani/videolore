@@ -14,7 +14,7 @@
 //! of the font, so a glyph is `size / (ascender + descender)` em tall and a line is exactly
 //! `size` high.
 
-use harfrust::{ShaperData, UnicodeBuffer};
+use harfrust::{Buffer, Font, ShapeOptions, ShaperFont};
 use skrifa::FontRef;
 use skrifa::raw::TableProvider;
 
@@ -123,13 +123,17 @@ impl Shaped {
         let font = FontRef::from_index(bytes, index).ok()?;
         let line = line_units(&font)?;
         let descent = descent_units(&font).unwrap_or(0.0) / line;
-        let data = ShaperData::new(&font);
-        let shaper = data.shaper(&font).build();
+        // the shaper owns its copy of the file (shaped texts are cached by the caller)
+        let owned = Font::new(bytes.to_vec(), index)?;
+        let shaper = ShaperFont::new(&owned);
         let measure = |s: &str| -> (f32, Vec<f32>) {
-            let mut buf = UnicodeBuffer::new();
-            buf.push_str(s);
-            buf.guess_segment_properties();
-            let out = shaper.shape(buf, harfrust::ShapeOptions::new());
+            let mut out = Buffer::new();
+            out.push_str(s);
+            out.guess_segment_properties();
+            // a word that cannot be shaped measures nothing
+            if harfrust::shape(&shaper, &mut out, ShapeOptions::new()).is_err() {
+                out.clear();
+            }
             let scale = 1.0 / line;
             let infos = out.glyph_infos();
             let pos = out.glyph_positions();

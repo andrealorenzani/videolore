@@ -63,8 +63,12 @@ pub const ASPECT_TOOLTIP: &str = "Drag onto a clip to give that clip its own asp
 pub const EFFECT_TOOLTIP: &str =
     "Drag onto a clip to apply it to that clip; double-click to apply it to the whole video";
 
+/// Tooltip of the Vignette row (REQ-409).
+pub const VIGNETTE_TOOLTIP: &str = "Darkens the edges and brightens the centre of a clip. \
+     Drag onto a clip to apply it to that clip; double-click to apply it to the whole video";
+
 /// The rows of the Effects section: the effect and its name (nothing else is shown).
-pub fn rows() -> [(EffectKind, &'static str); 10] {
+pub fn rows() -> [(EffectKind, &'static str); 11] {
     EffectKind::ALL.map(|e| (e, e.name()))
 }
 
@@ -80,6 +84,7 @@ pub fn effect_icon(effect: EffectKind) -> &'static str {
         EffectKind::Scale => i::ARROWS_OUT,
         EffectKind::Move => i::ARROWS_OUT_CARDINAL,
         EffectKind::ApplyLut => i::PALETTE,
+        EffectKind::Vignette => i::CIRCLE_DASHED,
         EffectKind::ChangeSpeed => i::SLIDERS,
         EffectKind::BulletTime => i::ARROWS_CLOCKWISE,
     }
@@ -87,6 +92,10 @@ pub fn effect_icon(effect: EffectKind) -> &'static str {
 
 /// The row below the effects that opens the popup of a new text (REQ-075, REQ-108).
 pub const ADD_TEXT_ROW: &str = "Add Text";
+/// The row below Add Text that opens the popup of a new timer (REQ-406).
+pub const ADD_TIMER_ROW: &str = "Add Timer";
+/// Tooltip of [`ADD_TIMER_ROW`].
+pub const ADD_TIMER_TOOLTIP: &str = "Opens a popup to add a timer at the playhead";
 /// The row that adds an overlap over the clip under the playhead; it replaces Add Picture
 /// (REQ-325).
 pub const OVERLAP_MEDIA_ROW: &str = "Overlap media";
@@ -115,6 +124,10 @@ fn row_is_open(app: &AppState, effect: EffectKind) -> bool {
         }
         EffectKind::ApplyLut => {
             matches!(app.popups.instance, Some(Instance::Lut(_)))
+                && app.popups.is_open(crate::app::Popup::Instance)
+        }
+        EffectKind::Vignette => {
+            matches!(app.popups.instance, Some(Instance::Vignette(_)))
                 && app.popups.is_open(crate::app::Popup::Instance)
         }
         EffectKind::BulletTime => {
@@ -146,10 +159,10 @@ pub fn effects_panel(ui: &mut Ui, app: &AppState, cmds: &mut Vec<Command>) {
                 .sense(egui::Sense::click_and_drag()),
             )
             .on_disabled_hover_text(blocked.unwrap_or_default())
-            .on_hover_text(if effect == EffectKind::ChangeAspect {
-                ASPECT_TOOLTIP
-            } else {
-                EFFECT_TOOLTIP
+            .on_hover_text(match effect {
+                EffectKind::ChangeAspect => ASPECT_TOOLTIP,
+                EffectKind::Vignette => VIGNETTE_TOOLTIP,
+                _ => EFFECT_TOOLTIP,
             });
         // every row can be dropped on a clip; Change aspect gives that clip its own aspect
         r.dnd_set_drag_payload(effect);
@@ -186,15 +199,18 @@ pub fn effects_panel(ui: &mut Ui, app: &AppState, cmds: &mut Vec<Command>) {
     }
 }
 
-/// The two rows of the things that are not effects to drop on a clip, only a click: Add Text
-/// and Overlap media (REQ-325). Each is a row of its own, drawn like the effect rows (REQ-336).
-/// They are the first rows of the Effects section, so the nine effects below them may scroll.
+/// The rows of the things that are not effects to drop on a clip, only a click: Add Text, Add
+/// Timer and Overlap media (REQ-325, REQ-406). Each is a row of its own, drawn like the effect
+/// rows (REQ-336). They are the first rows of the Effects section, so the effects below them
+/// may scroll.
 fn new_object_row(ui: &mut Ui, app: &AppState, cmds: &mut Vec<Command>) {
     let w = ui.available_width();
+    let open = app.popups.is_open(crate::app::Popup::Text);
+    let timer = open && app.timer_popup();
     let r = ui
         .add(
             Button::selectable(
-                app.popups.is_open(crate::app::Popup::Text),
+                open && !timer,
                 super::icons::label(super::icons::TEXT_T, ADD_TEXT_ROW),
             )
             .min_size(egui::vec2(w, 0.0)),
@@ -202,6 +218,18 @@ fn new_object_row(ui: &mut Ui, app: &AppState, cmds: &mut Vec<Command>) {
         .on_hover_text(ADD_TEXT_TOOLTIP);
     if r.clicked() {
         cmds.push(Command::OpenNewText);
+    }
+    let r = ui
+        .add(
+            Button::selectable(
+                timer,
+                super::icons::label(super::icons::TIMER, ADD_TIMER_ROW),
+            )
+            .min_size(egui::vec2(w, 0.0)),
+        )
+        .on_hover_text(ADD_TIMER_TOOLTIP);
+    if r.clicked() {
+        cmds.push(Command::OpenNewTimer);
     }
     let r = ui
         .add(

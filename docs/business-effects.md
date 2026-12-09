@@ -25,6 +25,7 @@ An effect applied to the whole video (double-click) becomes a copy on each clip:
   - Acceptance: (a) a marker's position equals its instance's start within 1 pixel at minimum, middle and maximum zoom; (b) clicking a fade marker opens the popup for that boundary, Remove makes the marker disappear and undo brings it back; (c) clicking a line marker opens the popup with that line's text, and editing it can be undone; (d) after cutting a clip its line markers are gone; (e) with overlapping markers the chooser lists all of them.
 
 ## Key decisions
+- (4.1.0) The Effects list gets two rows: **Vignette** after Apply LUT (REQ-409) and **Add Timer** after Add Text (REQ-406); both amend REQ-075. The new effects are described in [Timer and vignette](business-timer-vignette.md).
 - An effect applied to the whole video is distributed to the clips when applied and then behaves as a clip effect (Andrea, 2026-11-21). The whole-video mark of the Applied effects widget is removed. Change aspect stays the project frame (MINOR: one output size per project).
 - Whole-video Fade IN/OUT keeps its place: the fade in at the first clip's start and the fade out at the last clip's end (REQ-083). Only the fades are copies that become ordinary clip fades; the copy on every clip applies to the other whole-video effects (Andrea, REFINE).
 - Clips added after a whole-video effect do not get it (REQ-147); a note appears.

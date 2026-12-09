@@ -2,6 +2,14 @@
 
 Part of [Architecture](architecture.md). Exact versions: `Cargo.toml` and `Cargo.lock` (source of truth). Versions below are the 2.3.0 values of `Cargo.toml` unless marked. Licences are checked by `cargo-deny` in CI; all are compatible with GPL-3.0. Policy: latest stable toolchain, MSRV field 1.100 (ADR-012), crates on their latest releases.
 
+## Upgrades in 4.1.0 (planned, ADR-319 and ADR-320)
+Rule (REQ-414): every crate and bundled library with a newer stable release is upgraded, unless the newer release breaks a requirement (the reason goes in the changelog). Checked on 2026-12-08 with `cargo update --dry-run --verbose` and crates.io.
+- **Direct, upgraded:** eframe 0.37.0 to 0.38.0 (Rust 1.95; GUI API changes in every program), harfrust 0.12.0 to 0.16.2 (Rust 1.85; shaping may move text by a little: golden text tests), skrifa 0.44.0 to 0.50.0 (Rust 1.85), serde 1.0.229 to 1.0.230, serde_json 1.0.154 to 1.0.157 (Rust 1.71), ureq 3.5.2 to 3.6.0 (Rust 1.85, `stt`), jiff 1.0.3 to 1.1.0 (Rust 1.85, recorder), syn 2.0.119 to 3.0.10 (dev only, Rust 1.71).
+- **Transitive, upgraded by `cargo update -p`:** ahash, block-buffer, cc, combine, find-msvc-tools, getrandom, http, jiff-core, jiff-static, memchr, pin-project-lite, rustc-hash, rustls, signal-hook-registry, ureq-proto (patch and minor steps).
+- **Kept, with reasons:** winit 0.30.13 (0.31 is a beta at this date; eframe decides the line); the ffmpeg pin, the 2026-11-30 month-end build (REQ-402; no newer month-end build exists yet); whisper-rs 0.16.0 (current).
+- **Not checked at PLAN:** NSIS 3.09, appimagetool 1.9.1, the AppImage runtime, cargo-deny 0.20.2, whisper.cpp inside whisper-rs-sys (listed in the plan's future work).
+- All new versions are MIT, Apache-2.0 or Unlicense/MIT, and need Rust 1.95 at most (the project floor is 1.100).
+
 ## Build features
 | Feature | Default | Adds | Needs |
 |---|---|---|---|

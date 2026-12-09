@@ -93,6 +93,8 @@ pub const FILE_VIDEO: &str = "\u{ea22}";
 pub const PENCIL_SIMPLE: &str = "\u{e3b4}";
 pub const TRANSLATE: &str = "\u{e4a2}";
 pub const PLUS: &str = "\u{e3d4}";
+pub const TIMER: &str = "\u{e492}";
+pub const CIRCLE_DASHED: &str = "\u{e602}";
 
 /// Every icon above (for the font test).
 pub const ALL: &[&str] = &[
@@ -178,6 +180,8 @@ pub const ALL: &[&str] = &[
     PENCIL_SIMPLE,
     TRANSLATE,
     PLUS,
+    TIMER,
+    CIRCLE_DASHED,
 ];
 
 /// The name of the font in egui.

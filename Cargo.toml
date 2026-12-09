@@ -5,7 +5,7 @@ resolver = "3"
 
 [package]
 name = "videolore"
-version = "4.0.1"
+version = "4.1.0"
 edition = "2024"
 rust-version = "1.100"
 license = "GPL-3.0-only"
@@ -27,24 +27,27 @@ default = ["audio", "stt"]
 audio = ["dep:cpal"]
 # Speech-to-text subtitle generation (whisper.cpp through whisper-rs) and the one-time model
 # download (ureq). Needs cmake, a C++ compiler and libclang to build.
-stt = ["dep:whisper-rs", "dep:ureq"]
+stt = ["dep:whisper-rs", "dep:ureq", "dep:rustls"]
 
 [dependencies]
 cpal = { version = "0.18.2", optional = true }
 directories = "6.0.0"
-eframe = { version = "0.37.0", default-features = false, features = ["accesskit", "glow", "default_fonts", "wayland", "x11"] }
+eframe = { version = "0.38.0", default-features = false, features = ["accesskit", "glow", "default_fonts", "wayland", "x11"] }
 fontdb = "0.24.0"
-harfrust = "0.12.0"
+harfrust = "0.16.2"
 image = { version = "0.25.10", default-features = false, features = ["gif", "png"] }
 rfd = { version = "0.18.0", default-features = false, features = ["xdg-portal"] }
-skrifa = "0.44.0"
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
+skrifa = "0.50.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 sha2 = "0.11.3"
 sysinfo = { version = "0.40.5", default-features = false, features = ["system"] }
 tempfile = "3.27.0"
 thiserror = "2.0.21"
-ureq = { version = "3.5.2", optional = true, default-features = false, features = ["rustls"] }
+# ureq 3.6 made aws-lc-rs the provider of its `rustls` feature: the provider stays ring, chosen
+# through a direct rustls dependency (already in the graph), so no new C library is built.
+ureq = { version = "3.6.0", optional = true, default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+rustls = { version = "0.23.48", optional = true, default-features = false, features = ["ring", "std", "tls12"] }
 whisper-rs = { version = "0.16.0", optional = true }
 
 [target.'cfg(target_os = "macos")'.dependencies]
@@ -58,6 +61,6 @@ winit = { version = "0.30.13", default-features = false }
 
 [dev-dependencies]
 # Parses the sources in tests/module_cycles.rs (already in the lock through the derive crates).
-syn = { version = "2", features = ["full", "visit"] }
+syn = { version = "3.0.10", features = ["full", "visit"] }
 # Parses the GitHub issue forms in tests/community.rs (test only, ships in no binary).
 yaml-rust2 = { version = "0.13.2", default-features = false }

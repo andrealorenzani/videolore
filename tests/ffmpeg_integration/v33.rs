@@ -128,7 +128,7 @@ fn run_preview(env: &Env, r: &render::PreviewRender, work: &Path) -> Vec<u8> {
     if let Some(doc) = &r.subtitles {
         std::fs::write(work.join("subs.ass"), doc).unwrap();
     }
-    render::write_command_files(work, &r.command_files, &r.lut_files).unwrap();
+    render::write_command_files(work, &r.command_files, &r.lut_files, &r.mask_files).unwrap();
     let o = Command::new(&env.info.ffmpeg)
         .current_dir(work)
         .args(&r.args)

@@ -101,6 +101,7 @@ pub fn attach(
                 Row::Scale if by_steps => seq.push(Step::Scale),
                 Row::Move if by_steps => seq.push(Step::Move),
                 Row::Fade if by_steps => seq.push(Step::Fade),
+                Row::Vignette if by_steps => seq.push(Step::Vignette),
                 Row::Lut => out.extend(lut.clone().map(OverlayStep::Lut)),
                 Row::Text(id) => {
                     let Some(t) = project.texts.items.iter().find(|t| t.id.0 == id) else {
@@ -219,7 +220,8 @@ pub fn attach(
                 | Row::Frame
                 | Row::Scale
                 | Row::Move
-                | Row::Fade => {}
+                | Row::Fade
+                | Row::Vignette => {}
             }
             // what a row drew is the step of its place (a row that drew nothing has none)
             if by_steps && out.len() > before {

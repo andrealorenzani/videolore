@@ -22,6 +22,7 @@
 
 use super::graph::{blur_chain, colour_chain, fades};
 use super::overlay::OverlayStep;
+use super::vignette;
 use super::*;
 
 /// One step of a clip built step by step, bottom to top.
@@ -33,6 +34,8 @@ pub enum Step {
     Move,
     /// The clip's Fade IN/OUT.
     Fade,
+    /// The clip's vignette (REQ-409).
+    Vignette,
     /// What the row drew: `overlay[n]` of the segment (the LUT, a text, a picture, the lines).
     Over(usize),
 }
@@ -284,18 +287,22 @@ impl Build<'_> {
     }
 }
 
+/// What a chain asks to be written into ffmpeg's working folder.
+pub(super) struct Files<'a> {
+    pub luts: &'a mut Vec<std::sync::Arc<crate::lut::Lut>>,
+    pub documents: &'a mut Vec<(String, String)>,
+    pub masks: &'a mut Vec<crate::vignette::MaskFiles>,
+}
+
 /// The chain of clip `ctx.i`, from `base` (the source, trimmed and on the clip's clock, or the
-/// camera view of a 360 clip) to the picture in the output format, without a label. The LUTs
-/// and the documents it needs go to `luts` and `files`.
-pub(super) fn chain(
-    parts: &mut Vec<String>,
-    ctx: &Ctx,
-    base: String,
-    (luts, files): (
-        &mut Vec<std::sync::Arc<crate::lut::Lut>>,
-        &mut Vec<(String, String)>,
-    ),
-) -> String {
+/// camera view of a 360 clip) to the picture in the output format, without a label. What it
+/// needs in the working folder goes to `needed`.
+pub(super) fn chain(parts: &mut Vec<String>, ctx: &Ctx, base: String, needed: Files) -> String {
+    let Files {
+        luts,
+        documents: files,
+        masks,
+    } = needed;
     let s = ctx.s;
     let aspect = s.frame.as_ref().and_then(|f| f.aspect);
     let frame_row = s.steps.contains(&Step::Frame);
@@ -330,6 +337,27 @@ pub(super) fn chain(
             Step::Scale => b.place_picture(true),
             Step::Move => b.place_picture(false),
             Step::Fade => b.fade(),
+            Step::Vignette => {
+                // without a Change aspect row the frame is the picture over black: the
+                // vignette covers the whole of it, as in the default order
+                if frame_row {
+                    b.fit();
+                } else {
+                    b.compose();
+                }
+                if let Some(v) = s.vignette {
+                    let layer = b.stage == Stage::Layer;
+                    let look = vignette::Look {
+                        label: b.label("vg").trim_matches(['[', ']']).to_string(),
+                        vignette: v,
+                        size: if layer { b.size() } else { b.cur },
+                        layer,
+                        end: if layer { "rgba" } else { pf },
+                    };
+                    let c = std::mem::take(&mut b.c);
+                    b.c = vignette::apply(b.parts, c, &look, masks);
+                }
+            }
             Step::Over(k) => {
                 let Some(over) = s.overlay.get(k) else {
                     continue;

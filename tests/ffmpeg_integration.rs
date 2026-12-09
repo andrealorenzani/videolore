@@ -41,6 +41,8 @@ mod v20;
 mod v204;
 #[path = "ffmpeg_integration/v204b.rs"]
 mod v204b;
+#[path = "ffmpeg_integration/v41.rs"]
+mod v41;
 
 struct Env {
     info: FfmpegInfo,

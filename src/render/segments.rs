@@ -109,6 +109,8 @@ pub struct Segment {
     pub fade_colours: (frame::Rgb, frame::Rgb),
     /// The audio tracks played besides the main one (REQ-386, REQ-387).
     pub added: crate::added::AddedTracks,
+    /// The clip's vignette when it changes the picture (REQ-409).
+    pub vignette: Option<crate::vignette::Vignette>,
     /// How long the cross dissolve with the clip before lasts (REQ-383); zero: none.
     pub dissolve: Micros,
     /// How long after the first rendered instant this clip starts (zero when it has).
@@ -260,6 +262,7 @@ pub fn segments(project: &Project, from: Micros, src: Source) -> Result<Vec<Segm
                 turn_sphere: false,
                 fade_colours: (c.fade_in_colour, c.fade_out_colour),
                 added: c.added_tracks,
+                vignette: c.vignette.filter(|v| !v.is_neutral()),
                 dissolve: i.checked_sub(1).map_or(Micros::ZERO, |b| tl.dissolve_at(b)),
                 starts_in: (start - from).max(Micros::ZERO),
                 clip: c.id,

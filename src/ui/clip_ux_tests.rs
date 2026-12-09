@@ -54,7 +54,7 @@ fn the_effects_list_greys_bullet_time_out_on_a_flat_clip() {
     );
     app.selected_clip = Some(flat);
     // a tall window shows the whole Effects section
-    let mut h = Harness::new(app, 1280.0, 1000.0);
+    let mut h = Harness::new(app, 1280.0, 1200.0);
     let row = h.find("Reverse bullet time").expect("the row");
     h.click(row.rect.center());
     assert_eq!(h.app.popups.instance, None, "greyed out");

@@ -67,6 +67,13 @@ Part of [Architecture](architecture.md). Dependencies and supply chain: [depende
 - No process, no network, no shell, no settings file in 4.0.1; the program never touches a project or the editor's files.
 - No unsafe code is planned in the generator (window through eframe, dialogs through rfd, as the other programs).
 
+## Round trip, timer, vignette and audio files (planned 4.1.0)
+- The round trip is files only: messages carry a version, a kind and a token; file names come from the token; a start argument must be a file in the receiver's own inbox (canonical path, fixed name pattern). No socket, no network, no shell; the sibling program is started by its absolute path, one argument (ADR-315 to 317).
+- Limits: message 4 KiB; a picture as the generator's limits (64 MiB, 16 MP); a LUT as the editor's parser (256 points, 512 MiB). The editor copies what it receives and never reads a path from the generator.
+- Folders 0700 (the handoff folders and the work folder for the vignette masks); files removed after use.
+- Timer text is digits only; vignette values clamped 0 to 100 %, radii finite and positive (ADR-311, 313).
+- Audio files are decoded by the existing ffmpeg runner (protocol whitelist, job scheduler); the histogram has no new input path.
+
 ## Unsafe code
 Rust `unsafe` is forbidden in the whole program (compiler-enforced since 0.3.0) except three reviewed places: the cancel callback given to whisper.cpp (`stt.rs`); `desktop.rs` for the macOS "open document" handler; and since 2.0.4 (ADR-183, amends ADR-034) the one allow-listed call that builds the macOS menu bar. The recorder (3.1.2) adds one file, `screen-spy/src/macos.rs`, the only place where its library allows unsafe code.
 
